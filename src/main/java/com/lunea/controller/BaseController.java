@@ -1,0 +1,46 @@
+package com.lunea.controller;
+
+import com.lunea.exception.BusinessException;
+import com.lunea.exception.ForbiddenException;
+import com.lunea.exception.NotFoundException;
+import com.lunea.exception.ValidationException;
+import com.lunea.util.FlashUtil;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+public abstract class BaseController extends HttpServlet {
+    @Override
+    protected void service(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        FlashUtil.moveToRequest(request);
+        try {
+            super.service(request, response);
+        } catch (ValidationException failure) {
+            request.setAttribute("errors", failure.getErrors());
+            response.setStatus(422);
+            showForm(request, response);
+        } catch (BusinessException failure) {
+            FlashUtil.error(request, failure.getMessage());
+            response.sendRedirect(request.getContextPath() + fallbackPath(request));
+        } catch (NotFoundException failure) {
+            response.sendError(404);
+        } catch (ForbiddenException failure) {
+            response.sendError(403);
+        }
+    }
+
+    protected void render(HttpServletRequest request, HttpServletResponse response, String view)
+            throws ServletException, IOException {
+        request.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(request, response);
+    }
+
+    protected void showForm(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.sendError(422);
+    }
+
+    protected String fallbackPath(HttpServletRequest request) { return "/home"; }
+}

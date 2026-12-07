@@ -1,0 +1,183 @@
+# Hướng dẫn chạy LUNEA cho thành viên nhóm
+
+Tài liệu này hướng dẫn chạy PostgreSQL bằng Docker và chạy ứng dụng bằng Smart Tomcat trong IntelliJ IDEA.
+Docker chỉ chạy database; Tomcat chạy riêng trong IDE. Không cần tạo file `.env`, viết SQL hoặc tạo bảng thủ công.
+
+## 1. Chuẩn bị lần đầu
+
+| Công cụ | Yêu cầu |
+|---|---|
+| JDK | Java 21 |
+| IntelliJ IDEA | Mở project dưới dạng Maven project |
+| Maven | Dùng Maven bundled của IntelliJ hoặc Maven 3.9+ cài riêng |
+| Apache Tomcat | Dòng 10.1.x; cấu hình chia sẻ hiện chọn 10.1.62 |
+| Docker Desktop | Cài đặt và mở trước khi chạy Compose |
+| Smart Tomcat | Plugin dùng để chạy Tomcat trong IntelliJ |
+
+Giải nén Tomcat vào một thư mục cố định. Khi cấu hình server, chọn thư mục có các thư mục con `bin`, `conf`, `lib`, `webapps`.
+Không chọn riêng thư mục `bin` hoặc file nén. Project dùng `jakarta.*`, vì vậy dùng Tomcat 10.1 như nhóm đã thống nhất.
+
+### Mở project và đặt JDK
+
+1. Clone repository của nhóm về máy.
+2. Trong IntelliJ, chọn **File → Open**, mở thư mục có `pom.xml` và `docker-compose.yml`.
+3. Nếu IDE hỏi cách mở, chọn Maven project. Chờ IDE tải dependency; có thể chọn **Reload All Maven Projects** trong cửa sổ Maven.
+4. Vào **File → Project Structure → Project**, đặt **SDK = Java 21**. Kiểm tra module của project cũng dùng SDK này.
+5. Trong **Settings/Preferences → Build, Execution, Deployment → Build Tools → Maven → Runner**, chọn **JRE = Java 21** hoặc Project JDK 21.
+
+Nếu máy đã có Maven trong terminal, kiểm tra:
+
+```sh
+java -version
+mvn -version
+```
+
+Nếu terminal báo `mvn: command not found`, dùng **Maven Tool Window → Lifecycle → verify** trong IntelliJ; không cần cài Maven riêng chỉ để chạy project.
+
+### Cài Smart Tomcat
+
+Vào **Settings/Preferences → Plugins → Marketplace**, tìm **Smart Tomcat**, cài và khởi động lại IDE nếu được yêu cầu.
+
+## 2. Khởi động PostgreSQL
+
+1. Mở Docker Desktop và chờ Docker engine sẵn sàng.
+2. Mở Terminal trong IntelliJ, đứng tại thư mục gốc project, nơi có `docker-compose.yml`.
+3. Chạy:
+
+```sh
+docker compose up
+```
+
+Giữ terminal này mở. Lần đầu Docker cần tải image PostgreSQL 16 và khởi tạo database.
+Chờ log xuất hiện **`database system is ready to accept connections`** ở tiến trình PostgreSQL đang chạy.
+Lần đầu khởi tạo có thể xuất hiện thông báo ready rồi shutdown tạm trước khi PostgreSQL khởi động chính thức; chờ quá trình khởi tạo hoàn tất.
+
+Có thể mở terminal thứ hai, tại cùng thư mục project, để kiểm tra:
+
+```sh
+docker compose ps
+```
+
+Service `postgres` phải ở trạng thái chạy, sau đó chuyển sang `healthy`.
+
+### Thông tin database đã cấu hình sẵn
+
+| Thông tin | Giá trị |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| Database | `lunea_db` |
+| User | `lunea` |
+| Password | `lunea123` |
+| JDBC URL | `jdbc:postgresql://localhost:5432/lunea_db` |
+
+Có thể dùng các giá trị trên để kết nối bằng DBeaver hoặc pgAdmin, nhưng không bắt buộc cài các công cụ này.
+Docker tạo database rỗng; hiện chưa có Entity nên Tomcat chỉ mở kết nối Hibernate, chưa tạo bảng hoặc seed dữ liệu. Khi triển khai Entity, Hibernate sẽ tạo bảng từ mapping.
+
+**Dừng database:** nhấn **Ctrl+C** tại terminal đang chạy Compose. Dữ liệu vẫn nằm trong named volume và được dùng lại lần chạy sau.
+Dùng `docker compose up`, không dùng `docker compose run` một mình vì lệnh `run` cần tên service.
+
+## 3. Build project
+
+Sau khi Maven tải dependency xong, mở terminal thứ hai tại thư mục project và chạy:
+
+```sh
+mvn clean verify
+```
+
+Hoặc chạy **Lifecycle → clean**, sau đó **Lifecycle → verify** trong Maven Tool Window.
+Kết quả mong đợi: **`BUILD SUCCESS`**, có file **`target/lunea.war`**.
+Lệnh này chạy 3 test nền tảng. Hiện chưa có integration test database.
+
+## 4. Cấu hình Smart Tomcat trong IntelliJ
+
+### Cách A — dùng cấu hình LUNEA có sẵn
+
+Repository có file **`.run/LUNEA.run.xml`**.
+
+1. Mở **Run → Edit Configurations** và chọn **LUNEA**. Nếu chưa thấy cấu hình, đóng và mở lại project; hoặc tạo thủ công theo cách B.
+2. Chọn lại **Tomcat Server** trỏ tới thư mục Tomcat 10.1 trên máy của bạn. Đường dẫn Tomcat của người khác có thể khác đường dẫn trong cấu hình chia sẻ.
+3. Kiểm tra các giá trị theo bảng bên dưới.
+
+### Cách B — tạo cấu hình thủ công
+
+Vào **Run → Edit Configurations → + → Smart Tomcat**, đặt tên **LUNEA Local**, rồi cấu hình:
+
+| Trường | Giá trị |
+|---|---|
+| Tomcat Server | Thư mục Tomcat 10.1 đã giải nén trên máy |
+| Deployment directory | **`<thư mục project>/src/main/webapp`** |
+| Use classpath of module | Module của project hiện tại; cấu hình nhóm đang dùng `CosmeticStoreManagement` |
+| Context path | **`/lunea`** |
+| Server port | `8080` |
+| VM options | `-Duser.timezone=Asia/Ho_Chi_Minh` |
+| JRE, nếu có trường chọn | Java 21 |
+| Before launch | Giữ bước Build/Make |
+| Environment variables | Không cần khai báo biến DB |
+
+Nếu IDE đặt tên module khác khi import Maven, chọn module thực tế chứa source của project, không chọn module của project khác.
+
+**Deployment directory phải là `src/main/webapp` của bản clone hiện tại.** Không chọn thư mục gốc repository, `src/main/java` hoặc thư mục của một bản project cũ.
+Đây là nguyên nhân đã từng gây lỗi 404 trong nhóm.
+
+Nếu cấu hình cũ có `DB_URL`, `DB_USER`, `DB_PASSWORD`, xóa chúng để `JpaConfig` dùng mặc định đã khớp với Compose.
+Chạy HTTP local nên không đặt `SESSION_COOKIE_SECURE=true`; để trống hoặc đặt `false`.
+
+Nhấn **Apply → OK**.
+
+## 5. Chạy và kiểm tra trang web
+
+1. Giữ PostgreSQL đang chạy ở terminal Compose.
+2. Chọn cấu hình **LUNEA** hoặc **LUNEA Local** vừa tạo, nhấn **Run**.
+3. Chờ console Tomcat báo **`LUNEA khởi động thành công`** và server khởi động xong.
+4. Mở một trong hai URL:
+
+   - **http://localhost:8080/lunea/**
+   - **http://localhost:8080/lunea/home**
+
+Trang hiện tại có logo LUNEA, tiêu đề **“Chăm sóc làn da theo cách của bạn.”**.
+Đây là trang chủ tĩnh qua Controller → JSP/JSTL; chưa có luồng truy vấn nghiệp vụ.
+Hiện chưa có đăng nhập, danh sách sản phẩm, giỏ hàng hoặc checkout.
+
+Nếu đã đổi context path hoặc cổng Tomcat, URL phải đổi tương ứng.
+Với cấu hình `/lunea`, không mở URL cũ `/CosmeticStoreManagement/`.
+
+## 6. Quy trình mỗi lần chạy và dừng
+
+**Chạy:**
+
+1. Mở Docker Desktop.
+2. Terminal tại project: `docker compose up`, chờ PostgreSQL sẵn sàng.
+3. Nếu vừa pull code mới, reload Maven khi POM thay đổi và build lại project.
+4. Run cấu hình LUNEA trong IntelliJ.
+5. Mở `http://localhost:8080/lunea/home`.
+
+**Dừng:**
+
+1. Nhấn **Stop** của Tomcat trong IntelliJ.
+2. Nhấn **Ctrl+C** tại terminal Compose để dừng PostgreSQL.
+
+Không cần xóa container hoặc volume sau mỗi lần chạy. Khi sửa Java, dừng và build/chạy lại Tomcat để chắc chắn dùng code mới.
+
+## 7. Xử lý lỗi thường gặp
+
+| Hiện tượng | Kiểm tra và cách xử lý |
+|---|---|
+| `Cannot connect to the Docker daemon` | Mở Docker Desktop, chờ engine sẵn sàng rồi chạy lại Compose. |
+| Không thấy `docker-compose.yml` | Terminal đang ở sai thư mục; chuyển về thư mục có `pom.xml`. |
+| Lỗi tải image / kết nối Docker Hub | Kiểm tra mạng, thử lại. Nếu đã có image `postgres:16`, có thể chạy `docker compose up --pull never`. |
+| Cổng `5432` bị chiếm | Kiểm tra PostgreSQL hoặc container khác đang chạy. Dừng dịch vụ trùng cổng; nếu đổi cổng Compose thì JDBC URL cũng phải đổi theo. |
+| `password authentication failed` | Kiểm tra biến DB cũ trong Run Configuration. Nếu volume được tạo bằng mật khẩu cũ, đổi cấu hình Compose không tự thay mật khẩu đã lưu trong PostgreSQL. |
+| `Connection refused` hoặc Hikari không kết nối được | PostgreSQL chưa sẵn sàng, đang dừng, hoặc địa chỉ/cổng DB không đúng. Kiểm tra `docker compose ps` và log Compose. |
+| HTTP 404 tại `/CosmeticStoreManagement/` | Với cấu hình nhóm, dùng `/lunea/home`; kiểm tra context path. |
+| HTTP 404 dù URL đúng | Kiểm tra Deployment directory là `src/main/webapp` của project hiện tại. Đọc log xem ứng dụng có lỗi startup hay không; Tomcat chạy không có nghĩa ứng dụng đã chạy thành công. |
+| `Context [...] startup failed` | Tìm lỗi gốc trước dòng này trong console hoặc Tomcat Localhost Log: lỗi DB, dependency hoặc mapping. |
+| Cổng `8080` bị chiếm | Dừng Tomcat cũ; hoặc đổi port trong cấu hình chạy và mở đúng URL với port mới. |
+| `UnsupportedClassVersionError`, không hỗ trợ `release 21` | Kiểm tra lại Project SDK, Maven Runner và JRE chạy Tomcat đều là Java 21. |
+| Không thấy Smart Tomcat trong danh sách cấu hình | Kiểm tra plugin đã cài/bật và khởi động lại IDE nếu cần. |
+| Không tìm thấy module/server của cấu hình chia sẻ | Chọn lại module của bản clone và thư mục Tomcat trên máy bạn trong Edit Configurations. |
+
+Không dùng `docker compose down -v` để xử lý lỗi thông thường: lệnh này xóa volume database của Compose project.
+Nếu thực sự cần tạo lại database dev khi mapping thay đổi, sao lưu dữ liệu cần giữ và trao đổi với nhóm trước.
+
+Khi báo lỗi cho nhóm, gửi URL đang mở, Deployment directory/context path và phần console chứa lỗi gốc, không chỉ ảnh trang 404.
