@@ -2,7 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Có lỗi xảy ra">
-    <h1>500 · Có lỗi xảy ra</h1>
-    <p>Vui lòng thử lại sau.</p>
-    <a href="<c:url value='/home'/>">Về trang chủ</a>
+    <div class="container">
+        <section class="error-page">
+            <p class="error-code">500</p>
+            <h1>Có lỗi xảy ra</h1>
+            <p class="text-secondary">Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau ít phút.</p>
+            <a class="btn btn-primary" href="<c:url value='/home'/>">Về trang chủ</a>
+        </section>
+    </div>
 </t:layout>

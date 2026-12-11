@@ -2,7 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Không tìm thấy trang">
-    <h1>404 · Không tìm thấy trang</h1>
-    <p>Trang bạn yêu cầu không tồn tại.</p>
-    <a href="<c:url value='/home'/>">Về trang chủ</a>
+    <div class="container">
+        <section class="error-page">
+            <p class="error-code">404</p>
+            <h1>Không tìm thấy trang</h1>
+            <p class="text-secondary">Đường dẫn bạn truy cập không tồn tại hoặc nội dung đã được ẩn.</p>
+            <a class="btn btn-primary" href="<c:url value='/home'/>">Về trang chủ</a>
+        </section>
+    </div>
 </t:layout>

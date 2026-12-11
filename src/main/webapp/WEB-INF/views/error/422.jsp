@@ -2,7 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Dữ liệu không hợp lệ">
-    <h1>422 · Dữ liệu không hợp lệ</h1>
-    <p>Vui lòng kiểm tra thông tin và gửi lại.</p>
-    <a href="<c:url value='/home'/>">Về trang chủ</a>
+    <div class="container">
+        <section class="error-page">
+            <p class="error-code">422</p>
+            <h1>Dữ liệu không hợp lệ</h1>
+            <p class="text-secondary">Vui lòng kiểm tra lại thông tin đã nhập và thử gửi lại.</p>
+            <a class="btn btn-primary" href="<c:url value='/home'/>">Về trang chủ</a>
+        </section>
+    </div>
 </t:layout>
