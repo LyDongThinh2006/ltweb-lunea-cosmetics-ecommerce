@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.util.Enumeration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.lunea.config.DataSeederConfig;
 
 @WebListener
 public final class AppContextListener implements ServletContextListener {
@@ -26,6 +27,7 @@ public final class AppContextListener implements ServletContextListener {
             event.getServletContext().getSessionCookieConfig().setSecure(Boolean.parseBoolean(secure));
             ValidationUtil.init();
             JpaConfig.init();
+            new DataSeederConfig().run();
             LOG.info("LUNEA khởi động thành công");
         } catch (RuntimeException failure) {
             closeResources();
