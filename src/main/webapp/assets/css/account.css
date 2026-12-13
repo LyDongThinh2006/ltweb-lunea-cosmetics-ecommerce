@@ -1,0 +1,249 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
+.lu-auth-page {
+    --lu-moon: #FDFBFF;
+    --lu-white: #FFFFFF;
+    --lu-pearl: #F7F3FC;
+    --lu-lavender: #E9E0F5;
+    --lu-rose: #F6E5E9;
+    --lu-purple: #7863A5;
+    --lu-primary: #554477;
+    --lu-ink: #30283C;
+    --lu-muted: #62576F;
+    --lu-border: #DCD6E5;
+    --lu-success: #287A55;
+    --lu-error: #B43D4D;
+
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    color: var(--lu-ink);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 16px 0 48px;
+}
+
+.lu-auth-page *,
+.lu-auth-page *::before,
+.lu-auth-page *::after {
+    box-sizing: border-box;
+}
+
+.lu-auth-page ::selection {
+    background: var(--lu-lavender);
+    color: var(--lu-ink);
+}
+
+.lu-auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+    max-width: 1000px;
+    margin: 0 auto;
+    border: 1px solid var(--lu-border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--lu-white);
+    box-shadow: 0 18px 40px -28px rgba(48, 40, 60, 0.25);
+}
+
+.lu-auth-art {
+    background: linear-gradient(155deg, var(--lu-pearl) 0%, var(--lu-lavender) 58%, var(--lu-rose) 100%);
+    padding: 56px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+}
+
+.lu-auth-art h2,
+.lu-auth-form h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--lu-ink);
+    margin: 0;
+    text-wrap: balance;
+}
+
+.lu-auth-art h2 {
+    font-size: 34px;
+    line-height: 1.22;
+}
+
+.lu-auth-form h1 {
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.lu-muted {
+    color: var(--lu-muted);
+    margin: 0;
+    font-size: 14px;
+}
+
+.lu-auth-art .lu-muted {
+    max-width: 34ch;
+    color: #4A3E5C;
+}
+
+.lu-auth-form {
+    padding: 40px 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.lu-auth-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lu-auth-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lu-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.lu-field label {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--lu-ink);
+}
+
+.lu-inputwrap {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--lu-border);
+    border-radius: 10px;
+    background: var(--lu-white);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lu-inputwrap:focus-within {
+    border-color: var(--lu-primary);
+    box-shadow: 0 0 0 3px rgba(85, 68, 119, 0.14);
+}
+
+.lu-inputwrap.lu-invalid {
+    border-color: var(--lu-error);
+    background: #FFF9FA;
+}
+
+.lu-inputwrap.lu-invalid:focus-within {
+    box-shadow: 0 0 0 3px rgba(180, 61, 77, 0.15);
+}
+
+.lu-inputwrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 11px 0;
+    font: inherit;
+    color: var(--lu-ink);
+    caret-color: var(--lu-primary);
+}
+
+.lu-inputwrap input::placeholder {
+    color: #8A7E99;
+}
+
+.lu-pass-rule {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--lu-muted);
+}
+
+.lu-error-text {
+    color: var(--lu-error);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.lu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.lu-primary {
+    background: var(--lu-primary);
+    color: var(--lu-white);
+}
+
+.lu-primary:hover {
+    background: var(--lu-purple);
+}
+
+.lu-primary:active {
+    transform: translateY(1px);
+}
+
+.lu-btn:focus-visible,
+.lu-link:focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.lu-link {
+    align-self: flex-start;
+    color: var(--lu-primary);
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    text-underline-offset: 4px;
+}
+
+.lu-link:hover {
+    text-decoration: underline;
+}
+
+.lu-auth-switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--lu-pearl);
+    font-size: 13.5px;
+}
+
+@media (max-width: 860px) {
+    .lu-auth-layout {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .lu-auth-art {
+        display: none;
+    }
+
+    .lu-auth-form {
+        padding: 32px 24px 28px;
+    }
+}
