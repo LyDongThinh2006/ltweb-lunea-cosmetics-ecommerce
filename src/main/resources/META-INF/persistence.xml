@@ -13,6 +13,7 @@
         <class>com.lunea.entity.RegionEntity</class>
         <class>com.lunea.entity.AddressEntity</class>
         <class>com.lunea.entity.WishlistEntity</class>
+        <class>com.lunea.entity.SkinTypeEntity</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
