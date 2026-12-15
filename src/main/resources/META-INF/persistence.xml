@@ -13,6 +13,10 @@
         <class>com.lunea.entity.RegionEntity</class>
         <class>com.lunea.entity.AddressEntity</class>
         <class>com.lunea.entity.WishlistEntity</class>
+        <class>com.lunea.entity.SupplierEntity</class>
+        <class>com.lunea.entity.ShippingMethodEntity</class>
+        <class>com.lunea.entity.CouponEntity</class>
+        <!-- Bổ sung InventoryEntity, PurchaseOrderEntity, PurchaseOrderItemEntity khi ProductVariantEntity hoàn thiện mapping @Entity. -->
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
