@@ -19,7 +19,7 @@
                 <option name="version" value="10.1.62.0" />
             </TomcatInfo>
         </option>
-        <option name="vmOptions" value="-Duser.timezone=Asia/Ho_Chi_Minh" />
+        <option name="vmOptions" value="-Duser.timezone=Asia/Ho_Chi_Minh -Dorg.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource" />
         <module name="CosmeticStoreManagement" />
         <method v="2">
             <option name="Make" enabled="true" />

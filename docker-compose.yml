@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_DB: lunea_db
+      POSTGRES_DB: ltweb_lunea_db
       POSTGRES_USER: lunea
       POSTGRES_PASSWORD: lunea123
       TZ: Asia/Ho_Chi_Minh
