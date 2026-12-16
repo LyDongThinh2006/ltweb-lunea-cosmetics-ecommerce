@@ -1,0 +1,51 @@
+package com.lunea.util;
+
+import com.lunea.exception.ValidationException;
+import org.mindrot.jbcrypt.BCrypt;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+public class PasswordUtil {
+    private static final int BYCRIPT_COST = 12;
+    private static final int MIN_LENGTH = 8;
+    private static final int MAX_LENGTH = 64;
+    private static final int MAX_BCRYPT_BYTES = 72;
+
+    private PasswordUtil() {
+
+    }
+
+    public static String hash(String rawPassword) {
+        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(BYCRIPT_COST));
+    }
+
+    public static boolean matches (String rawPassword, String passwordHash) {
+        if (rawPassword == null || passwordHash == null || passwordHash.isBlank()) {
+            return false;
+        }
+        return BCrypt.checkpw(rawPassword, passwordHash);
+    }
+
+    public static void validateRawPassword(String fieldName, String rawPassword) {
+        if (rawPassword == null || rawPassword.length() < MIN_LENGTH || rawPassword.length() > MAX_LENGTH) {
+            throw new ValidationException(Map.of(fieldName, "Mật khẩu phải từ 8 đến 64 ký tự"));
+        }
+        if (rawPassword.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_BYTES) {
+            throw  new ValidationException(Map.of(fieldName, "Mật khẩu không được vượt quá 72 byte UTF-8"));
+        }
+
+        boolean hasLetter = false;
+        boolean hasDigit = false;
+
+        for (int i = 0; i < rawPassword.length(); i++) {
+            char c = rawPassword.charAt(i);
+            if (Character.isLetter(c)) hasLetter = true;
+            if (Character.isDigit(c)) hasDigit = true;
+        }
+
+        if (!hasDigit || hasLetter) {
+            throw new ValidationException(Map.of(fieldName, "Mật khẩu phải có ít nhất một chữ cái và một chữ số"));
+        }
+    }
+}
