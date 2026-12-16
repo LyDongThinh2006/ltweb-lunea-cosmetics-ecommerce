@@ -38,6 +38,18 @@ public final class ParamsUtil {
         return value;
     }
 
+    public static <E extends Enum<E>> E enumOrNull(HttpServletRequest request, String name, Class<E> type) {
+        String value = trimmed(request, name);
+        if (value.isEmpty()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, value);
+        } catch (IllegalArgumentException failure) {
+            throw new ValidationException(Map.of(name, "Giá trị không hợp lệ"));
+        }
+    }
+
     private static ValidationException invalid(String name) {
         return new ValidationException(Map.of(name, "Vui lòng nhập số nguyên hợp lệ"));
     }
