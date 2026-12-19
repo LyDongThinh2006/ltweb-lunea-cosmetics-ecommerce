@@ -1,5 +1,6 @@
 package com.lunea.service;
 
+import com.lunea.config.BankTransferConfig;
 import com.lunea.dao.CartDAO;
 import com.lunea.dao.CheckoutDAO;
 import com.lunea.dao.CouponDAO;
@@ -41,7 +42,7 @@ public class CheckoutService {
     }
 
     /** Controller đã xác minh checkout token thuộc session và khách đang đăng nhập. */
-    public long placeCod(long customerId, CheckoutFormDTO form) {
+    public long placeOrder(long customerId, CheckoutFormDTO form) {
         return TransactionUtil.execute(em -> {
             var customer = cartDao.lockCustomer(em, customerId);
             if (customer == null || !customer.isActive()) {
@@ -53,8 +54,9 @@ public class CheckoutService {
             if (existing.isPresent()) {
                 return existing.getAsLong();
             }
-            if (form.getPaymentMethod() != EPaymentMethod.COD) {
-                throw new ValidationException(Map.of("paymentMethod", "Hiện chỉ hỗ trợ thanh toán khi nhận hàng."));
+            EPaymentMethod method = form.getPaymentMethod();
+            if (method == EPaymentMethod.BANK_TRANSFER && BankTransferConfig.configuredAccount().isEmpty()) {
+                throw new ValidationException(Map.of("paymentMethod", "Chuyển khoản hiện chưa khả dụng."));
             }
             if (cart.isEmpty() || cart.get().getItems().isEmpty()) {
                 throw new BusinessException("Giỏ hàng đang trống.");
@@ -62,8 +64,10 @@ public class CheckoutService {
 
             var address = checkoutDao.lockOwnedAddress(em, customerId, form.getAddressId());
             var shipping = shippingDao.lockActive(em, form.getShippingMethodId());
+            EOrderStatus initialStatus = method == EPaymentMethod.BANK_TRANSFER
+                    ? EOrderStatus.WAITING_PAYMENT : EOrderStatus.WAITING_CONFIRMATION;
             var order = OrderEntity.create(form.getCheckoutToken(), customer, address, shipping,
-                    EOrderStatus.WAITING_CONFIRMATION, form.getNote());
+                    initialStatus, form.getNote());
             var lines = cart.get().getItems().stream()
                     .sorted(Comparator.comparing((CartItemEntity line) -> line.getVariant().getId()))
                     .toList();
@@ -82,7 +86,7 @@ public class CheckoutService {
             }
 
             em.persist(order);
-            em.persist(PaymentEntity.pending(order, EPaymentMethod.COD, order.getFinalTotal()));
+            em.persist(PaymentEntity.pending(order, method, order.getFinalTotal()));
             cart.get().clear();
             return order.getId();
         });

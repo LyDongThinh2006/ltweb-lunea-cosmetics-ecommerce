@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 public final class ParamsUtil {
+    public static final String PAYMENT_AMOUNT_PATTERN = "[0-9]{1,13}(?:\\.[0-9]{1,2})?";
+
     private ParamsUtil() { }
 
     public static String trimmed(HttpServletRequest request, String name) {

@@ -1,5 +1,6 @@
 package com.lunea.controller.client;
 
+import com.lunea.config.BankTransferConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.CheckoutFormDTO;
 import com.lunea.exception.BusinessException;
@@ -47,7 +48,7 @@ public final class CheckoutController extends BaseController {
 
         long orderId;
         try {
-            orderId = service.placeCod(customerId, form);
+            orderId = service.placeOrder(customerId, form);
         } catch (BusinessException failure) {
             response.setStatus(422);
             request.setAttribute("checkoutError", failure.getMessage());
@@ -81,6 +82,7 @@ public final class CheckoutController extends BaseController {
             }
         }
         request.setAttribute("couponCode", couponCode);
+        request.setAttribute("bankTransferEnabled", BankTransferConfig.configuredAccount().isPresent());
         request.setAttribute("checkout", checkout);
         response.setHeader("Cache-Control", "no-store");
         render(request, response, "client/checkout");

@@ -98,6 +98,9 @@
                                 <c:otherwise>
                                     <a class="dropdown-item" href="<c:url value='/admin/dashboard'/>">Trang quản trị</a>
                                     <a class="dropdown-item" href="<c:url value='/admin/products'/>">Quản lý sản phẩm</a>
+                                    <c:if test="${sessionScope.user.role == 'ADMIN' or sessionScope.user.role == 'SALES'}">
+                                        <a class="dropdown-item" href="<c:url value='/admin/orders'/>">Quản lý đơn hàng</a>
+                                    </c:if>
                                 </c:otherwise>
                             </c:choose>
                             <hr class="dropdown-divider">

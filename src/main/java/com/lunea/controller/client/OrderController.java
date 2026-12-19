@@ -1,5 +1,6 @@
 package com.lunea.controller.client;
 
+import com.lunea.config.BankTransferConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.SessionUserDTO;
 import com.lunea.exception.ForbiddenException;
@@ -30,6 +31,9 @@ public final class OrderController extends BaseController {
             long orderId = ParamsUtil.requiredLong(request, "id");
             var detail = service.customerOrder(user.getId(), orderId);
             request.setAttribute("detail", detail);
+            if (detail.getPendingBankTransferAmount() != null) {
+                request.setAttribute("bankTransferAccount", BankTransferConfig.configuredAccount().orElse(null));
+            }
             render(request, response, "client/order-detail");
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);

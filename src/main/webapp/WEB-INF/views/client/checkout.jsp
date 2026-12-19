@@ -32,7 +32,6 @@
                 <form class="cart-columns" method="post" action="${fn:escapeXml(checkoutUrl)}">
                     <input type="hidden" name="_csrf" value="${fn:escapeXml(sessionScope.csrfToken)}">
                     <input type="hidden" name="checkoutToken" value="${fn:escapeXml(checkoutToken)}">
-                    <input type="hidden" name="paymentMethod" value="COD">
                     <div class="checkout-sections">
                         <fieldset class="cart-panel">
                             <legend>Địa chỉ nhận hàng</legend>
@@ -91,10 +90,27 @@
                             </c:if>
                         </fieldset>
 
-                        <section class="cart-panel">
-                            <h2>Thanh toán khi nhận hàng</h2>
-                            <p class="cart-muted">Thanh toán cho nhân viên giao hàng khi nhận đơn.</p>
-                        </section>
+                        <fieldset class="cart-panel">
+                            <legend>Phương thức thanh toán</legend>
+                            <label class="checkout-choice">
+                                <input type="radio" name="paymentMethod" value="COD" required
+                                    <c:if test="${not bankTransferEnabled or param.paymentMethod != 'BANK_TRANSFER'}">checked</c:if>>
+                                <span><strong>Thanh toán khi nhận hàng</strong></span>
+                            </label>
+                            <c:if test="${bankTransferEnabled}">
+                                <label class="checkout-choice">
+                                    <input type="radio" name="paymentMethod" value="BANK_TRANSFER" required
+                                        <c:if test="${param.paymentMethod == 'BANK_TRANSFER'}">checked</c:if>>
+                                    <span>
+                                        <strong>Chuyển khoản ngân hàng</strong>
+                                        <span class="cart-muted">Xem thông tin chuyển khoản sau khi đặt đơn.</span>
+                                    </span>
+                                </label>
+                            </c:if>
+                            <c:if test="${not empty errors.paymentMethod}">
+                                <p class="cart-error" role="alert"><c:out value="${errors.paymentMethod}"/></p>
+                            </c:if>
+                        </fieldset>
 
                         <section class="cart-panel" aria-labelledby="checkout-coupon-title">
                             <h2 id="checkout-coupon-title">Mã giảm giá và ghi chú</h2>

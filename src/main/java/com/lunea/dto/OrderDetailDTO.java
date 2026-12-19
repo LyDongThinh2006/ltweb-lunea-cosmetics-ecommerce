@@ -1,5 +1,6 @@
 package com.lunea.dto;
 
+import com.lunea.entity.enums.EOrderStatus;
 import com.lunea.entity.enums.EPaymentMethod;
 import com.lunea.entity.enums.EPaymentStatus;
 import java.math.BigDecimal;
@@ -24,6 +25,22 @@ public final class OrderDetailDTO {
 
     public boolean isAwaitingRefund() {
         return payments.stream().anyMatch(payment -> payment.getStatus().awaitsRefund(summary.getStatus()));
+    }
+
+    public BigDecimal getPendingBankTransferAmount() {
+        if (summary.getStatus() != EOrderStatus.WAITING_PAYMENT) return null;
+        return payments.stream()
+                .filter(payment -> payment.getMethod() == EPaymentMethod.BANK_TRANSFER
+                        && payment.getStatus() == EPaymentStatus.PENDING)
+                .map(Payment::getAmount)
+                .findFirst().orElse(null);
+    }
+
+    public boolean isBankTransferRetryable() {
+        return summary.getStatus() == EOrderStatus.WAITING_PAYMENT
+                && payments.stream().noneMatch(payment -> payment.getStatus().blocksRetry())
+                && payments.stream().anyMatch(payment -> payment.getMethod() == EPaymentMethod.BANK_TRANSFER
+                        && payment.getStatus() == EPaymentStatus.FAILED);
     }
 
     @Getter
@@ -53,6 +70,7 @@ public final class OrderDetailDTO {
     @Getter
     @AllArgsConstructor
     public static final class Payment {
+        private final Long id;
         private final EPaymentMethod method;
         private final EPaymentStatus status;
         private final BigDecimal amount;

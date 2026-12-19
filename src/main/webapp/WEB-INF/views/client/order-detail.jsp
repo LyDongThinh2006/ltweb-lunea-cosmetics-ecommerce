@@ -5,6 +5,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="ordersUrl" value="/account/orders"/>
 <c:url var="cancelOrderUrl" value="/account/orders/cancel"/>
+<c:url var="retryPaymentUrl" value="/account/payments/retry"/>
 <c:set var="order" value="${detail.summary}"/>
 <c:set var="address" value="${detail.shippingAddress}"/>
 <t:layout title="Chi tiết đơn hàng" extraCss="/assets/css/orders.css">
@@ -54,6 +55,24 @@
                 </section>
                 <section class="order-panel" aria-labelledby="order-payment-title">
                     <h2 id="order-payment-title">Các lần thanh toán</h2>
+                    <c:if test="${not empty detail.pendingBankTransferAmount}">
+                        <c:choose>
+                            <c:when test="${not empty bankTransferAccount}">
+                                <dl class="order-facts">
+                                    <dt>Ngân hàng</dt><dd><c:out value="${bankTransferAccount.bankName}"/></dd>
+                                    <dt>Số tài khoản</dt><dd><c:out value="${bankTransferAccount.accountNumber}"/></dd>
+                                    <dt>Chủ tài khoản</dt><dd><c:out value="${bankTransferAccount.accountHolder}"/></dd>
+                                    <dt>Số tiền chuyển</dt>
+                                    <dd><fmt:formatNumber value="${detail.pendingBankTransferAmount}"/> ₫</dd>
+                                    <dt>Nội dung chuyển</dt><dd><c:out value="${order.orderCode}"/></dd>
+                                </dl>
+                                <p class="orders-muted">Đơn sẽ được xử lý sau khi cửa hàng xác nhận đã nhận tiền.</p>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="alert alert-warning">Vui lòng liên hệ cửa hàng để nhận thông tin chuyển khoản.</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:if>
                     <c:if test="${detail.awaitingRefund}">
                         <p class="alert alert-warning">Khoản đã thanh toán đang chờ hoàn tiền.</p>
                     </c:if>
@@ -72,6 +91,13 @@
                             </ul>
                         </c:otherwise>
                     </c:choose>
+                    <c:if test="${detail.bankTransferRetryable}">
+                        <form class="order-admin-update" method="post" action="${retryPaymentUrl}" data-submit-once>
+                            <input type="hidden" name="_csrf" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                            <input type="hidden" name="orderId" value="${order.id}">
+                            <button type="submit" class="btn btn-outline">Thử lại chuyển khoản</button>
+                        </form>
+                    </c:if>
                 </section>
             </div>
             <aside class="order-panel order-summary" aria-labelledby="order-total-title">

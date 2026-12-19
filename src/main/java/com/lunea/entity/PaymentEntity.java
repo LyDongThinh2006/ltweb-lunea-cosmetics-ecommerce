@@ -31,7 +31,7 @@ import org.hibernate.annotations.Check;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PaymentEntity {
-    private static final int MAX_REFERENCE_LENGTH = 100;
+    public static final int MAX_REFERENCE_LENGTH = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -114,6 +114,17 @@ public class PaymentEntity {
             throw new BusinessException("Đơn hàng chưa được hủy");
         }
         status = EPaymentStatus.CANCELED;
+    }
+
+    /** Ghi nhận khoản đã hoàn ngoài hệ thống, dưới khóa đơn. */
+    public void confirmRefund(BigDecimal refundedAmount) {
+        if (!status.awaitsRefund(order.getStatus())) {
+            throw new BusinessException("Chỉ xác nhận hoàn tiền cho khoản đã thu của đơn đã hủy");
+        }
+        if (refundedAmount == null || amount.compareTo(refundedAmount) != 0) {
+            throw new BusinessException("Số tiền hoàn phải bằng toàn bộ số tiền đã thu");
+        }
+        status = EPaymentStatus.REFUNDED;
     }
 
     private void requirePending() {

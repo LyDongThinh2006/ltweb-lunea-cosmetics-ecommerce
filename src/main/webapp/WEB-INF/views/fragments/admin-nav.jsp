@@ -21,6 +21,9 @@
             <a class="admin-nav-link ${activeNav == 'skin-types' ? 'is-active' : ''}" href="<c:url value='/admin/skin-types'/>">Loại da</a>
             <a class="admin-nav-link ${activeNav == 'reviews' ? 'is-active' : ''}" href="<c:url value='/admin/reviews'/>">Đánh giá</a>
 
+            <p class="admin-nav-group">Bán hàng</p>
+            <a class="admin-nav-link ${activeNav == 'orders' ? 'is-active' : ''}" href="<c:url value='/admin/orders'/>">Đơn hàng</a>
+            <a class="admin-nav-link ${activeNav == 'payments' ? 'is-active' : ''}" href="<c:url value='/admin/payments'/>">Thanh toán</a>
         </c:if>
 
         <c:if test="${role == 'ADMIN' or role == 'WAREHOUSE'}">

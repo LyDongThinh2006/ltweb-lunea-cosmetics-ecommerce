@@ -1,6 +1,8 @@
 package com.lunea.dao;
 
 import com.lunea.config.JpaConfig;
+import com.lunea.dto.AdminOrderDetailDTO;
+import com.lunea.dto.AdminOrderRowDTO;
 import com.lunea.dto.OrderDetailDTO;
 import com.lunea.dto.OrderDetailDTO.Item;
 import com.lunea.dto.OrderDetailDTO.Payment;
@@ -13,6 +15,7 @@ import com.lunea.entity.OrderItemEntity;
 import com.lunea.entity.PaymentEntity;
 import com.lunea.entity.RegionEntity;
 import com.lunea.entity.enums.EOrderStatus;
+import com.lunea.entity.enums.EPaymentStatus;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -20,7 +23,9 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -38,6 +43,10 @@ public class OrderDAO {
         } catch (NoResultException failure) {
             return OptionalLong.empty();
         }
+    }
+
+    public Optional<OrderEntity> lockById(EntityManager em, long orderId) {
+        return Optional.ofNullable(em.find(OrderEntity.class, orderId, LockModeType.PESSIMISTIC_WRITE));
     }
 
     public Optional<OrderEntity> lockByCustomer(EntityManager em, long customerId, long orderId) {
@@ -79,7 +88,54 @@ public class OrderDAO {
                 .map(order -> toDetail(em, order)));
     }
 
-    private Optional<OrderEntity> findOrderForDetail(EntityManager em, long orderId, long customerId) {
+    public List<AdminOrderRowDTO> findAdminOrders(EOrderStatus status, int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> {
+            // Phân trang theo đơn trước khi tải các dòng hàng của trang đó.
+            String condition = status == null ? "" : " WHERE o.status = :status";
+            TypedQuery<Long> idQuery = em.createQuery("SELECT o.id FROM SalesOrder o" + condition
+                    + " ORDER BY o.createdAt DESC, o.id DESC", Long.class);
+            if (status != null) idQuery.setParameter("status", status);
+            List<Long> ids = idQuery.setFirstResult(offset).setMaxResults(limit).getResultList();
+            if (ids.isEmpty()) return List.of();
+
+            List<OrderEntity> orders = em.createQuery("""
+                    SELECT o FROM SalesOrder o
+                    JOIN FETCH o.customer
+                    JOIN FETCH o.shippingMethod
+                    LEFT JOIN FETCH o.coupon
+                    LEFT JOIN FETCH o.items
+                    WHERE o.id IN :ids
+                    ORDER BY o.createdAt DESC, o.id DESC
+                    """, OrderEntity.class).setParameter("ids", ids).getResultList();
+            Map<Long, EPaymentStatus> paymentStatuses = paymentDAO.findLatestStatuses(em, ids);
+            return orders.stream().map(order -> new AdminOrderRowDTO(toSummary(order),
+                    order.getCustomer().getFullName(), paymentStatuses.get(order.getId()))).toList();
+        });
+    }
+
+    public Optional<AdminOrderDetailDTO> findAdminOrder(long orderId) {
+        return TransactionUtil.readSnapshot(em -> findOrderForDetail(em, orderId, null)
+                .map(order -> new AdminOrderDetailDTO(toDetail(em, order), order.getCustomer().getFullName(),
+                        order.getStaff() == null ? null : order.getStaff().getFullName())));
+    }
+
+    /** Trả cả các trạng thái chưa có đơn với số lượng 0, dùng cho dashboard. */
+    public Map<EOrderStatus, Long> countByStatus(EntityManager em) {
+        Map<EOrderStatus, Long> counts = new EnumMap<>(EOrderStatus.class);
+        for (EOrderStatus status : EOrderStatus.values()) {
+            counts.put(status, 0L);
+        }
+        for (Object[] row : em.createQuery("SELECT o.status, COUNT(o) FROM SalesOrder o GROUP BY o.status",
+                Object[].class).getResultList()) {
+            counts.put((EOrderStatus) row[0], (Long) row[1]);
+        }
+        return Map.copyOf(counts);
+    }
+
+    private Optional<OrderEntity> findOrderForDetail(EntityManager em, long orderId, Long customerId) {
+        String scope = customerId == null
+                ? "JOIN FETCH o.customer LEFT JOIN FETCH o.staff WHERE o.id = :orderId"
+                : "WHERE o.id = :orderId AND o.customer.id = :customerId";
         TypedQuery<OrderEntity> query = em.createQuery("""
                 SELECT o FROM SalesOrder o
                 JOIN FETCH o.shippingAddress address
@@ -88,10 +144,8 @@ public class OrderDAO {
                 JOIN FETCH o.shippingMethod
                 LEFT JOIN FETCH o.coupon
                 LEFT JOIN FETCH o.items
-                WHERE o.id = :orderId AND o.customer.id = :customerId
-                """, OrderEntity.class);
-        query.setParameter("orderId", orderId);
-        query.setParameter("customerId", customerId);
+                """ + scope, OrderEntity.class).setParameter("orderId", orderId);
+        if (customerId != null) query.setParameter("customerId", customerId);
         try {
             return Optional.of(query.getSingleResult());
         } catch (NoResultException failure) {
@@ -102,7 +156,7 @@ public class OrderDAO {
     private OrderDetailDTO toDetail(EntityManager em, OrderEntity order) {
         List<Payment> payments = new ArrayList<>();
         for (PaymentEntity payment : paymentDAO.findByOrder(em, order.getId())) {
-            payments.add(new Payment(payment.getMethod(), payment.getStatus(), payment.getAmount()));
+            payments.add(new Payment(payment.getId(), payment.getMethod(), payment.getStatus(), payment.getAmount()));
         }
         CouponEntity coupon = order.getCoupon();
         return new OrderDetailDTO(toSummary(order), toShippingAddress(order.getShippingAddress()),
