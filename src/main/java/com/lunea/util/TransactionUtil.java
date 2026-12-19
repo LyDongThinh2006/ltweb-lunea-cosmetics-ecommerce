@@ -7,10 +7,24 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.LockTimeoutException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PessimisticLockException;
+import java.sql.PreparedStatement;
 import java.util.function.Function;
+import org.hibernate.Session;
 
 public final class TransactionUtil {
     private TransactionUtil() { }
+
+    public static <T> T readSnapshot(Function<EntityManager, T> work) {
+        return execute(em -> {
+            em.unwrap(Session.class).doWork(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")) {
+                    statement.execute();
+                }
+            });
+            return work.apply(em);
+        });
+    }
 
     public static <T> T execute(Function<EntityManager, T> work) {
         try (EntityManager em = JpaConfig.createEntityManager()) {

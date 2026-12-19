@@ -3,6 +3,7 @@ package com.lunea.service;
 import com.lunea.dao.UserDAO;
 import com.lunea.dto.RegisterFormDTO;
 import com.lunea.dto.SessionUserDTO;
+import com.lunea.entity.CartEntity;
 import com.lunea.entity.CustomerEntity;
 import com.lunea.entity.EmployeeEntity;
 import com.lunea.entity.UserEntity;
@@ -19,14 +20,14 @@ public class AuthService {
     private final UserDAO userDao = new UserDAO();
 
     public SessionUserDTO register(RegisterFormDTO form) {
-        PasswordUtil.validateRawPassword("password", form.password());
+        PasswordUtil.validateRawPassword("password", form.getPassword());
 
-        if(!form.password().equals(form.confirmPassword())) {
+        if (!form.getPassword().equals(form.getConfirmPassword())) {
             throw new ValidationException(Map.of("confirmPassword", "mật khẩu xác nhận không khớp"));
         }
 
-        String normalizeEmail = UserEntity.normalizeEmail(form.email());
-        String passwordHash = PasswordUtil.hash(form.password());
+        String normalizeEmail = UserEntity.normalizeEmail(form.getEmail());
+        String passwordHash = PasswordUtil.hash(form.getPassword());
 
         try {
             return TransactionUtil.execute(em -> {
@@ -34,10 +35,11 @@ public class AuthService {
                     throw new ValidationException(Map.of("email", "Email đã được sử dụng"));
                 }
                 CustomerEntity customer = CustomerEntity.create(
-                    form.fullName(), form.email(), passwordHash, form.phone()
+                    form.getFullName(), form.getEmail(), passwordHash, form.getPhone()
                 );
 
                 em.persist(customer);
+                em.persist(new CartEntity(customer));
                 em.flush();
 
                 return toSessionUser(customer);
