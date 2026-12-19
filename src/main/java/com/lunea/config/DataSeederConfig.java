@@ -41,7 +41,7 @@ public class DataSeederConfig {
     }
 
     private void seedRegions(EntityManager em) {
-        Long count = em.createQuery("SELECT COUNT(r) FROM RegionEntity r WHERE r", Long.class).getSingleResult();
+        Long count = em.createQuery("SELECT COUNT(r) FROM RegionEntity r", Long.class).getSingleResult();
         if (count > 0) return;
 
         RegionEntity hcm = new RegionEntity("TP. Hồ Chí Minh", 1, null);

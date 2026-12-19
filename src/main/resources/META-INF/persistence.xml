@@ -6,7 +6,6 @@
     <persistence-unit name="lunea" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <!-- Chỉ đăng ký Entity đã hoàn thiện mapping; bổ sung theo từng module. -->
-<<<<<<< Updated upstream
         <class>com.lunea.entity.RoleEntity</class>
         <class>com.lunea.entity.UserEntity</class>
         <class>com.lunea.entity.CustomerEntity</class>
@@ -14,7 +13,7 @@
         <class>com.lunea.entity.RegionEntity</class>
         <class>com.lunea.entity.AddressEntity</class>
         <class>com.lunea.entity.WishlistEntity</class>
-=======
+        <class>com.lunea.entity.WishlistItemEntity</class>
         <class>com.lunea.entity.BrandEntity</class>
         <class>com.lunea.entity.CategoryEntity</class>
         <class>com.lunea.entity.SkinTypeEntity</class>
@@ -24,11 +23,8 @@
         <class>com.lunea.entity.ProductAttributeEntity</class>
         <class>com.lunea.entity.ProductAttributeValueEntity</class>
         <class>com.lunea.entity.ProductVariantAttributeEntity</class>
-        <class>com.lunea.entity.UserEntity</class>
-        <class>com.lunea.entity.CustomerEntity</class>
         <class>com.lunea.entity.CartEntity</class>
         <class>com.lunea.entity.CartItemEntity</class>
->>>>>>> Stashed changes
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="hibernate.hbm2ddl.auto" value="update"/>

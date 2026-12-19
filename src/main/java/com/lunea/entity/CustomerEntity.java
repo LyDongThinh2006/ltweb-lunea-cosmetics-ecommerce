@@ -20,6 +20,10 @@ public class CustomerEntity extends UserEntity{
     @Column(length = 10)
     private EGender gender;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "skin_type_id")
+    private SkinTypeEntity skinType;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -32,9 +36,10 @@ public class CustomerEntity extends UserEntity{
         return new CustomerEntity(fullName, email, passwordHash, phone);
     }
 
-    public void updateProfile(String fullName, String phone, LocalDate dateOfBirth, EGender gender) {
+    public void updateProfile(String fullName, String phone, LocalDate dateOfBirth, EGender gender, SkinTypeEntity skinType) {
         updateContact(fullName, phone);
         this.dateOfBirth = dateOfBirth;
         this.gender = gender;
+        this.skinType = skinType;
     }
 }

@@ -44,7 +44,7 @@ public class PasswordUtil {
             if (Character.isDigit(c)) hasDigit = true;
         }
 
-        if (!hasDigit || hasLetter) {
+        if (!hasLetter || !hasDigit) {
             throw new ValidationException(Map.of(fieldName, "Mật khẩu phải có ít nhất một chữ cái và một chữ số"));
         }
     }
