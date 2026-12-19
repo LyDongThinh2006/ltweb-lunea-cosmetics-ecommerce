@@ -18,6 +18,9 @@
         <dispatcher>REQUEST</dispatcher><dispatcher>ERROR</dispatcher>
     </filter-mapping>
     <filter-mapping><filter-name>csrf</filter-name><url-pattern>/*</url-pattern></filter-mapping>
+    <listener>
+        <listener-class>com.lunea.listener.AppContextListener</listener-class>
+    </listener>
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config><http-only>true</http-only><secure>false</secure></cookie-config>

@@ -25,6 +25,15 @@
         <class>com.lunea.entity.ProductVariantAttributeEntity</class>
         <class>com.lunea.entity.CartEntity</class>
         <class>com.lunea.entity.CartItemEntity</class>
+        <class>com.lunea.entity.SupplierEntity</class>
+        <class>com.lunea.entity.ShippingMethodEntity</class>
+        <class>com.lunea.entity.CouponEntity</class>
+        <class>com.lunea.entity.InventoryEntity</class>
+        <class>com.lunea.entity.PurchaseOrderEntity</class>
+        <class>com.lunea.entity.PurchaseOrderItemEntity</class>
+        <class>com.lunea.entity.OrderEntity</class>
+        <class>com.lunea.entity.OrderItemEntity</class>
+        <class>com.lunea.entity.PaymentEntity</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="hibernate.hbm2ddl.auto" value="update"/>
