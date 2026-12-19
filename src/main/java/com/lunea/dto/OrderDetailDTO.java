@@ -18,6 +18,14 @@ public final class OrderDetailDTO {
     private final List<Item> items;
     private final List<Payment> payments;
 
+    public boolean isCancelableByCustomer() {
+        return summary.getStatus().canCancelByCustomer();
+    }
+
+    public boolean isAwaitingRefund() {
+        return payments.stream().anyMatch(payment -> payment.getStatus().awaitsRefund(summary.getStatus()));
+    }
+
     @Getter
     @AllArgsConstructor
     public static final class ShippingAddress {

@@ -15,6 +15,7 @@ import com.lunea.entity.RegionEntity;
 import com.lunea.entity.enums.EOrderStatus;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.ArrayList;
@@ -36,6 +37,20 @@ public class OrderDAO {
             return OptionalLong.of(query.getSingleResult());
         } catch (NoResultException failure) {
             return OptionalLong.empty();
+        }
+    }
+
+    public Optional<OrderEntity> lockByCustomer(EntityManager em, long customerId, long orderId) {
+        TypedQuery<OrderEntity> query = em.createQuery("""
+                SELECT o FROM SalesOrder o WHERE o.id = :orderId AND o.customer.id = :customerId
+                """, OrderEntity.class);
+        query.setParameter("orderId", orderId);
+        query.setParameter("customerId", customerId);
+        query.setLockMode(LockModeType.PESSIMISTIC_WRITE);
+        try {
+            return Optional.of(query.getSingleResult());
+        } catch (NoResultException failure) {
+            return Optional.empty();
         }
     }
 

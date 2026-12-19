@@ -4,6 +4,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="ordersUrl" value="/account/orders"/>
+<c:url var="cancelOrderUrl" value="/account/orders/cancel"/>
 <c:set var="order" value="${detail.summary}"/>
 <c:set var="address" value="${detail.shippingAddress}"/>
 <t:layout title="Chi tiết đơn hàng" extraCss="/assets/css/orders.css">
@@ -53,6 +54,9 @@
                 </section>
                 <section class="order-panel" aria-labelledby="order-payment-title">
                     <h2 id="order-payment-title">Các lần thanh toán</h2>
+                    <c:if test="${detail.awaitingRefund}">
+                        <p class="alert alert-warning">Khoản đã thanh toán đang chờ hoàn tiền.</p>
+                    </c:if>
                     <c:choose>
                         <c:when test="${empty detail.payments}"><p class="orders-muted">Chưa có thanh toán.</p></c:when>
                         <c:otherwise>
@@ -84,6 +88,17 @@
                     <dt class="order-summary-total">Tổng cộng</dt>
                     <dd class="order-summary-total"><fmt:formatNumber value="${order.finalTotal}"/> ₫</dd>
                 </dl>
+                <c:if test="${detail.cancelableByCustomer}">
+                    <details class="order-cancel">
+                        <summary class="btn btn-outline">Hủy đơn hàng</summary>
+                        <form method="post" action="${fn:escapeXml(cancelOrderUrl)}" data-submit-once>
+                            <input type="hidden" name="_csrf" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                            <input type="hidden" name="id" value="${order.id}">
+                            <p>Nếu đơn đã được thanh toán, nhân viên sẽ xử lý hoàn tiền.</p>
+                            <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+                        </form>
+                    </details>
+                </c:if>
             </aside>
         </div>
     </section>

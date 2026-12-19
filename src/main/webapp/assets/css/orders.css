@@ -71,6 +71,10 @@
 .order-summary dd { margin: 0; text-align: end; }
 .order-summary-total { padding-top: .65rem; border-top: 1px solid var(--orders-border); font-weight: 700; }
 
+.order-cancel { margin-top: 1rem; }
+.order-cancel summary { cursor: pointer; }
+.order-cancel form { margin-top: .75rem; }
+
 @media (max-width: 48rem) {
     .order-detail-columns { grid-template-columns: minmax(0, 1fr); }
 }
