@@ -5,8 +5,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 public final class SafeRedirect {
-    private static final String DEFAULT_PATH = "/home";
-
     private SafeRedirect() { }
 
     /** Nhận đường dẫn tương đối với context, có thể kèm query string. */
@@ -17,24 +15,24 @@ public final class SafeRedirect {
     public static String resolve(String contextPath, String destination) {
         String base = contextPath == null ? "" : contextPath;
         if (destination == null || !destination.startsWith("/") || destination.startsWith("//")) {
-            return base + DEFAULT_PATH;
+            return base + "/home";
         }
 
         try {
             URI uri = new URI(destination);
             String path = uri.getPath();
-            if (path == null || path.startsWith("//") || path.indexOf('%') >= 0 || path.indexOf(';') >= 0
+            if (path.startsWith("//") || path.indexOf('%') >= 0 || path.indexOf(';') >= 0
                     || uri.getRawFragment() != null || unsafeCharacters(path) || unsafeCharacters(uri.getQuery())) {
-                return base + DEFAULT_PATH;
+                return base + "/home";
             }
             for (String segment : path.split("/")) {
                 if (segment.equals(".") || segment.equals("..")) {
-                    return base + DEFAULT_PATH;
+                    return base + "/home";
                 }
             }
             return base + uri.toASCIIString();
         } catch (URISyntaxException failure) {
-            return base + DEFAULT_PATH;
+            return base + "/home";
         }
     }
 

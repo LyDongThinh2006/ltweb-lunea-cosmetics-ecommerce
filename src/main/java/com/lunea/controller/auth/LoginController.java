@@ -3,24 +3,36 @@ package com.lunea.controller.auth;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.LoginFormDTO;
 import com.lunea.dto.SessionUserDTO;
+import com.lunea.exception.BusinessException;
 import com.lunea.service.AuthService;
-import com.lunea.util.*;
+import com.lunea.service.CartService;
+import com.lunea.util.CheckoutTokens;
+import com.lunea.util.CsrfUtil;
+import com.lunea.util.FlashUtil;
+import com.lunea.util.GuestCartUtil;
+import com.lunea.util.SafeRedirect;
+import com.lunea.util.SessionUtil;
+import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 
 @WebServlet("/auth/login")
 public class LoginController extends BaseController {
-    private final AuthService authService= new AuthService();
+    private static final Logger LOG = LoggerFactory.getLogger(LoginController.class);
+    private final AuthService authService = new AuthService();
+    private final CartService cartService = new CartService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionUtil.currentUser(request) != null) {
+        if (currentUser(request) != null) {
             response.sendRedirect(request.getContextPath() + "/home");
             return;
         }
@@ -33,18 +45,29 @@ public class LoginController extends BaseController {
         LoginFormDTO form = LoginFormDTO.from(request);
         ValidationUtil.check(form);
 
-        SessionUserDTO user = authService.authenticate(form.email(), form.password());
-        request.getSession();
-        request.changeSessionId();
         HttpSession session = request.getSession();
-        SessionUtil.clearCheckoutTokens(session);
-        session.setAttribute(SessionUtil.USER_ATTR, user);
-        session.setAttribute(SessionUtil.CSRF_ATTR, CsrfUtil.newToken());
+        SessionUserDTO user = authService.authenticate(form.getEmail(), form.getPassword());
+        var guestCart = GuestCartUtil.getOrCreate(session);
+        synchronized (guestCart) {
+            if (currentUser(request) == null) {
+                if (user.isCustomer()) {
+                    try {
+                        cartService.merge(user.getId(), guestCart);
+                    } catch (RuntimeException failure) {
+                        LOG.warn("Không thể gộp giỏ khi đăng nhập", failure);
+                        throw new BusinessException("Chưa thể gộp giỏ hàng. Giỏ tạm vẫn được giữ, vui lòng thử lại.",
+                                failure);
+                    }
+                }
+                request.changeSessionId();
+                CheckoutTokens.clear(session);
+                session.setAttribute(SessionUtil.CSRF_ATTR, CsrfUtil.newToken());
+                session.setAttribute(SessionUtil.USER_ATTR, user);
+                FlashUtil.success(request, "Đăng nhập thành công");
+            }
+        }
 
-        session.removeAttribute("guestCart");
-
-        FlashUtil.success(request, "Đăng nhập thành công");
-        response.sendRedirect(SafeRedirect.resolve(request, form.returnUrl()));
+        response.sendRedirect(SafeRedirect.resolve(request, form.getReturnUrl()));
     }
 
     @Override

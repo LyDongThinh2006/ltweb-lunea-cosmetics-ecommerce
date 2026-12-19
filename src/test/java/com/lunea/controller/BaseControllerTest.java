@@ -1,5 +1,6 @@
 package com.lunea.controller;
 
+import com.lunea.dto.SessionUserDTO;
 import com.lunea.entity.enums.EPaymentMethod;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ForbiddenException;
@@ -7,6 +8,7 @@ import com.lunea.exception.NotFoundException;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
 import com.lunea.util.SafeRedirect;
+import com.lunea.util.SessionUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -18,8 +20,26 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class BaseControllerTest {
+    @Test
+    void currentUserUsesOnlyTheExistingSession() {
+        BaseController controller = new BaseController() { };
+        var anonymous = proxy(HttpServletRequest.class, (obj, method, args) -> {
+            assertEquals("getSession", method.getName());
+            assertEquals(false, args[0]);
+            return null;
+        });
+        assertNull(controller.currentUser(anonymous));
+
+        var exchange = new Exchange(Map.of("userId", "999"));
+        var user = new SessionUserDTO(12L, "Khách thử", "CUSTOMER", null);
+        exchange.sessionAttributes.put(SessionUtil.USER_ATTR, user);
+        assertSame(user, controller.currentUser(exchange.request));
+    }
+
     @Test
     void redirectPreservesContextAndRejectsExternalOrAmbiguousDestinations() {
         Exchange exchange = new Exchange(Map.of());

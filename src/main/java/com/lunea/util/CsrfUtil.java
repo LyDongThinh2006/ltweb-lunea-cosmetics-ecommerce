@@ -18,10 +18,10 @@ public final class CsrfUtil {
 
     public static String ensureToken(HttpSession session) {
         synchronized (session) {
-            String token = (String) session.getAttribute("csrfToken");
+            String token = (String) session.getAttribute(SessionUtil.CSRF_ATTR);
             if (token == null) {
                 token = newToken();
-                session.setAttribute("csrfToken", token);
+                session.setAttribute(SessionUtil.CSRF_ATTR, token);
             }
             return token;
         }

@@ -15,6 +15,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public final class CheckoutFormDTO {
+    public static final String COUPON_CODE_PATTERN = "[A-Z0-9]{4,30}";
+
     @NotBlank(message = "Thiếu mã đặt hàng")
     @Size(max = 30, message = "Mã đặt hàng không hợp lệ")
     private final String checkoutToken;
@@ -30,20 +32,24 @@ public final class CheckoutFormDTO {
     @NotNull(message = "Vui lòng chọn phương thức thanh toán")
     private final EPaymentMethod paymentMethod;
 
-    @Pattern(regexp = "[A-Z0-9]{4,30}", message = "Mã giảm giá phải có 4–30 chữ cái hoặc chữ số")
+    @Pattern(regexp = COUPON_CODE_PATTERN, message = "Mã giảm giá phải có 4–30 chữ cái hoặc chữ số")
     private final String couponCode;
 
     @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
     private final String note;
 
     public static CheckoutFormDTO from(HttpServletRequest request) {
-        String coupon = ParamsUtil.trimmed(request, "couponCode");
         return new CheckoutFormDTO(
                 ParamsUtil.trimmed(request, "checkoutToken"),
                 ParamsUtil.longOrNull(request, "addressId"),
                 ParamsUtil.longOrNull(request, "shippingMethodId"),
                 ParamsUtil.enumOrNull(request, "paymentMethod", EPaymentMethod.class),
-                coupon.isEmpty() ? null : coupon.toUpperCase(Locale.ROOT),
+                couponCodeFrom(request),
                 request.getParameter("note"));
+    }
+
+    public static String couponCodeFrom(HttpServletRequest request) {
+        String coupon = ParamsUtil.trimmed(request, "couponCode");
+        return coupon.isEmpty() ? null : coupon.toUpperCase(Locale.ROOT);
     }
 }
