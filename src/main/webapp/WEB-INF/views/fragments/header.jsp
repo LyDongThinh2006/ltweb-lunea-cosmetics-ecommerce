@@ -92,6 +92,7 @@
                                 <c:when test="${sessionScope.user.customer}">
                                     <a class="dropdown-item" href="<c:url value='/account/profile'/>">Hồ sơ của tôi</a>
                                     <a class="dropdown-item" href="<c:url value='/account/addresses'/>">Sổ địa chỉ</a>
+                                    <a class="dropdown-item" href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
                                     <a class="dropdown-item" href="<c:url value='/account/wishlist'/>">Danh sách yêu thích</a>
                                 </c:when>
                                 <c:otherwise>
