@@ -39,16 +39,12 @@
             <version>${hibernate.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.hibernate.orm</groupId><artifactId>hibernate-hikaricp</artifactId>
-            <version>${hibernate.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.hibernate.validator</groupId><artifactId>hibernate-validator</artifactId>
             <version>8.0.3.Final</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId><artifactId>postgresql</artifactId>
-            <version>42.7.8</version><scope>runtime</scope>
+            <version>42.7.8</version><scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.mindrot</groupId><artifactId>jbcrypt</artifactId><version>0.4</version>

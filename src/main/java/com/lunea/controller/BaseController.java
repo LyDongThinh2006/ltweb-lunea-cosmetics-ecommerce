@@ -5,6 +5,7 @@ import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.NotFoundException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.FlashUtil;
+import com.lunea.util.SafeRedirect;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,7 +25,7 @@ public abstract class BaseController extends HttpServlet {
             showForm(request, response);
         } catch (BusinessException failure) {
             FlashUtil.error(request, failure.getMessage());
-            response.sendRedirect(request.getContextPath() + fallbackPath(request));
+            response.sendRedirect(SafeRedirect.resolve(request, fallbackPath(request)));
         } catch (NotFoundException failure) {
             response.sendError(404);
         } catch (ForbiddenException failure) {

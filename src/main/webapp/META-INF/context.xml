@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <Resource name="jdbc/lunea"
+              auth="Container"
+              type="javax.sql.DataSource"
+              factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
+              closeMethod="close"
+              driverClassName="org.postgresql.Driver"
+              url="${DB_URL:-jdbc:postgresql://localhost:5432/ltweb_lunea_db}"
+              username="${DB_USER:-lunea}"
+              password="${DB_PASSWORD:-lunea123}"
+              initialSize="1"
+              maxTotal="10"
+              maxIdle="10"
+              maxWaitMillis="10000"
+              validationQuery="SELECT 1"/>
+</Context>
