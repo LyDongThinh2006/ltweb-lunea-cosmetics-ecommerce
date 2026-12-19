@@ -1,4 +1,0 @@
-<header class="container site-header">
-    <a class="brand" href="<c:url value='/home'/>">LUNEA</a>
-    <span>Mỹ phẩm &amp; chăm sóc da</span>
-</header>

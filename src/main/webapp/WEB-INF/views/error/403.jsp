@@ -2,7 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Không có quyền truy cập">
-    <h1>403 · Không có quyền truy cập</h1>
-    <p>Bạn không có quyền thực hiện yêu cầu này.</p>
-    <a href="<c:url value='/home'/>">Về trang chủ</a>
+    <div class="container">
+        <section class="error-page">
+            <p class="error-code">403</p>
+            <h1>Không có quyền truy cập</h1>
+            <p class="text-secondary">Bạn không có quyền thực hiện yêu cầu này hoặc phiên làm việc chưa đủ phân quyền.</p>
+            <a class="btn btn-primary" href="<c:url value='/home'/>">Về trang chủ</a>
+        </section>
+    </div>
 </t:layout>

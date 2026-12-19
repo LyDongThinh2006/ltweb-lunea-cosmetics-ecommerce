@@ -1,8 +1,11 @@
 <%@ tag pageEncoding="UTF-8" %>
 <%@ attribute name="title" required="true" %>
+<%@ attribute name="admin" required="false" type="java.lang.Boolean" %>
+<%@ attribute name="activeNav" required="false" type="java.lang.String" %>
 <%@ attribute name="extraCss" required="false" %>
 <%@ attribute name="extraJs" required="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="activeNav" value="${activeNav}" scope="request"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -14,18 +17,43 @@
         <link rel="stylesheet" href="<c:url value='${extraCss}'/>">
     </c:if>
 </head>
-<body>
-    <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
-    <main class="container">
-        <c:if test="${not empty flash}">
-            <p class="notice notice-${flash.type}" role="status"><c:out value="${flash.message}"/></p>
-        </c:if>
-        <jsp:doBody/>
-    </main>
-    <%@ include file="/WEB-INF/views/fragments/footer.jspf" %>
-    <script src="<c:url value='/assets/js/app.js'/>"></script>
+<body class="${admin ? 'is-admin-page' : 'is-client-page'}">
+    <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+    <jsp:include page="/WEB-INF/views/fragments/header.jsp"/>
+
+    <c:if test="${not empty flash}">
+        <div class="container flash-wrap">
+            <div class="alert alert-${flash.type}" role="status" data-alert>
+                <span class="alert-text"><c:out value="${flash.message}"/></span>
+                <button type="button" class="alert-close" data-dismiss-alert aria-label="Đóng thông báo">&times;</button>
+            </div>
+        </div>
+    </c:if>
+
+    <c:choose>
+        <c:when test="${admin}">
+            <main id="main-content" class="site-main">
+                <div class="container admin-shell">
+                    <jsp:include page="/WEB-INF/views/fragments/admin-nav.jsp"/>
+                    <section class="admin-content">
+                        <jsp:doBody/>
+                    </section>
+                </div>
+            </main>
+        </c:when>
+        <c:otherwise>
+            <main id="main-content" class="site-main">
+                <jsp:doBody/>
+            </main>
+        </c:otherwise>
+    </c:choose>
+
+    <jsp:include page="/WEB-INF/views/fragments/footer.jsp"/>
+
+    <script src="<c:url value='/assets/js/app.js'/>" defer></script>
     <c:if test="${not empty extraJs}">
-        <script src="<c:url value='${extraJs}'/>"></script>
+        <script src="<c:url value='${extraJs}'/>" defer></script>
     </c:if>
 </body>
 </html>
