@@ -50,7 +50,9 @@
 
                                 <div class="lu-wishlist-actions">
                                     <c:if test="${item.available}">
-                                        <c:url var="productUrl" value="/products/${item.productSlug}"/>
+                                        <c:url var="productUrl" value="/product">
+                                            <c:param name="slug" value="${item.productSlug}"/>
+                                        </c:url>
                                         <a class="lu-btn lu-btn-outline lu-btn-sm" href="${productUrl}">
                                             Xem sản phẩm
                                         </a>

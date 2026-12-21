@@ -20,28 +20,31 @@ public class RegionController extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws IOException {
         response.setContentType("application/json;charset=UTF-8");
-            try {
-                Long parentId = ParamsUtil.longOrNull(request, "parentId");
-                List<RegionDTO> regions = parentId == null
-                    ? addressService.listProvinces() : addressService.listChildRegions(parentId);
+        try {
+            Long parentId = ParamsUtil.longOrNull(request, "parentId");
+            List<RegionDTO> regions = parentId == null
+                ? addressService.listProvinces()
+                : addressService.listChildRegions(parentId);
 
-                response.getWriter().write(toJson(regions));
-            } catch (ValidationException failure) {
-                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                response.getWriter().write("{\"code\":\"BAD_REQUEST\",\"message\":\"parentId không hợp lệ\"}");
-            }
+            response.getWriter().write(toJson(regions));
+        } catch (ValidationException failure) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                "{\"code\":\"BAD_REQUEST\",\"message\":\"parentId không hợp lệ\","
+                    + "\"errors\":{\"parentId\":\"parentId không hợp lệ\"}}");
+        }
     }
 
     public static String toJson(List<RegionDTO> regions) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < regions.size(); i++) {
-            RegionDTO r = regions.get(i);
+            RegionDTO region = regions.get(i);
             if (i > 0) {
                 sb.append(',');
             }
-            sb.append("{\"id\":").append(r.getId())
-                .append(",\"name\":\"").append(escapeJson(r.getName()))
-                .append("\",\"level\":").append(r.getLevel())
+            sb.append("{\"id\":").append(region.getId())
+                .append(",\"name\":\"").append(escapeJson(region.getName()))
+                .append("\",\"level\":").append(region.getLevel())
                 .append('}');
         }
         sb.append(']');

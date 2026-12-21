@@ -88,6 +88,7 @@ public class WishlistController extends BaseController {
         return SafeRedirect.resolve(req, returnUrl);
     }
 
+    // Kiểm tra người dùng đã đăng nhập với vai trò khách hàng chưa (chưa đăng nhập -> login, sai vai trò -> 403)
     private SessionUserDTO requireCustomer(HttpServletRequest req, HttpServletResponse resp)
         throws IOException {
         SessionUserDTO user = SessionUtil.currentUser(req);

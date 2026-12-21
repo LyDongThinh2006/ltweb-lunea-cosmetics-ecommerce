@@ -5,6 +5,7 @@ import com.lunea.dto.AddressDTO;
 import com.lunea.dto.AddressFormDTO;
 import com.lunea.dto.SessionUserDTO;
 import com.lunea.exception.ForbiddenException;
+import com.lunea.exception.NotFoundException;
 import com.lunea.service.AddressService;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
@@ -58,22 +59,34 @@ public class AddressController extends BaseController {
 
     @Override
     protected void showForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        SessionUserDTO user = SessionUtil.currentUser(req);
         String action = Objects.toString(req.getPathInfo(), "");
-        req.setAttribute("activeTab", "addresses");
-        req.setAttribute("provinces", addressService.listProvinces());
+        if (!"/create".equals(action) && !"/update".equals(action)) {
+            super.showForm(req, resp);
+            return;
+        }
 
+        SessionUserDTO user = SessionUtil.currentUser(req);
         Long provinceId = safeLongParam(req, "provinceId");
         if ("/update".equals(action)) {
             Long id = safeLongParam(req, "id");
-            if (id != null && user != null) {
+            if (id == null || user == null) {
+                super.showForm(req, resp);
+                return;
+            }
+            try {
                 AddressDTO existing = addressService.getOwnedForEdit(user.getId(), id);
                 req.setAttribute("address", existing);
                 if (provinceId == null) {
                     provinceId = existing.getProvinceId();
                 }
+            } catch (NotFoundException ignored) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
             }
         }
+
+        req.setAttribute("activeTab", "addresses");
+        req.setAttribute("provinces", addressService.listProvinces());
         if (provinceId != null) {
             req.setAttribute("wards", addressService.listChildRegions(provinceId));
         }

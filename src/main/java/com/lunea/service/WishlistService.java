@@ -22,6 +22,7 @@ public class WishlistService {
 
     private final WishlistDAO wishlistDao = new WishlistDAO();
 
+    // Lấy danh sách sản phẩm yêu thích của khách hàng và chuyển sang DTO để hiển thị ra JSP
     public List<WishlistItemDTO> list(Long customerId) {
         return TransactionUtil.execute(em -> wishlistDao.findItemsByCustomer(em, customerId)
             .stream()
@@ -29,6 +30,8 @@ public class WishlistService {
             .toList());
     }
 
+
+    // Thêm sản phẩm ACTIVE vào wishlist của khách (tự tạo wishlist nếu chưa có, bỏ qua nếu đã trùng)
     public void add(Long customerId, Long productId) {
         try {
             TransactionUtil.execute(em -> {
@@ -83,6 +86,7 @@ public class WishlistService {
         }
     }
 
+    // Kiểm tra lỗi có xuất phát từ vi phạm ràng buộc UNIQUE trong DB không (duyệt cả chuỗi nguyên nhân lồng nhau)
     public static boolean isUniqueConstraintViolation(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof ConstraintViolationException) {

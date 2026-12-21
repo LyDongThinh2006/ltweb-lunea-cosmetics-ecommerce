@@ -14,7 +14,7 @@ import java.util.Locale;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class UserEntity {
+public abstract class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,6 +32,7 @@ public class UserEntity {
     private String phone;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private EUserStatus status = EUserStatus.ACTIVE;
 
     protected UserEntity(String fullName, String email, String passwordHash, String phone) {
