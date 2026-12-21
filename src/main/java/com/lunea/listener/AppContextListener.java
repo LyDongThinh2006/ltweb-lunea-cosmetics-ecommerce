@@ -1,15 +1,13 @@
 package com.lunea.listener;
 
+import com.lunea.config.DataSeederConfig;
 import com.lunea.config.JpaConfig;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
-import jakarta.servlet.annotation.WebListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.lunea.config.DataSeederConfig;
 
-@WebListener
 public final class AppContextListener implements ServletContextListener {
     private static final Logger LOG = LoggerFactory.getLogger(AppContextListener.class);
 
@@ -26,7 +24,11 @@ public final class AppContextListener implements ServletContextListener {
             new DataSeederConfig().run();
             LOG.info("LUNEA khởi động thành công");
         } catch (RuntimeException failure) {
-            closeResources();
+            try {
+                closeResources();
+            } catch (RuntimeException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
             LOG.error("Không thể khởi động LUNEA; kiểm tra cấu hình và kết nối database", failure);
             throw failure;
         }

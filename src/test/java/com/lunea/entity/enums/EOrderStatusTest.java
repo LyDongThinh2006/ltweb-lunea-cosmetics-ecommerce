@@ -24,4 +24,12 @@ class EOrderStatusTest {
             }
         }
     }
+
+    @Test
+    void customersCanOnlyCancelBeforePacking() {
+        Set<EOrderStatus> cancelable = Set.of(EOrderStatus.WAITING_PAYMENT, EOrderStatus.WAITING_CONFIRMATION);
+        for (EOrderStatus status : EOrderStatus.values()) {
+            assertEquals(cancelable.contains(status), status.canCancelByCustomer(), status.name());
+        }
+    }
 }
