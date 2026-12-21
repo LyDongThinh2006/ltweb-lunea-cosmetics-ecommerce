@@ -78,9 +78,11 @@ public class AuthService {
     }
 
     private SessionUserDTO toSessionUser(UserEntity user) {
+        // Phải gọi trong transaction để đọc an toàn employee.getRole().getName() (FetchType.LAZY)
         if (user instanceof EmployeeEntity employee) {
             return new SessionUserDTO(employee.getId(), employee.getFullName(), "EMPLOYEE", employee.getRole().getName());
         }
+        // Khách hàng không có vai trò nhân viên nên role = null
         return new SessionUserDTO(user.getId(), user.getFullName(), "CUSTOMER", null);
     }
     private boolean isUniqueConstraintViolation(Throwable failure) {

@@ -35,7 +35,10 @@
                     </div>
 
                     <div class="lu-field">
-                        <label for="login-password">Mật khẩu</label>
+                        <div class="lu-field-head">
+                            <label for="login-password">Mật khẩu</label>
+                            <a class="lu-link lu-field-link" href="<c:url value='/auth/forgot-password'/>">Quên mật khẩu?</a>
+                        </div>
                         <div class="lu-inputwrap ${not empty errors.password ? 'lu-invalid' : ''}">
                             <input id="login-password" type="password" name="password"
                                    required autocomplete="current-password">

@@ -8,12 +8,14 @@
         <!-- Chỉ đăng ký Entity đã hoàn thiện mapping; bổ sung theo từng module. -->
         <class>com.lunea.entity.RoleEntity</class>
         <class>com.lunea.entity.UserEntity</class>
+        <class>com.lunea.entity.PasswordResetTokenEntity</class>
         <class>com.lunea.entity.CustomerEntity</class>
         <class>com.lunea.entity.EmployeeEntity</class>
         <class>com.lunea.entity.RegionEntity</class>
         <class>com.lunea.entity.AddressEntity</class>
         <class>com.lunea.entity.WishlistEntity</class>
         <class>com.lunea.entity.WishlistItemEntity</class>
+        <class>com.lunea.entity.ReviewEntity</class>
         <class>com.lunea.entity.BrandEntity</class>
         <class>com.lunea.entity.CategoryEntity</class>
         <class>com.lunea.entity.SkinTypeEntity</class>

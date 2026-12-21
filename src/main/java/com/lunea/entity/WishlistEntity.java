@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import org.hibernate.Hibernate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name="wishlists")
@@ -21,16 +23,19 @@ public class WishlistEntity {
     @JoinColumn(name = "customer_id", nullable = false, unique = true)
     private CustomerEntity customer;
 
-    @Column(nullable = false)
-    private LocalDateTime updated;
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "wishlist", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WishlistItemEntity> items = new ArrayList<>();
 
     public WishlistEntity(CustomerEntity customer) {
         this.customer = customer;
-        this.updated = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void touch() {
-        this.updated = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
     @Override
