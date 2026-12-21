@@ -117,6 +117,40 @@
     color: var(--lu-ink);
 }
 
+.lu-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lu-field-link {
+    font-size: 13px;
+}
+
+.lu-auth-form form.lu-resend-form {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.lu-link-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--lu-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.lu-link-btn:hover {
+    color: var(--lu-purple);
+    text-decoration: underline;
+}
+
 .lu-inputwrap {
     display: flex;
     align-items: center;
