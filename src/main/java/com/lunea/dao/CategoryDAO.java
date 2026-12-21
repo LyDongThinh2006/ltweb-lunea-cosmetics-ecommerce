@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-import org.hibernate.engine.profile.Fetch;
-
 public class CategoryDAO {
     public List<CategoryEntity> findAll(EntityManager em) {
         return em.createQuery(
@@ -38,20 +36,34 @@ public class CategoryDAO {
             return Optional.empty();
         }
         return em.createQuery(
-                "SELECT c FROM CategoryEntity c LEFT JOIN FETCH WHERE c.parent WHERE c.id = :id", CategoryEntity.class)
+                "SELECT c FROM CategoryEntity c LEFT JOIN FETCH c.parent WHERE c.id = :id",
+                CategoryEntity.class
+            )
                 .setParameter("id", id)
                 .getResultList()
                 .stream()
                 .findFirst();
     }
 
-    public boolean existsBySlug(EntityManager em, String slug, Long excludeId) {
+    public boolean existsBySlug(EntityManager em, String slug) {
+        Long count = em.createQuery(
+                "SELECT COUNT(c.id) FROM CategoryEntity c WHERE LOWER(c.slug) = :slug",
+                Long.class
+            )
+            .setParameter("slug", slug.trim().toLowerCase(Locale.ROOT))
+            .getSingleResult();
+        return count > 0;
+    }
+
+    public boolean existsBySlugExcludingId(EntityManager em, String slug, Long excludeId) {
         Long count = em.createQuery(
                 "SELECT COUNT(c.id) FROM CategoryEntity c "
-                        + "WHERE LOWER(c.slug) = :slug AND c.id <> :excludeId",
-                Long.class).setParameter("slug", slug.trim().toLowerCase(Locale.ROOT))
-                .setParameter("excludeId", excludeId)
-                .getSingleResult();
+                    + "WHERE LOWER(c.slug) = :slug AND c.id <> :excludeId",
+                Long.class
+            )
+            .setParameter("slug", slug.trim().toLowerCase(Locale.ROOT))
+            .setParameter("excludeId", excludeId)
+            .getSingleResult();
         return count > 0;
     }
 

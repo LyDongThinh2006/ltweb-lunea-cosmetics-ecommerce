@@ -28,7 +28,7 @@ public class SkinTypeDAO {
     }
 
     public List<SkinTypeEntity> findByIds(EntityManager em, Collection<Long> ids) {
-        if (ids == null) {
+        if (ids == null || ids.isEmpty()) {
             return List.of();
         }
         return em.createQuery(
