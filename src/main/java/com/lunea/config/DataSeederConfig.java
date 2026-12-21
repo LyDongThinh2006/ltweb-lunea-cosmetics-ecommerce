@@ -1,12 +1,17 @@
 package com.lunea.config;
 
+import com.lunea.entity.CouponEntity;
 import com.lunea.entity.EmployeeEntity;
 import com.lunea.entity.RegionEntity;
 import com.lunea.entity.RoleEntity;
+import com.lunea.entity.ShippingMethodEntity;
+import com.lunea.entity.enums.EDiscountType;
 import com.lunea.util.PasswordUtil;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +25,8 @@ public class DataSeederConfig {
             seedRoles(em);
             seedRegions(em);
             seedAmin(em);
+            seedShippingMethods(em);
+            seedCoupons(em);
             return null;
         });
     }
@@ -87,5 +94,40 @@ public class DataSeederConfig {
             adminRole);
         em.persist(admin);
         LOG.info("Đã khởi tạo tài khoản ADMIN mặc định: {}", DEFAULT_ADMIN_EMAIL);
+    }
+
+    private void seedShippingMethods(EntityManager em) {
+        Long count = em.createQuery("SELECT COUNT(s) FROM ShippingMethodEntity s", Long.class).getSingleResult();
+        if (count > 0) return;
+
+        em.persist(ShippingMethodEntity.create("Giao hàng tiêu chuẩn", new BigDecimal("30000"), 3, true));
+        em.persist(ShippingMethodEntity.create("Giao hàng nhanh", new BigDecimal("50000"), 1, true));
+    }
+
+    private void seedCoupons(EntityManager em) {
+        Long count = em.createQuery("SELECT COUNT(c) FROM CouponEntity c", Long.class).getSingleResult();
+        if (count > 0) return;
+
+        LocalDateTime now = LocalDateTime.now();
+        em.persist(CouponEntity.create(
+            "LUNEA10",
+            EDiscountType.PERCENTAGE,
+            new BigDecimal("10"),
+            new BigDecimal("200000"),
+            now.minusDays(1),
+            now.plusMonths(6),
+            100,
+            true
+        ));
+        em.persist(CouponEntity.create(
+            "GIAM30K",
+            EDiscountType.FIXED_AMOUNT,
+            new BigDecimal("30000"),
+            new BigDecimal("300000"),
+            now.minusDays(1),
+            now.plusMonths(6),
+            null,
+            true
+        ));
     }
 }

@@ -1,0 +1,67 @@
+.checkout-sections { display: grid; gap: 1rem; min-width: 0; }
+.checkout-page fieldset { min-width: 0; margin: 0; }
+.checkout-page legend {
+    padding-inline: .4rem;
+    font: 600 1.35rem Georgia, serif;
+}
+
+.checkout-choice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .75rem;
+    align-items: start;
+    border: 1px solid var(--cart-border);
+    border-radius: .65rem;
+    padding: .85rem;
+    margin-block-end: .75rem;
+    cursor: pointer;
+}
+
+.checkout-choice:has(input:checked) { border-color: var(--cart-accent); background: var(--cart-soft); }
+.checkout-choice input { margin: .35rem 0 0; accent-color: var(--cart-accent); }
+.checkout-choice span { display: block; overflow-wrap: anywhere; }
+.checkout-address { margin-top: .25rem; }
+.checkout-fee { color: var(--cart-accent); white-space: nowrap; }
+.checkout-page textarea, .checkout-coupon-entry input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: .35rem;
+    padding: .6rem;
+    border: 1px solid var(--cart-border);
+    border-radius: .45rem;
+    font: inherit;
+}
+.checkout-page textarea { resize: vertical; }
+.checkout-coupon-entry, .checkout-coupon-status { display: flex; gap: .5rem; align-items: center; }
+.checkout-coupon-entry { margin: .35rem 0 .75rem; }
+.checkout-coupon-entry input { flex: 1; min-width: 0; margin: 0; }
+.checkout-coupon-entry button { flex-shrink: 0; }
+.checkout-coupon-status { flex-wrap: wrap; margin-bottom: .75rem; overflow-wrap: anywhere; }
+
+.checkout-lines { list-style: none; margin: 0 0 1rem; padding: 0; }
+.checkout-lines li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .65rem;
+    align-items: baseline;
+    padding-block: .35rem;
+    border-bottom: 1px solid var(--cart-border);
+    overflow-wrap: anywhere;
+}
+.checkout-lines span { margin-inline-start: .35rem; }
+.cart-summary .checkout-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .55rem .9rem;
+}
+.checkout-totals dd { text-align: end; }
+.checkout-final { padding-top: .65rem; border-top: 1px solid var(--cart-border); font-weight: 700; }
+.checkout-page .cart-summary .cart-button { width: 100%; box-sizing: border-box; }
+.checkout-receipt { max-width: 30rem; }
+
+@media (max-width: 36rem) {
+    .checkout-choice { grid-template-columns: auto minmax(0, 1fr); }
+    .checkout-fee { grid-column: 2; }
+}

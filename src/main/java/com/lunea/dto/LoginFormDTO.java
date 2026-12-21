@@ -5,17 +5,22 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
-public record LoginFormDTO (
+@Getter
+@AllArgsConstructor
+public final class LoginFormDTO {
     @NotBlank(message = "Vui lòng nhập email")
     @Email(message = "Email không đúng định dạng")
     @Size(max = 150, message = "Email tối đa 150 ký tự")
-    String email,
+    private final String email;
 
     @NotBlank(message = "Vui lòng nhập mật khẩu")
-    String password,
+    private final String password;
 
-    String returnUrl){
+    private final String returnUrl;
+
     public static LoginFormDTO from(HttpServletRequest req) {
         String rawPassword = req.getParameter("password");
         return new LoginFormDTO(

@@ -1,6 +1,7 @@
 package com.lunea.service;
 
 import com.lunea.dao.CartDAO;
+import com.lunea.dto.CartDTO;
 import com.lunea.entity.CartEntity;
 import com.lunea.entity.CartItemEntity;
 import com.lunea.entity.CustomerEntity;
@@ -18,6 +19,18 @@ import java.util.concurrent.ConcurrentMap;
 public class CartService {
     private static final int MAX_QUANTITY = 99;
     private final CartDAO cartDao = new CartDAO();
+
+    public CartDTO viewGuestCart(ConcurrentMap<Long, Integer> cart) {
+        Map<Long, Integer> snapshot;
+        synchronized (cart) {
+            snapshot = Map.copyOf(cart);
+        }
+        return new CartDTO(cartDao.findGuestLines(snapshot));
+    }
+
+    public CartDTO viewCustomerCart(long customerId) {
+        return new CartDTO(cartDao.findCustomerLines(customerId));
+    }
 
     public void addGuestItem(ConcurrentMap<Long, Integer> cart, long variantId, int quantity) {
         requireSellableVariant(variantId);
@@ -37,8 +50,9 @@ public class CartService {
         validateVariantId(variantId);
         validateQuantity(quantity);
         TransactionUtil.execute(em -> {
-            CartEntity cart = lockActiveCustomerCart(em, customerId);
+            CustomerEntity customer = lockActiveCustomer(em, customerId);
             requireSellableVariant(em, variantId);
+            CartEntity cart = lockOrCreateCart(em, customer);
             Optional<CartItemEntity> item = findItem(cart, variantId);
             if (item.isEmpty()) {
                 cart.addItem(em.getReference(ProductVariantEntity.class, variantId), quantity);
@@ -58,7 +72,9 @@ public class CartService {
         validateVariantId(variantId);
         validateQuantity(quantity);
         TransactionUtil.execute(em -> {
-            CartEntity cart = lockActiveCustomerCart(em, customerId);
+            lockActiveCustomer(em, customerId);
+            CartEntity cart = cartDao.lockByCustomer(em, customerId)
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy giỏ hàng của khách"));
             requireSellableVariant(em, variantId);
             findItem(cart, variantId)
                     .orElseThrow(() -> new NotFoundException("Không tìm thấy biến thể trong giỏ hàng"))
@@ -70,8 +86,9 @@ public class CartService {
     public void removeCustomerItem(long customerId, long variantId) {
         validateVariantId(variantId);
         TransactionUtil.execute(em -> {
-            CartEntity cart = lockActiveCustomerCart(em, customerId);
-            findItem(cart, variantId).ifPresent(cart::removeItem);
+            lockActiveCustomer(em, customerId);
+            cartDao.lockByCustomer(em, customerId)
+                    .ifPresent(cart -> findItem(cart, variantId).ifPresent(cart::removeItem));
             return null;
         });
     }
@@ -84,7 +101,8 @@ public class CartService {
             }
 
             TransactionUtil.execute(em -> {
-                CartEntity cart = lockActiveCustomerCart(em, customerId);
+                CustomerEntity customer = lockActiveCustomer(em, customerId);
+                CartEntity cart = lockOrCreateCart(em, customer);
                 guestCart.forEach((variantId, quantity) -> {
                     validateVariantId(variantId);
                     validateQuantity(quantity);
@@ -104,13 +122,20 @@ public class CartService {
         }
     }
 
-    private CartEntity lockActiveCustomerCart(EntityManager em, long customerId) {
+    private CustomerEntity lockActiveCustomer(EntityManager em, long customerId) {
         CustomerEntity customer = cartDao.lockCustomer(em, customerId);
         if (customer == null || !customer.isActive()) {
             throw new ForbiddenException();
         }
-        return cartDao.lockByCustomer(em, customerId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy giỏ hàng của khách"));
+        return customer;
+    }
+
+    private CartEntity lockOrCreateCart(EntityManager em, CustomerEntity customer) {
+        return cartDao.lockByCustomer(em, customer.getId()).orElseGet(() -> {
+            CartEntity cart = new CartEntity(customer);
+            em.persist(cart);
+            return cart;
+        });
     }
 
     private Optional<CartItemEntity> findItem(CartEntity cart, long variantId) {

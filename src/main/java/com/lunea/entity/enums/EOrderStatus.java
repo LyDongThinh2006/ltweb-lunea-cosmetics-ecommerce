@@ -8,6 +8,29 @@ public enum EOrderStatus {
     COMPLETED,
     CANCELED;
 
+    public boolean canCancelByCustomer() {
+        return this == WAITING_PAYMENT || this == WAITING_CONFIRMATION;
+    }
+
+    public EOrderStatus nextPreparationStatus() {
+        return switch (this) {
+            case WAITING_CONFIRMATION -> PACKING;
+            case PACKING -> SHIPPING;
+            default -> null;
+        };
+    }
+
+    public String getLabel() {
+        return switch (this) {
+            case WAITING_PAYMENT -> "Chờ thanh toán";
+            case WAITING_CONFIRMATION -> "Chờ xác nhận";
+            case PACKING -> "Đang chuẩn bị";
+            case SHIPPING -> "Đang giao";
+            case COMPLETED -> "Đã hoàn tất";
+            case CANCELED -> "Đã hủy";
+        };
+    }
+
     public boolean canMoveTo(EOrderStatus next) {
         return switch (this) {
             case WAITING_PAYMENT -> next == WAITING_CONFIRMATION || next == CANCELED;
