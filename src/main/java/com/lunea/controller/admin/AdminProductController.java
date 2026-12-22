@@ -2,6 +2,7 @@ package com.lunea.controller.admin;
 
 import com.lunea.controller.BaseController;
 import com.lunea.dto.ProductFormDTO;
+import com.lunea.dto.ProductImageFormDTO;
 import com.lunea.dto.VariantFormDTO;
 import com.lunea.entity.enums.EProductStatus;
 import com.lunea.exception.BusinessException;
@@ -32,6 +33,7 @@ public final class AdminProductController extends BaseController {
             case "/edit" -> showEditProductForm(request, response);
             case "/variants/new" -> showNewVariantForm(request, response);
             case "/variants/edit" -> showEditVariantForm(request, response);
+            case "/images" -> showImageList(request, response);
             default -> response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -45,6 +47,10 @@ public final class AdminProductController extends BaseController {
             case "/toggle-status" -> toggleProductStatus(request, response);
             case "/variants/create" -> createVariant(request, response);
             case "/variants/update" -> updateVariant(request, response);
+            case "/images/create" -> createImage(request, response);
+            case "/images/set-primary" -> setPrimaryImage(request, response);
+            case "/images/update-order" -> updateImageOrder(request, response);
+            case "/images/delete" -> deleteImage(request, response);
             default -> response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
@@ -53,6 +59,19 @@ public final class AdminProductController extends BaseController {
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String currentAction = action(request);
+        if (currentAction.startsWith("/images/")) {
+            Long productId = tryParseLong(request, "productId");
+            if (productId != null) {
+                try {
+                    request.setAttribute("product", productAdminService.getProductForEdit(productId));
+                    request.setAttribute("images", productAdminService.findImagesByProduct(productId));
+                } catch (NotFoundException ignored) {
+                    // Đã có lỗi validation khác; vẫn hiển thị lại form.
+                }
+            }
+            render(request, response, "admin/image-list");
+            return;
+        }
         if (currentAction.startsWith("/variants/")) {
             boolean isEdit = "/variants/update".equals(currentAction);
             loadVariantFormReferenceData(request, isEdit);
@@ -84,7 +103,12 @@ public final class AdminProductController extends BaseController {
     @Override
     protected String fallbackPath(HttpServletRequest request) {
         String currentAction = action(request);
-        if (currentAction.startsWith("/variants/")) {
+        if (currentAction.startsWith("/images/")) {
+            Long productId = tryParseLong(request, "productId");
+            if (productId != null) {
+                return "/admin/products/images?productId=" + productId;
+            }
+        } else if (currentAction.startsWith("/variants/")) {
             Long productId = tryParseLong(request, "productId");
             if (productId != null) {
                 return "/admin/products/edit?id=" + productId;
@@ -196,6 +220,48 @@ public final class AdminProductController extends BaseController {
         response.sendRedirect(request.getContextPath() + "/admin/products/edit?id=" + form.productId());
     }
 
+    private void showImageList(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        Long productId = parseRequiredId(request, "productId", "Mã sản phẩm không hợp lệ");
+        request.setAttribute("product", productAdminService.getProductForEdit(productId));
+        request.setAttribute("images", productAdminService.findImagesByProduct(productId));
+        render(request, response, "admin/image-list");
+    }
+
+    private void createImage(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        ProductImageFormDTO form = ProductImageFormDTO.from(request);
+        ValidationUtil.check(form);
+        productAdminService.addProductImage(form);
+        FlashUtil.success(request, "Thêm ảnh sản phẩm thành công");
+        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + form.productId());
+    }
+
+    private void setPrimaryImage(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        Long imageId = parseRequiredId(request, "id", "Mã ảnh không hợp lệ");
+        Long productId = productAdminService.setPrimaryImage(imageId);
+        FlashUtil.success(request, "Đã đặt làm ảnh chính");
+        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + productId);
+    }
+
+    private void updateImageOrder(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        Long imageId = parseRequiredId(request, "id", "Mã ảnh không hợp lệ");
+        int sortOrder = parseRequiredInt(request, "sortOrder", "Thứ tự hiển thị phải là số nguyên không âm");
+        Long productId = productAdminService.updateImageSortOrder(imageId, sortOrder);
+        FlashUtil.success(request, "Đã cập nhật thứ tự ảnh");
+        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + productId);
+    }
+
+    private void deleteImage(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        Long imageId = parseRequiredId(request, "id", "Mã ảnh không hợp lệ");
+        Long productId = productAdminService.deleteProductImage(imageId);
+        FlashUtil.success(request, "Đã xóa ảnh sản phẩm");
+        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + productId);
+    }
+
     private void loadProductFormOptions(HttpServletRequest request) {
         request.setAttribute("brands", productAdminService.findAllBrands());
         request.setAttribute("categories", productAdminService.findAllCategories());
@@ -228,6 +294,14 @@ public final class AdminProductController extends BaseController {
     private static Long parseRequiredId(HttpServletRequest request, String paramName, String message) {
         try {
             return ParamsUtil.requiredLong(request, paramName);
+        } catch (ValidationException failure) {
+            throw new BusinessException(message);
+        }
+    }
+
+    private static int parseRequiredInt(HttpServletRequest request, String paramName, String message) {
+        try {
+            return ParamsUtil.requiredInt(request, paramName);
         } catch (ValidationException failure) {
             throw new BusinessException(message);
         }

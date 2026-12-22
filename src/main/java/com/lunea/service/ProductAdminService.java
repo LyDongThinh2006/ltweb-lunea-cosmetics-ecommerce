@@ -10,8 +10,10 @@ import com.lunea.dao.SkinTypeDAO;
 import com.lunea.dto.AttributeDTO;
 import com.lunea.dto.BrandDTO;
 import com.lunea.dto.CategoryDTO;
+import com.lunea.dto.ImageDTO;
 import com.lunea.dto.ProductAdminDTO;
 import com.lunea.dto.ProductFormDTO;
+import com.lunea.dto.ProductImageFormDTO;
 import com.lunea.dto.SkinTypeDTO;
 import com.lunea.dto.VariantAdminDTO;
 import com.lunea.dto.VariantFormDTO;
@@ -21,6 +23,7 @@ import com.lunea.entity.InventoryEntity;
 import com.lunea.entity.ProductAttributeEntity;
 import com.lunea.entity.ProductAttributeValueEntity;
 import com.lunea.entity.ProductEntity;
+import com.lunea.entity.ProductImageEntity;
 import com.lunea.entity.ProductVariantAttributeEntity;
 import com.lunea.entity.ProductVariantEntity;
 import com.lunea.entity.SkinTypeEntity;
@@ -302,6 +305,97 @@ public class ProductAdminService {
         return TransactionUtil.execute(em -> {
             ProductEntity product = productDao.requireByIdWithDetails(em, productId);
             return ProductAdminDTO.forList(product, 0L);
+        });
+    }
+
+    // --- Quản lý ảnh sản phẩm & biến thể (P05) ---
+
+    public List<ImageDTO> findImagesByProduct(Long productId) {
+        return TransactionUtil.execute(em -> {
+            productDao.requireById(em, productId);
+            return productDao.findImagesByProductId(em, productId).stream()
+                .map(ImageDTO::from)
+                .toList();
+        });
+    }
+
+    public Long addProductImage(ProductImageFormDTO form) {
+        return TransactionUtil.execute(em -> {
+            ProductEntity product = productDao.lockById(em, form.productId());
+            ProductVariantEntity variant = null;
+            if (form.variantId() != null) {
+                variant = variantDao.findByIdWithProduct(em, form.variantId())
+                    .orElseThrow(() -> new ValidationException(Map.of("variantId", "Biến thể không tồn tại")));
+                if (!variant.getProduct().getId().equals(product.getId())) {
+                    throw new ValidationException(Map.of("variantId", "Biến thể không thuộc sản phẩm này"));
+                }
+            }
+
+            List<ProductImageEntity> group = productDao.findImagesByGroup(em, product.getId(), form.variantId());
+            boolean shouldBePrimary = form.isPrimary() || group.stream().noneMatch(ProductImageEntity::isPrimary);
+            if (shouldBePrimary) {
+                for (ProductImageEntity existing : group) {
+                    existing.markPrimary(false);
+                }
+            }
+
+            ProductImageEntity image = new ProductImageEntity(
+                product,
+                variant,
+                form.url(),
+                shouldBePrimary,
+                form.sortOrder()
+            );
+            productDao.createImage(em, image);
+            em.flush();
+            return image.getId();
+        });
+    }
+
+    public Long setPrimaryImage(Long imageId) {
+        return TransactionUtil.execute(em -> {
+            ProductImageEntity target = productDao.requireImageById(em, imageId);
+            Long productId = target.getProduct().getId();
+            Long variantId = target.getVariant() == null ? null : target.getVariant().getId();
+            productDao.lockById(em, productId);
+
+            List<ProductImageEntity> group = productDao.findImagesByGroup(em, productId, variantId);
+            for (ProductImageEntity img : group) {
+                img.markPrimary(img.getId().equals(target.getId()));
+            }
+            return productId;
+        });
+    }
+
+    public Long updateImageSortOrder(Long imageId, int sortOrder) {
+        if (sortOrder < 0) {
+            throw new BusinessException("Thứ tự hiển thị phải từ 0 trở lên");
+        }
+        return TransactionUtil.execute(em -> {
+            ProductImageEntity image = productDao.requireImageById(em, imageId);
+            image.changeSortOrder(sortOrder);
+            return image.getProduct().getId();
+        });
+    }
+
+    public Long deleteProductImage(Long imageId) {
+        return TransactionUtil.execute(em -> {
+            ProductImageEntity target = productDao.requireImageById(em, imageId);
+            Long productId = target.getProduct().getId();
+            Long variantId = target.getVariant() == null ? null : target.getVariant().getId();
+            boolean wasPrimary = target.isPrimary();
+            productDao.lockById(em, productId);
+
+            productDao.deleteImage(em, target);
+            em.flush();
+
+            if (wasPrimary) {
+                List<ProductImageEntity> remaining = productDao.findImagesByGroup(em, productId, variantId);
+                if (!remaining.isEmpty() && remaining.stream().noneMatch(ProductImageEntity::isPrimary)) {
+                    remaining.getFirst().markPrimary(true);
+                }
+            }
+            return productId;
         });
     }
 
