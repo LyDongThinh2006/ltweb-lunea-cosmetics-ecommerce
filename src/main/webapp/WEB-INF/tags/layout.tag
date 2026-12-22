@@ -5,6 +5,7 @@
 <%@ attribute name="extraCss" required="false" %>
 <%@ attribute name="extraJs" required="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="adminLayout" value="${admin}" scope="request"/>
 <c:set var="activeNav" value="${activeNav}" scope="request"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -22,10 +23,11 @@
 
     <jsp:include page="/WEB-INF/views/fragments/header.jsp"/>
 
-    <c:if test="${not empty flash}">
+    <c:if test="${not empty requestScope.flash}">
         <div class="container flash-wrap">
-            <div class="alert alert-${flash.type}" role="status" data-alert>
-                <span class="alert-text"><c:out value="${flash.message}"/></span>
+            <div class="alert alert-${requestScope.flash.type}"
+                 role="${requestScope.flash.type eq 'danger' ? 'alert' : 'status'}" data-alert>
+                <span class="alert-text"><c:out value="${requestScope.flash.message}"/></span>
                 <button type="button" class="alert-close" data-dismiss-alert aria-label="Đóng thông báo">&times;</button>
             </div>
         </div>
@@ -33,17 +35,17 @@
 
     <c:choose>
         <c:when test="${admin}">
-            <main id="main-content" class="site-main">
+            <div class="site-main">
                 <div class="container admin-shell">
                     <jsp:include page="/WEB-INF/views/fragments/admin-nav.jsp"/>
-                    <section class="admin-content">
+                    <main id="main-content" class="admin-content" tabindex="-1">
                         <jsp:doBody/>
-                    </section>
+                    </main>
                 </div>
-            </main>
+            </div>
         </c:when>
         <c:otherwise>
-            <main id="main-content" class="site-main">
+            <main id="main-content" class="site-main" tabindex="-1">
                 <jsp:doBody/>
             </main>
         </c:otherwise>

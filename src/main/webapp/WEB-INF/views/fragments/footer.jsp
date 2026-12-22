@@ -17,40 +17,41 @@
             <p class="footer-contact">Hotline: 1900 6868 · support@lunea.vn</p>
         </div>
 
-        <div class="footer-col">
-            <h2 class="footer-heading">Mua sắm</h2>
-            <ul class="footer-links">
-                <li><a href="<c:url value='/products'/>">Tất cả sản phẩm</a></li>
-                <li><a href="<c:url value='/products'><c:param name='sort' value='newest'/></c:url>">Sản phẩm mới</a></li>
-                <li><a href="<c:url value='/products'><c:param name='sort' value='price_asc'/></c:url>">Giá từ thấp đến cao</a></li>
-                <li><a href="<c:url value='/home#skin-types'/>">Gợi ý theo loại da</a></li>
-            </ul>
-        </div>
+        <c:if test="${empty sessionScope.user or sessionScope.user.customer}">
+            <nav class="footer-col" aria-labelledby="footer-customer-heading">
+                <h2 class="footer-heading" id="footer-customer-heading">Khách hàng</h2>
+                <ul class="footer-links">
+                    <li><a href="<c:url value='/cart'/>">Giỏ hàng</a></li>
+                    <c:choose>
+                        <c:when test="${sessionScope.user.customer}">
+                            <li><a href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a></li>
+                            <li><a href="<c:url value='/account/profile'/>">Tài khoản cá nhân</a></li>
+                            <li><a href="<c:url value='/account/wishlist'/>">Danh sách yêu thích</a></li>
+                        </c:when>
+                        <c:otherwise>
+                            <li><a href="<c:url value='/auth/login'/>">Đăng nhập</a></li>
+                            <li><a href="<c:url value='/auth/register'/>">Đăng ký</a></li>
+                        </c:otherwise>
+                    </c:choose>
+                </ul>
+            </nav>
+        </c:if>
 
-        <div class="footer-col">
-            <h2 class="footer-heading">Khách hàng</h2>
-            <ul class="footer-links">
-                <li><a href="<c:url value='/cart'/>">Giỏ hàng</a></li>
-                <li><a href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a></li>
-                <li><a href="<c:url value='/account/profile'/>">Tài khoản cá nhân</a></li>
-                <li><a href="<c:url value='/account/wishlist'/>">Danh sách yêu thích</a></li>
-            </ul>
-        </div>
-
-        <div class="footer-col">
-            <h2 class="footer-heading">Về LUNEA</h2>
+        <nav class="footer-col" aria-labelledby="footer-about-heading">
+            <h2 class="footer-heading" id="footer-about-heading">Về LUNEA</h2>
             <ul class="footer-links">
                 <li><a href="<c:url value='/home#about-lunea'/>">Câu chuyện thương hiệu</a></li>
                 <li><a href="<c:url value='/home#commitments'/>">Cam kết thành phần</a></li>
-                <li><a href="<c:url value='/auth/login'/>">Đăng nhập hệ thống</a></li>
-                <li><a href="<c:url value='/auth/register'/>">Tạo tài khoản mới</a></li>
+                <li><a href="<c:url value='/products'><c:param name='sort' value='newest'/></c:url>">Sản phẩm mới</a></li>
+                <li><a href="<c:url value='/products'><c:param name='sort' value='price_asc'/></c:url>">Giá tăng dần</a></li>
+                <li><a href="<c:url value='/home#skin-types'/>">Gợi ý theo loại da</a></li>
             </ul>
-        </div>
+        </nav>
     </div>
 
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
-            <p>&copy; 2026 LUNEA Cosmetics. Đồ án Lập trình Web — Java Servlet &amp; JSP.</p>
+            <p>&copy; 2026 LUNEA Cosmetics.</p>
             <p class="footer-meta">Thanh toán COD &amp; chuyển khoản · Giao hàng toàn quốc</p>
         </div>
     </div>
