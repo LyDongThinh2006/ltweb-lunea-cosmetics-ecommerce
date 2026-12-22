@@ -261,16 +261,16 @@
                 </c:when>
                 <c:otherwise>
                     <div class="table-wrap">
-                        <table class="data-table">
+                        <table class="data-table responsive-data-table">
                             <thead>
                                 <tr>
-                                    <th>SKU</th>
-                                    <th>Tên biến thể</th>
-                                    <th>Thuộc tính</th>
-                                    <th>Giá bán</th>
-                                    <th>Tồn kho</th>
-                                    <th>Trạng thái</th>
-                                    <th>Thao tác</th>
+                                    <th scope="col">SKU</th>
+                                    <th scope="col">Tên biến thể</th>
+                                    <th scope="col">Thuộc tính</th>
+                                    <th scope="col">Giá bán</th>
+                                    <th scope="col">Tồn kho</th>
+                                    <th scope="col">Trạng thái</th>
+                                    <th scope="col">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -279,9 +279,9 @@
                                         <c:param name="id" value="${variant.id}"/>
                                     </c:url>
                                     <tr>
-                                        <td><code><c:out value="${variant.sku}"/></code></td>
-                                        <td><strong><c:out value="${variant.variantName}"/></strong></td>
-                                        <td>
+                                        <td data-label="SKU"><code><c:out value="${variant.sku}"/></code></td>
+                                        <td data-label="Tên biến thể"><strong><c:out value="${variant.variantName}"/></strong></td>
+                                        <td data-label="Thuộc tính">
                                             <c:choose>
                                                 <c:when test="${empty variant.attributeLabels}">
                                                     <span class="caption">—</span>
@@ -295,17 +295,17 @@
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
-                                        <td class="price-text">
+                                        <td data-label="Giá bán" class="price-text">
                                             <fmt:formatNumber value="${variant.price}" pattern="#,##0"/> đ
                                         </td>
-                                        <td>
+                                        <td data-label="Tồn kho">
                                             <span><c:out value="${variant.stockQuantity}"/></span>
                                             <span class="caption">(ngưỡng <c:out value="${variant.minThreshold}"/>)</span>
                                             <c:if test="${variant.lowStock}">
                                                 <span class="badge badge-warning">Dưới ngưỡng</span>
                                             </c:if>
                                         </td>
-                                        <td>
+                                        <td data-label="Trạng thái">
                                             <c:choose>
                                                 <c:when test="${variant.active}">
                                                     <span class="badge badge-success">Đang bán</span>
@@ -315,7 +315,7 @@
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
-                                        <td>
+                                        <td data-label="Thao tác">
                                             <a class="btn btn-outline btn-sm" href="${editVariantUrl}">Sửa</a>
                                         </td>
                                     </tr>

@@ -1593,6 +1593,22 @@ form[data-submitting] button[type="submit"] {
     flex-wrap: wrap;
 }
 
+.image-thumb img {
+    object-fit: contain;
+    border-radius: var(--radius-input);
+}
+
+.inline-order-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.inline-order-form .order-input {
+    width: 5rem;
+    max-width: 100%;
+}
+
 .empty-state {
     text-align: center;
     padding: var(--space-16) var(--space-6);

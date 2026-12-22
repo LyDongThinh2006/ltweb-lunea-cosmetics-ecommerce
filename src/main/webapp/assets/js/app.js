@@ -1,6 +1,18 @@
 "use strict";
 
 (() => {
+    document.querySelectorAll("[data-admin-image-preview]").forEach((image) => {
+        function showUnavailableImage() {
+            image.hidden = true;
+            image.nextElementSibling.hidden = false;
+        }
+
+        image.addEventListener("error", showUnavailableImage);
+        if (image.complete && image.naturalWidth === 0) {
+            showUnavailableImage();
+        }
+    });
+
     document.querySelectorAll("form[data-submit-once], form[data-confirm]").forEach((form) => {
         form.addEventListener("submit", (event) => {
             if (event.defaultPrevented) {

@@ -17,6 +17,14 @@
                 <a class="admin-nav-link ${activeNav == 'brands' ? 'is-active' : ''}"
                    ${activeNav eq 'brands' ? 'aria-current="page"' : ''} href="<c:url value='/admin/brands'/>">Thương hiệu</a>
 
+                <a class="admin-nav-link ${activeNav eq 'products' ? 'is-active' : ''}"
+                   ${activeNav eq 'products' ? 'aria-current="page"' : ''} href="<c:url value='/admin/products'/>">Sản phẩm và biến thể</a>
+                <a class="admin-nav-link ${activeNav eq 'categories' ? 'is-active' : ''}"
+                   ${activeNav eq 'categories' ? 'aria-current="page"' : ''} href="<c:url value='/admin/categories'/>">Danh mục</a>
+                <a class="admin-nav-link ${activeNav eq 'attributes' ? 'is-active' : ''}"
+                   ${activeNav eq 'attributes' ? 'aria-current="page"' : ''} href="<c:url value='/admin/attributes'/>">Thuộc tính</a>
+                <a class="admin-nav-link ${activeNav eq 'skin-types' ? 'is-active' : ''}"
+                   ${activeNav eq 'skin-types' ? 'aria-current="page"' : ''} href="<c:url value='/admin/skin-types'/>">Loại da</a>
                 <p class="admin-nav-group">Bán hàng</p>
                 <a class="admin-nav-link ${activeNav == 'orders' ? 'is-active' : ''}"
                    ${activeNav eq 'orders' ? 'aria-current="page"' : ''} href="<c:url value='/admin/orders'/>">Đơn hàng</a>

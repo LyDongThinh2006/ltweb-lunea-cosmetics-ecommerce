@@ -47,7 +47,7 @@
                         placeholder="/assets/images/products/serum-lavender.svg"
                     >
                     <small class="form-hint">
-                        Bắt đầu bằng <code>/assets/images/</code> hoặc <code>/media/</code>.
+                                        Chọn đường dẫn ảnh có sẵn dưới <code>/assets/images/</code>.
                         Ảnh mẫu sẵn có: <code>/assets/images/products/serum-lavender.svg</code>,
                         <code>/assets/images/products/cream-pearl.svg</code>,
                         <code>/assets/images/products/sunscreen-moon-blue.svg</code>,
@@ -131,27 +131,29 @@
             </c:when>
             <c:otherwise>
                 <div class="table-wrap">
-                    <table class="data-table">
+                    <table class="data-table responsive-data-table">
                         <thead>
                             <tr>
-                                <th>Xem trước</th>
-                                <th>Đường dẫn</th>
-                                <th>Nhóm ảnh</th>
-                                <th>Trạng thái</th>
-                                <th>Thứ tự</th>
-                                <th>Thao tác</th>
+                                <th scope="col">Xem trước</th>
+                                <th scope="col">Đường dẫn</th>
+                                <th scope="col">Nhóm ảnh</th>
+                                <th scope="col">Trạng thái</th>
+                                <th scope="col">Thứ tự</th>
+                                <th scope="col">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
                             <c:forEach var="img" items="${images}">
                                 <tr>
-                                    <td>
+                                    <td data-label="Xem trước">
                                         <div class="image-thumb">
-                                            <img src="<c:url value='${img.url}'/>" alt="Ảnh sản phẩm #${img.id}">
+                                            <img src="<c:url value='${img.url}'/>" alt="Ảnh sản phẩm #${img.id}"
+                                                 width="64" height="64" data-admin-image-preview>
+                                            <span class="caption" hidden>Không tải được ảnh</span>
                                         </div>
                                     </td>
-                                    <td><code><c:out value="${img.url}"/></code></td>
-                                    <td>
+                                    <td data-label="Đường dẫn"><code><c:out value="${img.url}"/></code></td>
+                                    <td data-label="Nhóm ảnh">
                                         <c:choose>
                                             <c:when test="${img.general}">
                                                 <span class="badge">Ảnh chung</span>
@@ -163,7 +165,7 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </td>
-                                    <td>
+                                    <td data-label="Trạng thái">
                                         <c:choose>
                                             <c:when test="${img.primary}">
                                                 <span class="badge badge-success">Ảnh chính</span>
@@ -173,7 +175,7 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </td>
-                                    <td>
+                                    <td data-label="Thứ tự">
                                         <form
                                             class="inline-order-form"
                                             method="post"
@@ -195,7 +197,7 @@
                                             <button type="submit" class="btn btn-outline btn-sm">Lưu</button>
                                         </form>
                                     </td>
-                                    <td>
+                                    <td data-label="Thao tác">
                                         <div class="table-actions">
                                             <c:if test="${not img.primary}">
                                                 <form

@@ -21,13 +21,13 @@
         </c:when>
         <c:otherwise>
             <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table responsive-data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Tên thuộc tính</th>
-                            <th>Các giá trị hiện có</th>
-                            <th>Thao tác</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Tên thuộc tính</th>
+                            <th scope="col">Các giá trị hiện có</th>
+                            <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -36,9 +36,9 @@
                                 <c:param name="id" value="${attr.id}"/>
                             </c:url>
                             <tr>
-                                <td>#<c:out value="${attr.id}"/></td>
-                                <td><strong><c:out value="${attr.name}"/></strong></td>
-                                <td>
+                                <td data-label="ID">#<c:out value="${attr.id}"/></td>
+                                <td data-label="Tên thuộc tính"><strong><c:out value="${attr.name}"/></strong></td>
+                                <td data-label="Các giá trị hiện có">
                                     <c:choose>
                                         <c:when test="${empty attr.values}">
                                             <span class="caption">Chưa có giá trị nào</span>
@@ -52,7 +52,7 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>
+                                <td data-label="Thao tác">
                                     <div class="table-actions">
                                         <a class="btn btn-outline btn-sm" href="${editUrl}">Sửa &amp; Giá trị</a>
                                         <form

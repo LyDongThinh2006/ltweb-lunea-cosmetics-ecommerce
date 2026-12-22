@@ -21,13 +21,13 @@
         </c:when>
         <c:otherwise>
             <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table responsive-data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Tên loại da</th>
-                            <th>Mô tả</th>
-                            <th>Thao tác</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Tên loại da</th>
+                            <th scope="col">Mô tả</th>
+                            <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -36,9 +36,9 @@
                                 <c:param name="id" value="${skinType.id}"/>
                             </c:url>
                             <tr>
-                                <td>#<c:out value="${skinType.id}"/></td>
-                                <td><strong><c:out value="${skinType.name}"/></strong></td>
-                                <td>
+                                <td data-label="ID">#<c:out value="${skinType.id}"/></td>
+                                <td data-label="Tên loại da"><strong><c:out value="${skinType.name}"/></strong></td>
+                                <td data-label="Mô tả">
                                     <c:choose>
                                         <c:when test="${not empty skinType.description}">
                                             <c:out value="${skinType.description}"/>
@@ -48,7 +48,7 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>
+                                <td data-label="Thao tác">
                                     <div class="table-actions">
                                         <a class="btn btn-outline btn-sm" href="${editUrl}">Sửa</a>
                                         <form
