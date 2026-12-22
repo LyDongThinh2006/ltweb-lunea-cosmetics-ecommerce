@@ -12,6 +12,9 @@
         </div>
 
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
+            <a class="admin-nav-link ${activeNav eq 'dashboard' ? 'is-active' : ''}"
+               ${activeNav eq 'dashboard' ? 'aria-current="page"' : ''} href="<c:url value='/admin/dashboard'/>">Tổng quan</a>
+
             <c:if test="${role == 'ADMIN' or role == 'SALES'}">
                 <p class="admin-nav-group">Hàng hóa</p>
                 <a class="admin-nav-link ${activeNav == 'brands' ? 'is-active' : ''}"
@@ -35,7 +38,23 @@
                    ${activeNav eq 'payments' ? 'aria-current="page"' : ''} href="<c:url value='/admin/payments'/>">Thanh toán</a>
             </c:if>
 
+            <c:if test="${role == 'ADMIN' or role == 'WAREHOUSE'}">
+                <p class="admin-nav-group">Kho &amp; Nhập hàng</p>
+                <a class="admin-nav-link ${activeNav eq 'inventory' ? 'is-active' : ''}"
+                   ${activeNav eq 'inventory' ? 'aria-current="page"' : ''} href="<c:url value='/admin/inventory'/>">Tồn kho</a>
+                <a class="admin-nav-link ${activeNav eq 'purchases' ? 'is-active' : ''}"
+                   ${activeNav eq 'purchases' ? 'aria-current="page"' : ''} href="<c:url value='/admin/purchases'/>">Phiếu nhập hàng</a>
+                <a class="admin-nav-link ${activeNav eq 'suppliers' ? 'is-active' : ''}"
+                   ${activeNav eq 'suppliers' ? 'aria-current="page"' : ''} href="<c:url value='/admin/suppliers'/>">Nhà cung cấp</a>
+            </c:if>
+
             <c:if test="${role == 'ADMIN'}">
+                <p class="admin-nav-group">Cấu hình bán hàng</p>
+                <a class="admin-nav-link ${activeNav eq 'coupons' ? 'is-active' : ''}"
+                   ${activeNav eq 'coupons' ? 'aria-current="page"' : ''} href="<c:url value='/admin/coupons'/>">Mã giảm giá</a>
+                <a class="admin-nav-link ${activeNav eq 'shipping' ? 'is-active' : ''}"
+                   ${activeNav eq 'shipping' ? 'aria-current="page"' : ''} href="<c:url value='/admin/shipping'/>">Vận chuyển</a>
+
                 <p class="admin-nav-group">Nhân sự &amp; Khách hàng</p>
                 <a class="admin-nav-link ${activeNav == 'employees' ? 'is-active' : ''}"
                    ${activeNav eq 'employees' ? 'aria-current="page"' : ''} href="<c:url value='/admin/employees'/>">Nhân viên</a>
