@@ -15,8 +15,35 @@ public class PurchaseOrderDAO {
         return query.getResultList();
     }
 
+    public List<PurchaseOrderEntity> findAllWithDetails(EntityManager em) {
+        return em.createQuery(
+                "SELECT DISTINCT p FROM PurchaseOrderEntity p "
+                    + "JOIN FETCH p.supplier "
+                    + "JOIN FETCH p.createdBy "
+                    + "LEFT JOIN FETCH p.items "
+                    + "ORDER BY p.createdAt DESC, p.id DESC",
+                PurchaseOrderEntity.class)
+            .getResultList();
+    }
+
     public Optional<PurchaseOrderEntity> findById(EntityManager em, Long id) {
         return Optional.ofNullable(em.find(PurchaseOrderEntity.class, id));
+    }
+
+    public Optional<PurchaseOrderEntity> findByIdWithDetails(EntityManager em, Long id) {
+        return em.createQuery(
+                "SELECT DISTINCT p FROM PurchaseOrderEntity p "
+                    + "JOIN FETCH p.supplier "
+                    + "JOIN FETCH p.createdBy "
+                    + "LEFT JOIN FETCH p.items i "
+                    + "LEFT JOIN FETCH i.variant v "
+                    + "LEFT JOIN FETCH v.product "
+                    + "WHERE p.id = :id",
+                PurchaseOrderEntity.class)
+            .setParameter("id", id)
+            .getResultList()
+            .stream()
+            .findFirst();
     }
 
     public Optional<PurchaseOrderEntity> lockById(EntityManager em, Long id) {

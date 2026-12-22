@@ -71,4 +71,25 @@ public class InventoryDAO {
                 InventoryEntity.class);
         return query.getResultList();
     }
+
+    public List<InventoryEntity> findAllWithProduct(EntityManager em) {
+        return em.createQuery(
+                "SELECT i FROM InventoryEntity i "
+                    + "JOIN FETCH i.variant v "
+                    + "JOIN FETCH v.product p "
+                    + "ORDER BY p.name ASC, v.id ASC",
+                InventoryEntity.class)
+            .getResultList();
+    }
+
+    public List<InventoryEntity> findLowStockWithProduct(EntityManager em) {
+        return em.createQuery(
+                "SELECT i FROM InventoryEntity i "
+                    + "JOIN FETCH i.variant v "
+                    + "JOIN FETCH v.product p "
+                    + "WHERE i.quantity <= i.minThreshold "
+                    + "ORDER BY i.quantity ASC, i.id ASC",
+                InventoryEntity.class)
+            .getResultList();
+    }
 }
