@@ -1,10 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<t:layout title="Quản lý khách hàng" extraCss="/assets/css/admin-account.css">
+<t:layout title="Quản lý khách hàng" admin="true" activeNav="customers" extraCss="/assets/css/admin-account.css">
     <section class="la-admin">
-        <%@ include file="/WEB-INF/views/fragments/admin-account-sidebar.jspf" %>
-
         <div class="la-panel">
             <div class="la-panel-head">
                 <div>

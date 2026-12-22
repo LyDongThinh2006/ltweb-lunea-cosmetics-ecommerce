@@ -5,7 +5,7 @@
             <c:choose>
                 <c:when test="${sessionScope.user.role == 'ADMIN'}">Quản trị viên (ADMIN)</c:when>
                 <c:when test="${sessionScope.user.role == 'SALES'}">Nhân viên bán hàng (SALES)</c:when>
-                <c:otherwise><c:out value="${sessionScope.user.role}"/></c:otherwise>
+                <c:otherwise><c:out value="${sespushsionScope.user.role}"/></c:otherwise>
             </c:choose>
         </span>
     </div>

@@ -4,10 +4,8 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="isEdit" value="${not empty employee}"/>
 <t:layout title="${isEdit ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên mới'}"
-          extraCss="/assets/css/admin-account.css">
+          admin="true" activeNav="employees" extraCss="/assets/css/admin-account.css">
     <section class="la-admin">
-        <%@ include file="/WEB-INF/views/fragments/admin-account-sidebar.jspf" %>
-
         <div class="la-panel">
             <a class="la-back-link" href="<c:url value='/admin/employees'/>">&larr; Quay lại danh sách nhân viên</a>
 

@@ -25,6 +25,9 @@
                    ${activeNav eq 'attributes' ? 'aria-current="page"' : ''} href="<c:url value='/admin/attributes'/>">Thuộc tính</a>
                 <a class="admin-nav-link ${activeNav eq 'skin-types' ? 'is-active' : ''}"
                    ${activeNav eq 'skin-types' ? 'aria-current="page"' : ''} href="<c:url value='/admin/skin-types'/>">Loại da</a>
+                <a class="admin-nav-link ${activeNav eq 'reviews' ? 'is-active' : ''}"
+                   ${activeNav eq 'reviews' ? 'aria-current="page"' : ''} href="<c:url value='/admin/reviews'/>">Đánh giá</a>
+
                 <p class="admin-nav-group">Bán hàng</p>
                 <a class="admin-nav-link ${activeNav == 'orders' ? 'is-active' : ''}"
                    ${activeNav eq 'orders' ? 'aria-current="page"' : ''} href="<c:url value='/admin/orders'/>">Đơn hàng</a>
@@ -32,6 +35,13 @@
                    ${activeNav eq 'payments' ? 'aria-current="page"' : ''} href="<c:url value='/admin/payments'/>">Thanh toán</a>
             </c:if>
 
+            <c:if test="${role == 'ADMIN'}">
+                <p class="admin-nav-group">Nhân sự &amp; Khách hàng</p>
+                <a class="admin-nav-link ${activeNav == 'employees' ? 'is-active' : ''}"
+                   ${activeNav eq 'employees' ? 'aria-current="page"' : ''} href="<c:url value='/admin/employees'/>">Nhân viên</a>
+                <a class="admin-nav-link ${activeNav == 'customers' ? 'is-active' : ''}"
+                   ${activeNav eq 'customers' ? 'aria-current="page"' : ''} href="<c:url value='/admin/customers'/>">Khách hàng</a>
+            </c:if>
         </nav>
     </details>
 </aside>
