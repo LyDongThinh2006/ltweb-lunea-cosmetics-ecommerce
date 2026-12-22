@@ -5,17 +5,30 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
-public record BrandFormDTO(
-        Long id,
+@Getter
+@AllArgsConstructor
+public final class BrandFormDTO {
+    private final Long id;
 
-        @NotBlank(message = "Tên thương hiệu không để trống") @Size(min = 2, max = 100, message = "Tên thương hiệu phải từ 2 đến 100 ký tự") String name,
+    @NotBlank(message = "Tên thương hiệu không để trống")
+    @Size(min = 2, max = 100, message = "Tên thương hiệu phải từ 2 đến 100 ký tự")
+    private final String name;
 
-        @Size(max = 100, message = "Xuất xứ tối đa 100 ký tự") String origin,
+    @Size(max = 100, message = "Xuất xứ tối đa 100 ký tự")
+    private final String origin;
 
-        @Size(max = 255, message = "Đường dẫn logo tối đa 255 ký tự") @Pattern(regexp = "^(?!.*\\.\\.)/(assets/images|media)/[A-Za-z0-9._/-]+$", message = "Đường dẫn logo phải bắt đầu bằng /assets/images/ hoặc /media/") String logoUrl,
+    @Size(max = 255, message = "Đường dẫn logo tối đa 255 ký tự")
+    @Pattern(
+            regexp = "^(?!.*\\.\\.)/(assets/images|media)/[A-Za-z0-9._/-]+$",
+            message = "Đường dẫn logo phải bắt đầu bằng /assets/images/ hoặc /media/")
+    private final String logoUrl;
 
-        @Size(max = 2000, message = "Mô tả tối đa 2000 ký tự") String description) {
+    @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự")
+    private final String description;
+
     public static BrandFormDTO from(HttpServletRequest req) {
         return new BrandFormDTO(
                 ParamsUtil.longOrNull(req, "id"),

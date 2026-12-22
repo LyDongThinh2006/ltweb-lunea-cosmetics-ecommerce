@@ -1,0 +1,28 @@
+<aside class="la-sidebar">
+    <div class="la-sidebar-head">
+        <strong><c:out value="${sessionScope.user.fullName}"/></strong>
+        <span class="la-muted">
+            <c:choose>
+                <c:when test="${sessionScope.user.role == 'ADMIN'}">Quản trị viên (ADMIN)</c:when>
+                <c:when test="${sessionScope.user.role == 'SALES'}">Nhân viên bán hàng (SALES)</c:when>
+                <c:otherwise><c:out value="${sessionScope.user.role}"/></c:otherwise>
+            </c:choose>
+        </span>
+    </div>
+    <nav class="la-nav" aria-label="Quản trị hệ thống">
+        <c:if test="${sessionScope.user.role == 'ADMIN'}">
+            <a class="${activeAdminTab == 'employees' ? 'is-active' : ''}"
+               href="<c:url value='/admin/employees'/>">Quản lý nhân viên</a>
+            <a class="${activeAdminTab == 'customers' ? 'is-active' : ''}"
+               href="<c:url value='/admin/customers'/>">Quản lý khách hàng</a>
+        </c:if>
+        <c:if test="${sessionScope.user.role == 'ADMIN' or sessionScope.user.role == 'SALES'}">
+            <a class="${activeAdminTab == 'reviews' ? 'is-active' : ''}"
+               href="<c:url value='/admin/reviews'/>">Quản lý đánh giá</a>
+        </c:if>
+    </nav>
+    <form method="post" action="<c:url value='/auth/logout'/>">
+        <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+        <button class="la-logout" type="submit">Đăng xuất</button>
+    </form>
+</aside>

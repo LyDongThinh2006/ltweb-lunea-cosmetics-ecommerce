@@ -1,10 +1,12 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="role" value="${empty sessionScope.user ? 'ADMIN' : sessionScope.user.role}"/>
+<c:set var="role" value="${sessionScope.user.role}"/>
 <aside class="admin-sidebar" aria-label="Điều hướng quản trị">
     <div class="admin-sidebar-header">
         <p class="eyebrow">QUẢN TRỊ LUNEA</p>
-        <p class="caption">Vai trò: <strong><c:out value="${empty sessionScope.user ? 'DEV' : sessionScope.user.role}"/></strong></p>
+        <c:if test="${not empty role}">
+            <p class="caption">Vai trò: <strong><c:out value="${role}"/></strong></p>
+        </c:if>
     </div>
 
     <nav class="admin-nav">

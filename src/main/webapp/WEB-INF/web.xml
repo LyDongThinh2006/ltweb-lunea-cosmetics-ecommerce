@@ -12,12 +12,25 @@
         <filter-name>csrf</filter-name>
         <filter-class>com.lunea.filter.CsrfFilter</filter-class>
     </filter>
-    <!-- Thứ tự cố định; AuthFilter sẽ được thêm giữa common và csrf khi module tài khoản sẵn sàng. -->
+    <filter>
+        <filter-name>auth</filter-name>
+        <filter-class>com.lunea.filter.AuthFilter</filter-class>
+    </filter>
     <filter-mapping>
         <filter-name>common</filter-name><url-pattern>/*</url-pattern>
         <dispatcher>REQUEST</dispatcher><dispatcher>ERROR</dispatcher>
     </filter-mapping>
+    <filter-mapping>
+        <filter-name>auth</filter-name>
+        <url-pattern>/account</url-pattern>
+        <url-pattern>/account/*</url-pattern>
+        <url-pattern>/admin</url-pattern>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
     <filter-mapping><filter-name>csrf</filter-name><url-pattern>/*</url-pattern></filter-mapping>
+    <listener>
+        <listener-class>com.lunea.listener.AppContextListener</listener-class>
+    </listener>
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config><http-only>true</http-only><secure>false</secure></cookie-config>
@@ -32,8 +45,15 @@
         <location>/WEB-INF/views/error/500.jsp</location></error-page>
     <jsp-config>
         <jsp-property-group>
-            <url-pattern>*.jsp</url-pattern><page-encoding>UTF-8</page-encoding>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
             <scripting-invalid>true</scripting-invalid>
         </jsp-property-group>
     </jsp-config>
+    <resource-ref>
+        <res-ref-name>jdbc/lunea</res-ref-name>
+        <res-type>javax.sql.DataSource</res-type>
+        <res-auth>Container</res-auth>
+    </resource-ref>
 </web-app>

@@ -11,6 +11,9 @@
         <a class="btn btn-primary" href="<c:url value='/admin/brands/new'/>">+ Thêm thương hiệu</a>
     </div>
 
+    <c:if test="${not empty errors.id}">
+        <p class="alert alert-danger" role="alert"><c:out value="${errors.id}"/></p>
+    </c:if>
     <c:choose>
         <c:when test="${empty brands}">
             <section class="empty-state">

@@ -20,6 +20,7 @@
     <c:if test="${not empty errors}">
         <div class="alert alert-danger" role="alert">
             <span>Vui lòng kiểm tra lại các trường thông tin được đánh dấu bên dưới.</span>
+            <c:if test="${not empty errors.id}"><span><c:out value="${errors.id}"/></span></c:if>
         </div>
     </c:if>
 
@@ -90,7 +91,7 @@
                         id="brand-description"
                         name="description"
                         class="form-textarea ${not empty errors.description ? 'is-invalid' : ''}"
-                        maxlength="2000"
+                        maxlength="1000"
                         placeholder="Giới thiệu ngắn về thương hiệu và dòng sản phẩm nổi bật..."
                     ><c:out value="${descriptionValue}"/></textarea>
                     <c:if test="${not empty errors.description}">

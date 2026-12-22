@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 public final class ParamsUtil {
+    public static final String PAYMENT_AMOUNT_PATTERN = "[0-9]{1,13}(?:\\.[0-9]{1,2})?";
+
     private ParamsUtil() { }
 
     public static String trimmed(HttpServletRequest request, String name) {
@@ -36,6 +38,18 @@ public final class ParamsUtil {
         Integer value = intOrNull(request, name);
         if (value == null) throw invalid(name);
         return value;
+    }
+
+    public static <E extends Enum<E>> E enumOrNull(HttpServletRequest request, String name, Class<E> type) {
+        String value = trimmed(request, name);
+        if (value.isEmpty()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, value);
+        } catch (IllegalArgumentException failure) {
+            throw new ValidationException(Map.of(name, "Giá trị không hợp lệ"));
+        }
     }
 
     private static ValidationException invalid(String name) {

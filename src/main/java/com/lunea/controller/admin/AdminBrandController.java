@@ -2,7 +2,6 @@ package com.lunea.controller.admin;
 
 import com.lunea.controller.BaseController;
 import com.lunea.dto.BrandFormDTO;
-import com.lunea.exception.BusinessException;
 import com.lunea.exception.ValidationException;
 import com.lunea.service.BrandService;
 import com.lunea.util.FlashUtil;
@@ -13,6 +12,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 
 @WebServlet({ "/admin/brands", "/admin/brands/*" })
@@ -44,7 +44,12 @@ public final class AdminBrandController extends BaseController {
     @Override
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        boolean isEdit = "/update".equals(action(request));
+        String currentAction = action(request);
+        if ("/delete".equals(currentAction) || "/edit".equals(currentAction)) {
+            showList(request, response);
+            return;
+        }
+        boolean isEdit = "/update".equals(currentAction);
         request.setAttribute("isEdit", isEdit);
         request.setAttribute("formAction", isEdit ? "/admin/brands/update" : "/admin/brands/create");
         render(request, response, "admin/brand-form");
@@ -89,11 +94,11 @@ public final class AdminBrandController extends BaseController {
     private void update(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         BrandFormDTO form = BrandFormDTO.from(request);
-        if (form.id() == null) {
-            throw new BusinessException("Thiếu mã thương hiệu cần cập nhật");
+        if (form.getId() == null || form.getId() <= 0) {
+            throw new ValidationException(Map.of("id", "Mã thương hiệu không hợp lệ"));
         }
         ValidationUtil.check(form);
-        brandService.update(form.id(), form);
+        brandService.update(form.getId(), form);
         FlashUtil.success(request, "Cập nhật thương hiệu thành công");
         response.sendRedirect(request.getContextPath() + "/admin/brands");
     }
@@ -107,11 +112,11 @@ public final class AdminBrandController extends BaseController {
     }
 
     private static Long parseIdForAction(HttpServletRequest request) {
-        try {
-            return ParamsUtil.requiredLong(request, "id");
-        } catch (ValidationException failure) {
-            throw new BusinessException("Mã thương hiệu không hợp lệ");
+        long id = ParamsUtil.requiredLong(request, "id");
+        if (id <= 0) {
+            throw new ValidationException(Map.of("id", "Mã thương hiệu không hợp lệ"));
         }
+        return id;
     }
 
     private static String action(HttpServletRequest request) {

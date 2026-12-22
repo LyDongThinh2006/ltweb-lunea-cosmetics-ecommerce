@@ -16,31 +16,32 @@ public class BrandService {
 
     public List<BrandDTO> findAll() {
         return TransactionUtil.execute(em -> brandDAO.findAll(em)
-                .stream().map(BrandDTO::from).toList());
+                .stream()
+                .map(BrandDTO::from)
+                .toList());
     }
 
     public BrandDTO getById(Long id) {
-        return TransactionUtil.execute(em -> BrandDTO
-                .from(brandDAO.requireById(em, id)));
+        return TransactionUtil.execute(em -> BrandDTO.from(brandDAO.requireById(em, id)));
     }
 
     public Long create(BrandFormDTO form) {
         try {
             return TransactionUtil.execute(em -> {
-                if (brandDAO.existsByName(em, form.name())) {
+                if (brandDAO.existsByName(em, form.getName())) {
                     throw duplicateNameError();
                 }
                 BrandEntity brand = new BrandEntity(
-                        form.name(),
-                        form.origin(),
-                        form.logoUrl(),
-                        form.description());
+                        form.getName(),
+                        form.getOrigin(),
+                        form.getLogoUrl(),
+                        form.getDescription());
                 brandDAO.create(em, brand);
                 em.flush();
                 return brand.getId();
             });
         } catch (RuntimeException failure) {
-            if (isConstraintViolation(failure)) {
+            if (isConstraintViolation(failure, "23505")) {
                 throw duplicateNameError();
             }
             throw failure;
@@ -51,14 +52,14 @@ public class BrandService {
         try {
             TransactionUtil.execute(em -> {
                 BrandEntity brand = brandDAO.requireById(em, id);
-                if (brandDAO.existsByNameExcludingId(em, form.name(), id)) {
+                if (brandDAO.existsByNameExcludingId(em, form.getName(), id)) {
                     throw duplicateNameError();
                 }
-                brand.update(form.name(), form.origin(), form.logoUrl(), form.description());
+                brand.update(form.getName(), form.getOrigin(), form.getLogoUrl(), form.getDescription());
                 return null;
             });
         } catch (RuntimeException failure) {
-            if (isConstraintViolation(failure)) {
+            if (isConstraintViolation(failure, "23505")) {
                 throw duplicateNameError();
             }
             throw failure;
@@ -76,16 +77,17 @@ public class BrandService {
                 return null;
             });
         } catch (RuntimeException failure) {
-            if (isConstraintViolation(failure)) {
+            if (isConstraintViolation(failure, "23503")) {
                 throw new BusinessException("Không thể xóa thương hiệu đang có sản phẩm");
             }
             throw failure;
         }
     }
 
-    private static boolean isConstraintViolation(Throwable error) {
+    private static boolean isConstraintViolation(Throwable error, String sqlState) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException) {
+            if (cause instanceof ConstraintViolationException violation
+                    && (sqlState == null || sqlState.equals(violation.getSQLState()))) {
                 return true;
             }
         }

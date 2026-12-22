@@ -5,6 +5,7 @@ import com.lunea.exception.BusinessException;
 import com.lunea.exception.NotFoundException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,22 +33,24 @@ public class ShippingMethodDAO {
     }
 
     public List<ShippingMethodEntity> findAllActive(EntityManager em) {
-        return em.createQuery(
+        TypedQuery<ShippingMethodEntity> query = em.createQuery(
                 "SELECT s FROM ShippingMethodEntity s WHERE s.isActive = true ORDER BY s.baseFee ASC, s.id ASC",
-                ShippingMethodEntity.class)
-            .getResultList();
+                ShippingMethodEntity.class);
+        return query.getResultList();
     }
 
     public List<ShippingMethodEntity> findAll(EntityManager em) {
-        return em.createQuery("SELECT s FROM ShippingMethodEntity s ORDER BY s.id ASC", ShippingMethodEntity.class)
-            .getResultList();
+        TypedQuery<ShippingMethodEntity> query = em.createQuery(
+                "SELECT s FROM ShippingMethodEntity s ORDER BY s.id ASC", ShippingMethodEntity.class);
+        return query.getResultList();
     }
 
     public boolean existsByName(EntityManager em, String name, Long excludeId) {
         String jpql = excludeId == null
             ? "SELECT COUNT(s) FROM ShippingMethodEntity s WHERE LOWER(s.name) = LOWER(:name)"
             : "SELECT COUNT(s) FROM ShippingMethodEntity s WHERE LOWER(s.name) = LOWER(:name) AND s.id <> :excludeId";
-        var query = em.createQuery(jpql, Long.class).setParameter("name", name.trim());
+        TypedQuery<Long> query = em.createQuery(jpql, Long.class);
+        query.setParameter("name", name.trim());
         if (excludeId != null) {
             query.setParameter("excludeId", excludeId);
         }

@@ -1,10 +1,13 @@
 package com.lunea.controller;
 
+import com.lunea.dto.SessionUserDTO;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.NotFoundException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.FlashUtil;
+import com.lunea.util.SafeRedirect;
+import com.lunea.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,7 +27,7 @@ public abstract class BaseController extends HttpServlet {
             showForm(request, response);
         } catch (BusinessException failure) {
             FlashUtil.error(request, failure.getMessage());
-            response.sendRedirect(request.getContextPath() + fallbackPath(request));
+            response.sendRedirect(SafeRedirect.resolve(request, fallbackPath(request)));
         } catch (NotFoundException failure) {
             response.sendError(404);
         } catch (ForbiddenException failure) {
@@ -35,6 +38,10 @@ public abstract class BaseController extends HttpServlet {
     protected void render(HttpServletRequest request, HttpServletResponse response, String view)
             throws ServletException, IOException {
         request.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(request, response);
+    }
+
+    protected SessionUserDTO currentUser(HttpServletRequest request) {
+        return SessionUtil.currentUser(request);
     }
 
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
