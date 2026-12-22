@@ -28,7 +28,7 @@
             </c:when>
             <c:otherwise>
                 <div class="table-wrap">
-                    <table class="data-table admin-order-table" aria-labelledby="admin-orders-title">
+                    <table class="data-table admin-order-table responsive-data-table" aria-labelledby="admin-orders-title">
                         <thead>
                             <tr>
                                 <th scope="col">Mã đơn</th>
@@ -80,7 +80,7 @@
                         <c:param name="status" value="${selectedStatus}"/>
                         <c:param name="page" value="${pageNumber - 1}"/>
                     </c:url>
-                    <a class="btn btn-outline" href="<c:out value='${previousUrl}'/>">Trang trước</a>
+                    <a class="btn btn-outline" rel="prev" href="<c:out value='${previousUrl}'/>">Trang trước</a>
                 </c:if>
                 <span aria-current="page">Trang <c:out value="${pageNumber}"/></span>
                 <c:if test="${hasNext}">
@@ -88,7 +88,7 @@
                         <c:param name="status" value="${selectedStatus}"/>
                         <c:param name="page" value="${pageNumber + 1}"/>
                     </c:url>
-                    <a class="btn btn-outline" href="<c:out value='${nextUrl}'/>">Trang sau</a>
+                    <a class="btn btn-outline" rel="next" href="<c:out value='${nextUrl}'/>">Trang sau</a>
                 </c:if>
             </nav>
         </c:if>

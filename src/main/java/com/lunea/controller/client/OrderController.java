@@ -2,6 +2,7 @@ package com.lunea.controller.client;
 
 import com.lunea.config.BankTransferConfig;
 import com.lunea.controller.BaseController;
+import com.lunea.dto.OrderSummaryDTO;
 import com.lunea.dto.SessionUserDTO;
 import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.ValidationException;
@@ -13,10 +14,14 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @WebServlet({"/account/orders", "/account/orders/*"})
 public final class OrderController extends BaseController {
+    private static final int PAGE_SIZE = 20;
+
     private final OrderService service = new OrderService();
 
     @Override
@@ -25,8 +30,7 @@ public final class OrderController extends BaseController {
         SessionUserDTO user = requireCustomer(request);
         String path = request.getPathInfo();
         if (path == null) {
-            request.setAttribute("orders", service.listCustomerOrders(user.getId()));
-            render(request, response, "client/order-list");
+            showList(request, response, user.getId());
         } else if ("/detail".equals(path)) {
             long orderId = ParamsUtil.requiredLong(request, "id");
             var detail = service.customerOrder(user.getId(), orderId);
@@ -38,6 +42,19 @@ public final class OrderController extends BaseController {
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
+    }
+
+    private void showList(HttpServletRequest request, HttpServletResponse response, long customerId)
+            throws ServletException, IOException {
+        int page = Objects.requireNonNullElse(ParamsUtil.intOrNull(request, "page"), 1);
+        if (page <= 0 || page > Integer.MAX_VALUE / PAGE_SIZE) {
+            throw new ValidationException(Map.of("page", "Số trang không hợp lệ"));
+        }
+        List<OrderSummaryDTO> orders = service.listCustomerOrders(customerId, (page - 1) * PAGE_SIZE, PAGE_SIZE + 1);
+        request.setAttribute("orders", orders.subList(0, Math.min(orders.size(), PAGE_SIZE)));
+        request.setAttribute("pageNumber", page);
+        request.setAttribute("hasNext", orders.size() > PAGE_SIZE);
+        render(request, response, "client/order-list");
     }
 
     @Override

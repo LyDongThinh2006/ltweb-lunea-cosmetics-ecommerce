@@ -33,8 +33,8 @@ public class OrderService {
     private final PaymentDAO paymentDao = new PaymentDAO();
     private final PaymentService paymentService = new PaymentService();
 
-    public List<OrderSummaryDTO> listCustomerOrders(long customerId) {
-        return orderDao.findCustomerOrders(customerId);
+    public List<OrderSummaryDTO> listCustomerOrders(long customerId, int offset, int limit) {
+        return orderDao.findCustomerOrders(customerId, offset, limit);
     }
 
     public OrderDetailDTO customerOrder(long customerId, long orderId) {
