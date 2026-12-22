@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#F6E5E9"/>
+  <circle cx="200" cy="215" r="115" fill="#FFF8FA"/>
+  <rect x="178" y="128" width="44" height="90" rx="10" fill="#554477"/>
+  <rect x="176" y="218" width="48" height="128" rx="14" fill="#B43D4D" opacity="0.82"/>
+  <text x="200" y="286" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#FFFFFF" letter-spacing="2">LUNEA</text>
+  <text x="200" y="420" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#554477" letter-spacing="2">ROSE MIST TINT</text>
+</svg>

@@ -40,36 +40,59 @@
                 <a class="btn btn-outline btn-sm" href="<c:url value='/products'/>">Xem tất cả</a>
             </div>
 
-            <div class="grid grid-4">
-                <a class="category-card" href="<c:url value='/products'/>">
-                    <div class="category-swatch tone-lavender" aria-hidden="true">
-                        <span class="badge">Tinh chất</span>
+            <c:choose>
+                <c:when test="${not empty featuredCategories}">
+                    <div class="grid grid-4">
+                        <c:forEach var="cat" items="${featuredCategories}" varStatus="st">
+                            <c:url var="catUrl" value="/products">
+                                <c:param name="categoryId" value="${cat.id}"/>
+                            </c:url>
+                            <c:set var="toneClass" value="${st.index % 4 == 0 ? 'tone-lavender' : (st.index % 4 == 1 ? 'tone-pearl' : (st.index % 4 == 2 ? 'tone-moon-blue' : 'tone-rose-mist'))}"/>
+                            <a class="category-card" href="${catUrl}">
+                                <div class="category-swatch ${toneClass}" aria-hidden="true">
+                                    <span class="badge">Danh mục</span>
+                                </div>
+                                <h3 class="category-name"><c:out value="${cat.name}"/></h3>
+                                <span class="caption">
+                                    <c:out value="${not empty cat.description ? cat.description : 'Khám phá bộ sưu tập chính hãng tại LUNEA'}"/>
+                                </span>
+                            </a>
+                        </c:forEach>
                     </div>
-                    <h3 class="category-name">Serum &amp; Ampoule</h3>
-                    <span class="caption">Phục hồi và cấp ẩm chuyên sâu</span>
-                </a>
-                <a class="category-card" href="<c:url value='/products'/>">
-                    <div class="category-swatch tone-pearl" aria-hidden="true">
-                        <span class="badge">Dưỡng ẩm</span>
+                </c:when>
+                <c:otherwise>
+                    <div class="grid grid-4">
+                        <a class="category-card" href="<c:url value='/products'/>">
+                            <div class="category-swatch tone-lavender" aria-hidden="true">
+                                <span class="badge">Tinh chất</span>
+                            </div>
+                            <h3 class="category-name">Serum &amp; Ampoule</h3>
+                            <span class="caption">Phục hồi và cấp ẩm chuyên sâu</span>
+                        </a>
+                        <a class="category-card" href="<c:url value='/products'/>">
+                            <div class="category-swatch tone-pearl" aria-hidden="true">
+                                <span class="badge">Dưỡng ẩm</span>
+                            </div>
+                            <h3 class="category-name">Kem dưỡng ẩm</h3>
+                            <span class="caption">Khóa ẩm dịu nhẹ, không bết dính</span>
+                        </a>
+                        <a class="category-card" href="<c:url value='/products'/>">
+                            <div class="category-swatch tone-moon-blue" aria-hidden="true">
+                                <span class="badge">Bảo vệ</span>
+                            </div>
+                            <h3 class="category-name">Chống nắng</h3>
+                            <span class="caption">Màng lọc phổ rộng thoáng nhẹ</span>
+                        </a>
+                        <a class="category-card" href="<c:url value='/products'/>">
+                            <div class="category-swatch tone-rose-mist" aria-hidden="true">
+                                <span class="badge">Trang điểm</span>
+                            </div>
+                            <h3 class="category-name">Son &amp; Má hồng</h3>
+                            <span class="caption">Sắc màu tự nhiên, dưỡng mềm môi</span>
+                        </a>
                     </div>
-                    <h3 class="category-name">Kem dưỡng ẩm</h3>
-                    <span class="caption">Khóa ẩm dịu nhẹ, không bết dính</span>
-                </a>
-                <a class="category-card" href="<c:url value='/products'/>">
-                    <div class="category-swatch tone-moon-blue" aria-hidden="true">
-                        <span class="badge">Bảo vệ</span>
-                    </div>
-                    <h3 class="category-name">Chống nắng</h3>
-                    <span class="caption">Màng lọc phổ rộng thoáng nhẹ</span>
-                </a>
-                <a class="category-card" href="<c:url value='/products'/>">
-                    <div class="category-swatch tone-rose-mist" aria-hidden="true">
-                        <span class="badge">Trang điểm</span>
-                    </div>
-                    <h3 class="category-name">Son &amp; Má hồng</h3>
-                    <span class="caption">Sắc màu tự nhiên, dưỡng mềm môi</span>
-                </a>
-            </div>
+                </c:otherwise>
+            </c:choose>
         </div>
     </section>
 
@@ -94,12 +117,15 @@
                                 <a class="product-media tone-pearl" href="${productUrl}">
                                     <c:choose>
                                         <c:when test="${not empty product.primaryImageUrl}">
-                                            <img src="<c:url value='${product.primaryImageUrl}'/>" alt="<c:out value='${product.name}'/>">
+                                            <img src="<c:url value='${product.primaryImageUrl}'/>" alt="<c:out value='${product.name}'/>" loading="lazy">
                                         </c:when>
                                         <c:otherwise>
                                             <div class="product-media-placeholder"><span>LUNEA</span></div>
                                         </c:otherwise>
                                     </c:choose>
+                                    <c:if test="${not product.inStock}">
+                                        <span class="badge badge-warning product-stock-badge">Tạm hết hàng</span>
+                                    </c:if>
                                 </a>
                                 <div class="product-body">
                                     <span class="product-brand"><c:out value="${product.brandName}"/></span>
@@ -108,7 +134,19 @@
                                     </h3>
                                     <div class="product-footer">
                                         <span class="price-text">
-                                            <fmt:formatNumber value="${product.minPrice}" pattern="#,##0"/> đ
+                                            <c:choose>
+                                                <c:when test="${empty product.minPrice}">
+                                                    Liên hệ
+                                                </c:when>
+                                                <c:when test="${product.hasPriceRange}">
+                                                    <fmt:formatNumber value="${product.minPrice}" pattern="#,##0"/> đ
+                                                    –
+                                                    <fmt:formatNumber value="${product.maxPrice}" pattern="#,##0"/> đ
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <fmt:formatNumber value="${product.minPrice}" pattern="#,##0"/> đ
+                                                </c:otherwise>
+                                            </c:choose>
                                         </span>
                                         <a class="btn btn-outline btn-sm btn-block" href="${productUrl}">Xem chi tiết</a>
                                     </div>
@@ -186,28 +224,49 @@
                 </div>
             </div>
 
-            <div class="grid grid-4">
-                <a class="skin-card" href="<c:url value='/products'/>">
-                    <span class="skin-card-dot tone-moon-blue" aria-hidden="true"></span>
-                    <h4>Da dầu &amp; mụn</h4>
-                    <p class="body-14 text-secondary">Kết cấu gel mỏng nhẹ, kiểm soát bã nhờn và làm dịu lỗ chân lông.</p>
-                </a>
-                <a class="skin-card" href="<c:url value='/products'/>">
-                    <span class="skin-card-dot tone-lavender" aria-hidden="true"></span>
-                    <h4>Da khô</h4>
-                    <p class="body-14 text-secondary">Tăng cường Ceramide và HA giúp cấp ẩm sâu suốt 24 giờ.</p>
-                </a>
-                <a class="skin-card" href="<c:url value='/products'/>">
-                    <span class="skin-card-dot tone-rose-mist" aria-hidden="true"></span>
-                    <h4>Da nhạy cảm</h4>
-                    <p class="body-14 text-secondary">Không hương liệu, không cồn khô, an toàn cho hàng rào bảo vệ da.</p>
-                </a>
-                <a class="skin-card" href="<c:url value='/products'/>">
-                    <span class="skin-card-dot tone-pearl" aria-hidden="true"></span>
-                    <h4>Da hỗn hợp</h4>
-                    <p class="body-14 text-secondary">Cân bằng ẩm vùng chữ U và giữ thoáng mịn vùng chữ T.</p>
-                </a>
-            </div>
+            <c:choose>
+                <c:when test="${not empty skinTypes}">
+                    <div class="grid grid-4">
+                        <c:forEach var="st" items="${skinTypes}" varStatus="idx">
+                            <c:url var="skinUrl" value="/products">
+                                <c:param name="skinTypeId" value="${st.id}"/>
+                            </c:url>
+                            <c:set var="dotTone" value="${idx.index % 4 == 0 ? 'tone-moon-blue' : (idx.index % 4 == 1 ? 'tone-lavender' : (idx.index % 4 == 2 ? 'tone-rose-mist' : 'tone-pearl'))}"/>
+                            <a class="skin-card" href="${skinUrl}">
+                                <span class="skin-card-dot ${dotTone}" aria-hidden="true"></span>
+                                <h4><c:out value="${st.name}"/></h4>
+                                <p class="body-14 text-secondary">
+                                    <c:out value="${not empty st.description ? st.description : 'Sản phẩm chọn lọc dịu nhẹ, phù hợp cho nhu cầu chăm sóc làn da này.'}"/>
+                                </p>
+                            </a>
+                        </c:forEach>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="grid grid-4">
+                        <a class="skin-card" href="<c:url value='/products'/>">
+                            <span class="skin-card-dot tone-moon-blue" aria-hidden="true"></span>
+                            <h4>Da dầu &amp; mụn</h4>
+                            <p class="body-14 text-secondary">Kết cấu gel mỏng nhẹ, kiểm soát bã nhờn và làm dịu lỗ chân lông.</p>
+                        </a>
+                        <a class="skin-card" href="<c:url value='/products'/>">
+                            <span class="skin-card-dot tone-lavender" aria-hidden="true"></span>
+                            <h4>Da khô</h4>
+                            <p class="body-14 text-secondary">Tăng cường Ceramide và HA giúp cấp ẩm sâu suốt 24 giờ.</p>
+                        </a>
+                        <a class="skin-card" href="<c:url value='/products'/>">
+                            <span class="skin-card-dot tone-rose-mist" aria-hidden="true"></span>
+                            <h4>Da nhạy cảm</h4>
+                            <p class="body-14 text-secondary">Không hương liệu, không cồn khô, an toàn cho hàng rào bảo vệ da.</p>
+                        </a>
+                        <a class="skin-card" href="<c:url value='/products'/>">
+                            <span class="skin-card-dot tone-pearl" aria-hidden="true"></span>
+                            <h4>Da hỗn hợp</h4>
+                            <p class="body-14 text-secondary">Cân bằng ẩm vùng chữ U và giữ thoáng mịn vùng chữ T.</p>
+                        </a>
+                    </div>
+                </c:otherwise>
+            </c:choose>
         </div>
     </section>
 

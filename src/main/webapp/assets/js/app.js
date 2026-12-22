@@ -102,31 +102,68 @@
         });
     });
 
-    // 6. Đổi biến thể ở trang chi tiết sản phẩm (dùng cho P07).
+    // 6. Gallery ảnh & đổi biến thể ở trang chi tiết sản phẩm (P07).
+    const mainImg = document.getElementById("product-main-image");
+    const galleryThumbs = Array.from(document.querySelectorAll("[data-gallery-thumb]"));
+
+    const highlightThumbByUrl = (imageUrl) => {
+        if (!imageUrl || galleryThumbs.length === 0) {
+            return;
+        }
+        galleryThumbs.forEach((thumb) => {
+            thumb.classList.toggle("is-active", thumb.dataset.imageUrl === imageUrl);
+        });
+    };
+
+    if (mainImg && galleryThumbs.length > 0) {
+        galleryThumbs.forEach((thumb) => {
+            thumb.addEventListener("click", () => {
+                const url = thumb.dataset.imageUrl;
+                if (url) {
+                    mainImg.src = url;
+                    highlightThumbByUrl(url);
+                }
+            });
+        });
+    }
+
     const variantRoot = document.querySelector("[data-variant-selector]");
     if (variantRoot) {
-        const buttons = variantRoot.querySelectorAll("[data-variant-id]");
+        const buttons = Array.from(variantRoot.querySelectorAll("[data-variant-id]"));
         const variantInput = document.getElementById("selected-variant-id");
         const priceEl = document.getElementById("selected-variant-price");
         const skuEl = document.getElementById("selected-variant-sku");
         const stockEl = document.getElementById("selected-variant-stock");
+        const attrsEl = document.getElementById("selected-variant-attrs");
         const qtyInput = document.getElementById("selected-variant-qty");
-        const mainImg = document.getElementById("product-main-image");
         const addBtn = document.getElementById("add-to-cart-btn");
 
         const selectVariant = (btn) => {
-            buttons.forEach((item) => item.classList.remove("is-active"));
-            btn.classList.add("is-active");
+            buttons.forEach((item) => {
+                const isSelected = item === btn;
+                item.classList.toggle("is-active", isSelected);
+                item.setAttribute("aria-pressed", String(isSelected));
+            });
 
             const stock = Number(btn.dataset.stock || "0");
+            const inStock = stock > 0;
+
             if (variantInput) variantInput.value = btn.dataset.variantId || "";
             if (priceEl && btn.dataset.priceLabel) priceEl.textContent = btn.dataset.priceLabel;
             if (skuEl && btn.dataset.sku) skuEl.textContent = btn.dataset.sku;
             if (stockEl) {
-                stockEl.textContent = stock > 0 ? `Còn ${stock} sản phẩm` : "Tạm hết hàng";
+                stockEl.textContent = inStock ? `Còn ${stock} sản phẩm` : "Tạm hết hàng";
+                stockEl.classList.toggle("badge-success", inStock);
+                stockEl.classList.toggle("badge-warning", !inStock);
+            }
+            if (attrsEl) {
+                const summary = (btn.dataset.attrSummary || "").trim();
+                attrsEl.textContent = summary;
+                attrsEl.hidden = summary.length === 0;
             }
             if (mainImg && btn.dataset.imageUrl) {
                 mainImg.src = btn.dataset.imageUrl;
+                highlightThumbByUrl(btn.dataset.imageUrl);
             }
             if (qtyInput) {
                 const maxQty = Math.max(1, Math.min(99, stock || 1));
@@ -134,9 +171,13 @@
                 if (Number(qtyInput.value) > maxQty) {
                     qtyInput.value = String(maxQty);
                 }
+                if (Number(qtyInput.value) < 1) {
+                    qtyInput.value = "1";
+                }
             }
             if (addBtn) {
-                addBtn.disabled = stock <= 0;
+                addBtn.disabled = !inStock;
+                addBtn.textContent = inStock ? "Thêm vào giỏ hàng" : "Tạm hết hàng";
             }
         };
 

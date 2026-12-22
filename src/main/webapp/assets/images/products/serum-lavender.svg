@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <rect width="400" height="500" fill="#E9E0F5"/>
+  <circle cx="200" cy="215" r="115" fill="#F7F3FC"/>
+  <rect x="168" y="165" width="64" height="175" rx="22" fill="#FFFFFF" stroke="#DCD6E5" stroke-width="4"/>
+  <rect x="182" y="135" width="36" height="32" rx="6" fill="#7863A5"/>
+  <rect x="192" y="102" width="16" height="36" rx="8" fill="#554477"/>
+  <rect x="176" y="215" width="48" height="72" rx="6" fill="#F7F3FC"/>
+  <text x="200" y="256" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#554477" letter-spacing="2">LUNEA</text>
+  <text x="200" y="420" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#554477" letter-spacing="2">LAVENDER SERUM</text>
+</svg>

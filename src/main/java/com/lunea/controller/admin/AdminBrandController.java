@@ -44,11 +44,12 @@ public final class AdminBrandController extends BaseController {
     @Override
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        boolean isEdit = "/update".equals(action(request));
-        if ("/delete".equals(action(request)) || "/edit".equals(action(request))) {
+        String currentAction = action(request);
+        if ("/delete".equals(currentAction) || "/edit".equals(currentAction)) {
             showList(request, response);
             return;
         }
+        boolean isEdit = "/update".equals(currentAction);
         request.setAttribute("isEdit", isEdit);
         request.setAttribute("formAction", isEdit ? "/admin/brands/update" : "/admin/brands/create");
         render(request, response, "admin/brand-form");

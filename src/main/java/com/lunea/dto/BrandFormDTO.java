@@ -21,7 +21,8 @@ public final class BrandFormDTO {
     private final String origin;
 
     @Size(max = 255, message = "Đường dẫn logo tối đa 255 ký tự")
-    @Pattern(regexp = "^(?!.*\\.\\.)/(assets/images|media)/[A-Za-z0-9._/-]+$",
+    @Pattern(
+            regexp = "^(?!.*\\.\\.)/(assets/images|media)/[A-Za-z0-9._/-]+$",
             message = "Đường dẫn logo phải bắt đầu bằng /assets/images/ hoặc /media/")
     private final String logoUrl;
 
