@@ -1,7 +1,10 @@
 package com.lunea.controller.client;
 
 import com.lunea.controller.BaseController;
+import com.lunea.dto.SessionUserDTO;
 import com.lunea.service.CatalogService;
+import com.lunea.service.WishlistService;
+import com.lunea.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +18,7 @@ public final class HomeController extends BaseController {
     private static final int FEATURED_CATEGORIES_LIMIT = 4;
 
     private final CatalogService catalogService = new CatalogService();
+    private final WishlistService wishlistService = new WishlistService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -23,6 +27,11 @@ public final class HomeController extends BaseController {
         request.setAttribute("featuredCategories", catalogService.listFeaturedCategories(FEATURED_CATEGORIES_LIMIT));
         request.setAttribute("brands", catalogService.listAllBrands());
         request.setAttribute("skinTypes", catalogService.listAllSkinTypes());
+        SessionUserDTO user = SessionUtil.currentUser(request);
+        if (user != null && user.isCustomer()) {
+            response.setHeader("Cache-Control", "no-store");
+            request.setAttribute("wishlistProductIds", wishlistService.findProductIds(user.getId()));
+        }
         render(request, response, "client/home");
     }
 }

@@ -63,6 +63,28 @@
     cursor: pointer;
 }
 
+.catalog-wishlist {
+    margin-top: .75rem;
+}
+
+.catalog-reviews {
+    padding-inline-start: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.catalog-reviews li + li {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 1rem;
+}
+
+.catalog-review-form {
+    display: grid;
+    justify-items: start;
+    gap: .6rem;
+    max-width: 36rem;
+}
+
 .catalog-filter-form,
 .catalog-purchase {
     display: grid;

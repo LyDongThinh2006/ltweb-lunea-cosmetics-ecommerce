@@ -31,5 +31,6 @@
                 <span class="text-secondary"><c:out value="${empty product.minPrice ? 'Chưa mở bán' : 'Tạm hết hàng'}"/></span>
             </c:if>
         </div>
+        <t:wishlist-action productId="${product.id}" productName="${product.name}" returnTo="${wishlistReturn}"/>
     </div>
 </article>

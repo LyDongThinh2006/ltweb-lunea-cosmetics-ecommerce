@@ -1,9 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="${product.name}" activeNav="products" extraCss="/assets/css/catalog.css"
           extraJs="/assets/js/catalog.js">
+    <c:url var="detailUrl" value="/product"><c:param name="slug" value="${product.slug}"/></c:url>
+    <c:set var="wishlistReturn" value="${fn:substring(detailUrl, fn:length(pageContext.request.contextPath),
+            fn:length(detailUrl))}"/>
     <fmt:setLocale value="vi_VN"/>
     <c:set var="selected" value="${product.defaultVariant}"/>
     <c:set var="mainImage" value="${product.defaultImageUrl}"/>
@@ -87,6 +91,7 @@
                         </form>
                     </c:otherwise>
                 </c:choose>
+                <t:wishlist-action productId="${product.id}" productName="${product.name}" returnTo="${wishlistReturn}"/>
             </div>
         </div>
         <c:if test="${not empty product.ingredients or not empty product.usageGuide or not empty product.skinTypes}">
@@ -104,6 +109,40 @@
                 </c:if>
             </section>
         </c:if>
+        <section class="catalog-details-panel" aria-labelledby="product-reviews">
+            <h2 id="product-reviews">Đánh giá sản phẩm</h2>
+            <c:choose>
+                <c:when test="${empty reviews}"><p>Chưa có đánh giá.</p></c:when>
+                <c:otherwise>
+                    <ul class="catalog-reviews">
+                        <c:forEach var="review" items="${reviews}">
+                            <li><article>
+                                <h3><c:out value="${review.customerName}"/> · <c:out value="${review.rating}"/>/5 sao</h3>
+                                <p class="text-secondary"><c:out value="${review.createdAtText}"/></p>
+                                <p class="catalog-description"><c:out value="${review.comment}"/></p>
+                            </article></li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+            <c:if test="${canReview}">
+                <form class="catalog-review-form" method="post" action="<c:url value='/account/reviews'/>" data-submit-once>
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                    <input type="hidden" name="productId" value="${product.id}">
+                    <input type="hidden" name="returnUrl" value="${fn:escapeXml(wishlistReturn)}">
+                    <label for="review-rating">Điểm đánh giá</label>
+                    <select id="review-rating" class="form-select" name="rating" required>
+                        <option value="">Chọn số sao</option>
+                        <c:forEach var="rating" begin="1" end="5">
+                            <option value="${rating}">${rating}/5 sao</option>
+                        </c:forEach>
+                    </select>
+                    <label for="review-comment">Bình luận</label>
+                    <textarea id="review-comment" class="form-control" name="comment" rows="4" maxlength="2000"></textarea>
+                    <button class="btn btn-primary" type="submit">Gửi đánh giá</button>
+                </form>
+            </c:if>
+        </section>
         <c:if test="${not empty relatedProducts}">
             <section class="catalog-details-panel" aria-labelledby="related-products-title">
                 <h2 id="related-products-title">Sản phẩm liên quan</h2>

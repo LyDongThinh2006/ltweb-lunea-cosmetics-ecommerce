@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Trang chủ" activeNav="home" extraCss="/assets/css/catalog.css">
+    <c:set var="wishlistReturn" value="/home"/>
     <fmt:setLocale value="vi_VN"/>
     <section class="container catalog-home" aria-labelledby="home-title">
         <div class="hero-banner catalog-hero">

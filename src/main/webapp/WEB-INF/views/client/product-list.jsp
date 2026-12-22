@@ -4,6 +4,10 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Sản phẩm" activeNav="products" extraCss="/assets/css/catalog.css" extraJs="/assets/js/catalog.js">
+    <c:set var="wishlistReturn" value="/products"/>
+    <c:if test="${not empty pageContext.request.queryString}">
+        <c:set var="wishlistReturn" value="/products?${pageContext.request.queryString}"/>
+    </c:if>
     <fmt:setLocale value="vi_VN"/>
     <section class="container catalog-page" aria-labelledby="catalog-title">
         <nav class="cart-breadcrumb" aria-label="Đường dẫn">
