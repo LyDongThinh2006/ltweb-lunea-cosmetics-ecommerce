@@ -5,11 +5,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:url var="cartUrl" value="/cart"/>
 <c:url var="checkoutUrl" value="/account/checkout"/>
-<c:url var="cartCss" value="/assets/css/cart.css"/>
-<c:url var="checkoutCss" value="/assets/css/checkout.css"/>
-<t:layout title="Thanh toán">
-    <link rel="stylesheet" href="${fn:escapeXml(cartCss)}">
-    <link rel="stylesheet" href="${fn:escapeXml(checkoutCss)}">
+<t:layout title="Thanh toán" extraCss="/assets/css/checkout.css">
     <fmt:setLocale value="vi_VN"/>
     <section class="container cart-page checkout-page" aria-labelledby="checkout-title">
         <nav class="cart-breadcrumb" aria-label="Điều hướng">
@@ -29,9 +25,10 @@
                 </div>
             </c:when>
             <c:otherwise>
-                <form class="cart-columns" method="post" action="${fn:escapeXml(checkoutUrl)}">
+                <form class="cart-columns" method="post" action="${fn:escapeXml(checkoutUrl)}" data-submit-once>
                     <input type="hidden" name="_csrf" value="${fn:escapeXml(sessionScope.csrfToken)}">
                     <input type="hidden" name="checkoutToken" value="${fn:escapeXml(checkoutToken)}">
+                    <button type="submit" name="action" value="preview" formnovalidate hidden>Cập nhật tóm tắt đơn hàng</button>
                     <div class="checkout-sections">
                         <fieldset class="cart-panel">
                             <legend>Địa chỉ nhận hàng</legend>
@@ -56,6 +53,14 @@
                                     </c:forEach>
                                 </c:otherwise>
                             </c:choose>
+                            <div class="checkout-address-actions">
+                                <button class="cart-button cart-button-secondary" type="submit"
+                                        name="action" value="addAddress" formnovalidate>Thêm địa chỉ</button>
+                                <c:if test="${not empty checkout.addresses}">
+                                    <button class="cart-button cart-button-secondary" type="submit"
+                                            name="action" value="manageAddresses" formnovalidate>Sửa địa chỉ đã lưu</button>
+                                </c:if>
+                            </div>
                             <c:if test="${not empty errors.addressId}">
                                 <p class="cart-error" role="alert"><c:out value="${errors.addressId}"/></p>
                             </c:if>
@@ -94,13 +99,13 @@
                             <legend>Phương thức thanh toán</legend>
                             <label class="checkout-choice">
                                 <input type="radio" name="paymentMethod" value="COD" required
-                                    <c:if test="${not bankTransferEnabled or param.paymentMethod != 'BANK_TRANSFER'}">checked</c:if>>
+                                    <c:if test="${not bankTransferEnabled or selectedPaymentMethod ne 'BANK_TRANSFER'}">checked</c:if>>
                                 <span><strong>Thanh toán khi nhận hàng</strong></span>
                             </label>
                             <c:if test="${bankTransferEnabled}">
                                 <label class="checkout-choice">
                                     <input type="radio" name="paymentMethod" value="BANK_TRANSFER" required
-                                        <c:if test="${param.paymentMethod == 'BANK_TRANSFER'}">checked</c:if>>
+                                        <c:if test="${selectedPaymentMethod eq 'BANK_TRANSFER'}">checked</c:if>>
                                     <span>
                                         <strong>Chuyển khoản ngân hàng</strong>
                                         <span class="cart-muted">Xem thông tin chuyển khoản sau khi đặt đơn.</span>
@@ -138,9 +143,11 @@
                                 </div>
                             </c:if>
                             <label for="checkout-note">Ghi chú cho đơn hàng</label>
-                            <textarea id="checkout-note" name="note" rows="3" maxlength="500"><c:out value="${param.note}"/></textarea>
+                            <textarea id="checkout-note" name="note" rows="3" maxlength="500"
+                                      aria-invalid="${not empty errors.note}"
+                                      ${not empty errors.note ? 'aria-describedby="checkout-note-error"' : ''}><c:out value="${checkoutNote}"/></textarea>
                             <c:if test="${not empty errors.note}">
-                                <p class="cart-error" role="alert"><c:out value="${errors.note}"/></p>
+                                <p class="cart-error" role="alert" id="checkout-note-error"><c:out value="${errors.note}"/></p>
                             </c:if>
                         </section>
                     </div>
@@ -191,7 +198,7 @@
                         </dl>
                         <c:forEach items="${errors}" var="error">
                             <c:if test="${error.key ne 'addressId' and error.key ne 'shippingMethodId'
-                                    and error.key ne 'note' and error.key ne 'couponCode'}">
+                                    and error.key ne 'note' and error.key ne 'couponCode' and error.key ne 'paymentMethod'}">
                                 <p class="cart-error" role="alert"><c:out value="${error.value}"/></p>
                             </c:if>
                         </c:forEach>
@@ -201,9 +208,10 @@
                                 <a class="cart-button" href="${fn:escapeXml(cartUrl)}">Về giỏ hàng</a>
                             </c:when>
                             <c:when test="${not empty checkout.addresses and not empty checkout.shippingMethods}">
-                                <button class="cart-button" type="submit">Đặt hàng</button>
+                                <button class="cart-button" type="submit" data-submit-message="Đang đặt hàng…">Đặt hàng</button>
                             </c:when>
                         </c:choose>
+                        <span class="cart-muted" role="status" data-submit-status></span>
                     </aside>
                 </form>
             </c:otherwise>

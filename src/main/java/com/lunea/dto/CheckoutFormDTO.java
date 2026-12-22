@@ -8,13 +8,16 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.io.Serializable;
 import java.util.Locale;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public final class CheckoutFormDTO {
+public final class CheckoutFormDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     public static final String COUPON_CODE_PATTERN = "[A-Z0-9]{4,30}";
 
     @NotBlank(message = "Thiếu mã đặt hàng")
