@@ -1,288 +1,133 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<t:layout title="Sản phẩm" activeNav="products">
-    <section class="catalog-header">
-        <div class="container">
-            <p class="eyebrow">BỘ SƯU TẬP LUNEA</p>
-            <c:choose>
-                <c:when test="${not empty filter.keyword}">
-                    <h1>Kết quả cho &ldquo;<c:out value="${filter.keyword}"/>&rdquo;</h1>
-                </c:when>
-                <c:otherwise>
-                    <h1>Tất cả sản phẩm</h1>
-                </c:otherwise>
-            </c:choose>
-            <p class="text-secondary catalog-subtitle">
-                Lọc nhanh theo danh mục, thương hiệu, loại da và ngân sách để tìm sản phẩm phù hợp nhất với làn da của bạn.
-            </p>
-        </div>
-    </section>
-
-    <section class="section-sm">
-        <div class="container catalog-shell">
-            <aside class="catalog-sidebar" aria-label="Bộ lọc sản phẩm">
-                <div class="catalog-filter-header">
-                    <h2 class="catalog-filter-title">Bộ lọc</h2>
-                    <c:if test="${filter.hasActiveFilters}">
-                        <a class="catalog-reset-link" href="<c:url value='/products'/>">Xóa lọc</a>
-                    </c:if>
-                </div>
-
-                <form method="get" action="<c:url value='/products'/>" class="catalog-filter-form">
-                    <c:if test="${not empty filter.sort and filter.sort != 'newest'}">
-                        <input type="hidden" name="sort" value="${fn:escapeXml(filter.sort)}">
-                    </c:if>
-
-                    <div class="form-group">
-                        <label class="form-label" for="filter-keyword">Từ khóa</label>
-                        <input
-                            id="filter-keyword"
-                            class="form-control"
-                            type="search"
-                            name="keyword"
-                            maxlength="120"
-                            value="${fn:escapeXml(filter.keyword)}"
-                            placeholder="Tên sản phẩm, thương hiệu..."
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="filter-category">Danh mục</label>
-                        <select id="filter-category" class="form-control" name="categoryId">
-                            <option value="">Tất cả danh mục</option>
-                            <c:forEach var="cat" items="${categories}">
-                                <option value="${cat.id}" ${filter.categoryId == cat.id ? 'selected' : ''}>
-                                    <c:out value="${cat.displayName}"/>
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="filter-brand">Thương hiệu</label>
-                        <select id="filter-brand" class="form-control" name="brandId">
-                            <option value="">Tất cả thương hiệu</option>
-                            <c:forEach var="brand" items="${brands}">
-                                <option value="${brand.id}" ${filter.brandId == brand.id ? 'selected' : ''}>
-                                    <c:out value="${brand.name}"/>
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="filter-skin-type">Loại da phù hợp</label>
-                        <select id="filter-skin-type" class="form-control" name="skinTypeId">
-                            <option value="">Mọi loại da</option>
-                            <c:forEach var="skinType" items="${skinTypes}">
-                                <option value="${skinType.id}" ${filter.skinTypeId == skinType.id ? 'selected' : ''}>
-                                    <c:out value="${skinType.name}"/>
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <span class="form-label">Khoảng giá (VNĐ)</span>
-                        <div class="price-range-grid">
-                            <div>
-                                <label class="sr-only" for="filter-min-price">Giá tối thiểu</label>
-                                <input
-                                    id="filter-min-price"
-                                    class="form-control"
-                                    type="number"
-                                    name="minPrice"
-                                    min="0"
-                                    step="1000"
-                                    value="${filter.minPrice}"
-                                    placeholder="Từ"
-                                >
-                            </div>
-                            <span class="price-range-sep" aria-hidden="true">–</span>
-                            <div>
-                                <label class="sr-only" for="filter-max-price">Giá tối đa</label>
-                                <input
-                                    id="filter-max-price"
-                                    class="form-control"
-                                    type="number"
-                                    name="maxPrice"
-                                    min="0"
-                                    step="1000"
-                                    value="${filter.maxPrice}"
-                                    placeholder="Đến"
-                                >
-                            </div>
+<t:layout title="Sản phẩm" activeNav="products" extraCss="/assets/css/catalog.css" extraJs="/assets/js/catalog.js">
+    <fmt:setLocale value="vi_VN"/>
+    <section class="container catalog-page" aria-labelledby="catalog-title">
+        <nav class="cart-breadcrumb" aria-label="Đường dẫn">
+            <a href="<c:url value='/home'/>">Trang chủ</a><span aria-hidden="true">/</span>
+            <span aria-current="page">Sản phẩm</span>
+        </nav>
+        <h1 id="catalog-title">Sản phẩm</h1>
+        <div class="catalog-layout">
+            <details class="catalog-filters" data-catalog-filters data-has-errors="${not empty errors or filter.priceRangeInvalid}" open>
+                <summary>Bộ lọc và sắp xếp</summary>
+                <form class="catalog-filter-form" method="get" action="<c:url value='/products'/>">
+                    <input type="hidden" name="pageSize" value="${filter.pageSize}">
+                    <label for="filter-keyword">Từ khóa</label>
+                    <input class="form-control" id="filter-keyword" name="keyword" type="search" maxlength="120"
+                           value="${fn:escapeXml(param.keyword)}">
+                    <label for="filter-category">Danh mục</label>
+                    <select class="form-select" id="filter-category" name="categoryId">
+                        <option value="">Tất cả danh mục</option>
+                        <c:forEach var="option" items="${categories}">
+                            <option value="${option.id}" ${param.categoryId eq option.id.toString() ? 'selected' : ''}>
+                                <c:out value="${option.name}"/>
+                            </option>
+                        </c:forEach>
+                    </select>
+                    <label for="filter-brand">Thương hiệu</label>
+                    <select class="form-select" id="filter-brand" name="brandId">
+                        <option value="">Tất cả thương hiệu</option>
+                        <c:forEach var="option" items="${brands}">
+                            <option value="${option.id}" ${param.brandId eq option.id.toString() ? 'selected' : ''}>
+                                <c:out value="${option.name}"/>
+                            </option>
+                        </c:forEach>
+                    </select>
+                    <label for="filter-skin">Loại da</label>
+                    <select class="form-select" id="filter-skin" name="skinTypeId">
+                        <option value="">Tất cả loại da</option>
+                        <c:forEach var="option" items="${skinTypes}">
+                            <option value="${option.id}" ${param.skinTypeId eq option.id.toString() ? 'selected' : ''}>
+                                <c:out value="${option.name}"/>
+                            </option>
+                        </c:forEach>
+                    </select>
+                    <fieldset class="catalog-price-range">
+                        <legend>Khoảng giá (₫)</legend>
+                        <div>
+                            <label for="filter-min">Từ</label>
+                            <input class="form-control" id="filter-min" name="minPrice" inputmode="numeric"
+                                   maxlength="13" pattern="[0-9]{1,13}" value="${fn:escapeXml(param.minPrice)}">
                         </div>
-                    </div>
-
-                    <div class="catalog-filter-actions">
-                        <button type="submit" class="btn btn-primary btn-block">Áp dụng bộ lọc</button>
-                        <c:if test="${filter.hasActiveFilters}">
-                            <a class="btn btn-ghost btn-block" href="<c:url value='/products'/>">Đặt lại tất cả</a>
-                        </c:if>
-                    </div>
+                        <div>
+                            <label for="filter-max">Đến</label>
+                            <input class="form-control" id="filter-max" name="maxPrice" inputmode="numeric"
+                                   maxlength="13" pattern="[0-9]{1,13}" value="${fn:escapeXml(param.maxPrice)}">
+                        </div>
+                    </fieldset>
+                    <label for="filter-sort">Sắp xếp</label>
+                    <select class="form-select" id="filter-sort" name="sort">
+                        <option value="newest" ${filter.sort eq 'newest' ? 'selected' : ''}>Mới nhất</option>
+                        <option value="price_asc" ${filter.sort eq 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
+                        <option value="price_desc" ${filter.sort eq 'price_desc' ? 'selected' : ''}>Giá giảm dần</option>
+                        <option value="name_asc" ${filter.sort eq 'name_asc' ? 'selected' : ''}>Tên A–Z</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">Áp dụng</button>
+                    <a class="btn btn-outline" href="<c:url value='/products'/>">Xóa bộ lọc</a>
                 </form>
-            </aside>
-
-            <div class="catalog-main">
-                <c:if test="${filter.priceRangeInvalid}">
-                    <div class="alert alert-warning catalog-alert" role="alert">
-                        <span>Giá tối thiểu đang lớn hơn giá tối đa. Vui lòng điều chỉnh khoảng giá hợp lệ để xem kết quả.</span>
-                    </div>
-                </c:if>
-
-                <div class="catalog-toolbar">
-                    <p class="catalog-count">
-                        <c:choose>
-                            <c:when test="${page.totalItems == 0}">
-                                Tìm thấy <strong>0</strong> sản phẩm
-                            </c:when>
-                            <c:when test="${page.empty}">
-                                Tổng cộng <strong>${page.totalItems}</strong> sản phẩm (Trang ${page.page}/${page.totalPages})
-                            </c:when>
-                            <c:otherwise>
-                                Hiển thị <strong>${page.startItem}–${page.endItem}</strong> trong <strong>${page.totalItems}</strong> sản phẩm
-                            </c:otherwise>
-                        </c:choose>
-                    </p>
-
-                    <div class="catalog-sort" aria-label="Sắp xếp sản phẩm">
-                        <span class="catalog-sort-label">Sắp xếp:</span>
-                        <div class="chip-list">
-                            <c:url var="sortNewestUrl" value="/products">
-                                <c:if test="${not empty filter.keyword}"><c:param name="keyword" value="${filter.keyword}"/></c:if>
-                                <c:if test="${not empty filter.categoryId}"><c:param name="categoryId" value="${filter.categoryId}"/></c:if>
-                                <c:if test="${not empty filter.brandId}"><c:param name="brandId" value="${filter.brandId}"/></c:if>
-                                <c:if test="${not empty filter.skinTypeId}"><c:param name="skinTypeId" value="${filter.skinTypeId}"/></c:if>
-                                <c:if test="${not empty filter.minPrice}"><c:param name="minPrice" value="${filter.minPrice}"/></c:if>
-                                <c:if test="${not empty filter.maxPrice}"><c:param name="maxPrice" value="${filter.maxPrice}"/></c:if>
-                                <c:param name="sort" value="newest"/>
-                            </c:url>
-                            <a class="chip ${filter.sort == 'newest' ? 'is-active' : ''}" href="${sortNewestUrl}">Mới nhất</a>
-
-                            <c:url var="sortPriceAscUrl" value="/products">
-                                <c:if test="${not empty filter.keyword}"><c:param name="keyword" value="${filter.keyword}"/></c:if>
-                                <c:if test="${not empty filter.categoryId}"><c:param name="categoryId" value="${filter.categoryId}"/></c:if>
-                                <c:if test="${not empty filter.brandId}"><c:param name="brandId" value="${filter.brandId}"/></c:if>
-                                <c:if test="${not empty filter.skinTypeId}"><c:param name="skinTypeId" value="${filter.skinTypeId}"/></c:if>
-                                <c:if test="${not empty filter.minPrice}"><c:param name="minPrice" value="${filter.minPrice}"/></c:if>
-                                <c:if test="${not empty filter.maxPrice}"><c:param name="maxPrice" value="${filter.maxPrice}"/></c:if>
-                                <c:param name="sort" value="price_asc"/>
-                            </c:url>
-                            <a class="chip ${filter.sort == 'price_asc' ? 'is-active' : ''}" href="${sortPriceAscUrl}">Giá tăng dần</a>
-
-                            <c:url var="sortPriceDescUrl" value="/products">
-                                <c:if test="${not empty filter.keyword}"><c:param name="keyword" value="${filter.keyword}"/></c:if>
-                                <c:if test="${not empty filter.categoryId}"><c:param name="categoryId" value="${filter.categoryId}"/></c:if>
-                                <c:if test="${not empty filter.brandId}"><c:param name="brandId" value="${filter.brandId}"/></c:if>
-                                <c:if test="${not empty filter.skinTypeId}"><c:param name="skinTypeId" value="${filter.skinTypeId}"/></c:if>
-                                <c:if test="${not empty filter.minPrice}"><c:param name="minPrice" value="${filter.minPrice}"/></c:if>
-                                <c:if test="${not empty filter.maxPrice}"><c:param name="maxPrice" value="${filter.maxPrice}"/></c:if>
-                                <c:param name="sort" value="price_desc"/>
-                            </c:url>
-                            <a class="chip ${filter.sort == 'price_desc' ? 'is-active' : ''}" href="${sortPriceDescUrl}">Giá giảm dần</a>
-
-                            <c:url var="sortNameAscUrl" value="/products">
-                                <c:if test="${not empty filter.keyword}"><c:param name="keyword" value="${filter.keyword}"/></c:if>
-                                <c:if test="${not empty filter.categoryId}"><c:param name="categoryId" value="${filter.categoryId}"/></c:if>
-                                <c:if test="${not empty filter.brandId}"><c:param name="brandId" value="${filter.brandId}"/></c:if>
-                                <c:if test="${not empty filter.skinTypeId}"><c:param name="skinTypeId" value="${filter.skinTypeId}"/></c:if>
-                                <c:if test="${not empty filter.minPrice}"><c:param name="minPrice" value="${filter.minPrice}"/></c:if>
-                                <c:if test="${not empty filter.maxPrice}"><c:param name="maxPrice" value="${filter.maxPrice}"/></c:if>
-                                <c:param name="sort" value="name_asc"/>
-                            </c:url>
-                            <a class="chip ${filter.sort == 'name_asc' ? 'is-active' : ''}" href="${sortNameAscUrl}">Tên A–Z</a>
-                        </div>
-                    </div>
-                </div>
-
+            </details>
+            <section class="catalog-results" aria-labelledby="results-title">
+                <h2 id="results-title">Kết quả</h2>
                 <c:choose>
-                    <c:when test="${not page.empty}">
-                        <div class="grid grid-3">
-                            <c:forEach var="product" items="${page.items}">
-                                <c:url var="productUrl" value="/product">
-                                    <c:param name="slug" value="${product.slug}"/>
-                                </c:url>
-                                <article class="product-card">
-                                    <a class="product-media tone-pearl" href="${productUrl}">
-                                        <c:choose>
-                                            <c:when test="${not empty product.primaryImageUrl}">
-                                                <img src="<c:url value='${product.primaryImageUrl}'/>" alt="<c:out value='${product.name}'/>" loading="lazy">
-                                            </c:when>
-                                            <c:otherwise>
-                                                <div class="product-media-placeholder"><span>LUNEA</span></div>
-                                            </c:otherwise>
-                                        </c:choose>
-                                        <c:if test="${not product.inStock}">
-                                            <span class="badge badge-warning product-stock-badge">Tạm hết hàng</span>
-                                        </c:if>
-                                    </a>
-                                    <div class="product-body">
-                                        <div class="product-meta">
-                                            <span class="product-brand"><c:out value="${product.brandName}"/></span>
-                                            <span class="product-category-tag"><c:out value="${product.categoryName}"/></span>
-                                        </div>
-                                        <h3 class="product-title">
-                                            <a href="${productUrl}"><c:out value="${product.name}"/></a>
-                                        </h3>
-                                        <div class="product-footer">
-                                            <span class="price-text">
-                                                <c:choose>
-                                                    <c:when test="${empty product.minPrice}">
-                                                        Liên hệ
-                                                    </c:when>
-                                                    <c:when test="${product.hasPriceRange}">
-                                                        <fmt:formatNumber value="${product.minPrice}" pattern="#,##0"/> đ
-                                                        –
-                                                        <fmt:formatNumber value="${product.maxPrice}" pattern="#,##0"/> đ
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <fmt:formatNumber value="${product.minPrice}" pattern="#,##0"/> đ
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </span>
-                                            <a class="btn btn-outline btn-sm btn-block" href="${productUrl}">Xem chi tiết</a>
-                                        </div>
-                                    </div>
-                                </article>
-                            </c:forEach>
-                        </div>
-
-                        <jsp:include page="/WEB-INF/views/fragments/pagination.jsp"/>
-                    </c:when>
-                    <c:when test="${page.totalItems > 0 and page.page > page.totalPages}">
-                        <div class="empty-state">
-                            <h3>Trang không có sản phẩm</h3>
-                            <p class="text-secondary">
-                                Trang ${page.page} vượt quá tổng số ${page.totalPages} trang hiện có.
-                            </p>
-                            <c:url var="firstPageUrl" value="/products">
-                                <c:if test="${not empty filter.keyword}"><c:param name="keyword" value="${filter.keyword}"/></c:if>
-                                <c:if test="${not empty filter.categoryId}"><c:param name="categoryId" value="${filter.categoryId}"/></c:if>
-                                <c:if test="${not empty filter.brandId}"><c:param name="brandId" value="${filter.brandId}"/></c:if>
-                                <c:if test="${not empty filter.skinTypeId}"><c:param name="skinTypeId" value="${filter.skinTypeId}"/></c:if>
-                                <c:if test="${not empty filter.minPrice}"><c:param name="minPrice" value="${filter.minPrice}"/></c:if>
-                                <c:if test="${not empty filter.maxPrice}"><c:param name="maxPrice" value="${filter.maxPrice}"/></c:if>
-                                <c:if test="${not empty filter.sort and filter.sort != 'newest'}"><c:param name="sort" value="${filter.sort}"/></c:if>
-                                <c:param name="page" value="1"/>
-                            </c:url>
-                            <a class="btn btn-primary" href="${firstPageUrl}">Quay về trang 1</a>
-                        </div>
+                    <c:when test="${not empty errors}">
+                        <ul class="catalog-errors" role="alert">
+                            <c:forEach var="error" items="${errors}"><li><c:out value="${error.value}"/></li></c:forEach>
+                        </ul>
                     </c:when>
                     <c:otherwise>
-                        <div class="empty-state">
-                            <h3>Chưa tìm thấy sản phẩm phù hợp</h3>
-                            <p class="text-secondary">
-                                Hãy thử thay đổi từ khóa, mở rộng khoảng giá hoặc xóa bớt tiêu chí lọc.
-                            </p>
-                            <a class="btn btn-primary" href="<c:url value='/products'/>">Xem tất cả sản phẩm</a>
-                        </div>
+                        <c:if test="${filter.priceRangeInvalid}">
+                            <p class="alert alert-danger" role="alert">Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.</p>
+                        </c:if>
+                        <p class="text-secondary"><c:out value="${page.totalItems}"/> sản phẩm<c:if
+                            test="${not empty filter.keyword}"> cho “<c:out value="${filter.keyword}"/>”</c:if>.</p>
+                        <c:if test="${not empty chips}">
+                            <ul class="catalog-chips" aria-label="Bộ lọc đang áp dụng">
+                                <c:forEach var="chip" items="${chips}">
+                                    <t:catalog-url var="removeUrl" filter="${filter}" omit="${chip.key}"/>
+                                    <li><a class="btn btn-outline btn-sm" href="<c:out value='${removeUrl}'/>"
+                                           aria-label="Bỏ bộ lọc <c:out value='${chip.value}'/>"><c:out value="${chip.value}"/> ×</a></li>
+                                </c:forEach>
+                            </ul>
+                        </c:if>
+                        <c:choose>
+                            <c:when test="${empty page.items}">
+                                <div class="empty-state">
+                                    <p>${page.totalItems eq 0 ? 'Không có sản phẩm phù hợp.' : 'Không có sản phẩm ở trang này.'}</p>
+                                    <t:catalog-url var="firstPageUrl" filter="${filter}"/>
+                                    <c:url var="allProductsUrl" value="/products"/>
+                                    <a class="btn btn-outline" href="<c:out value='${page.totalItems eq 0 ? allProductsUrl : firstPageUrl}'/>">
+                                        ${page.totalItems eq 0 ? 'Xem tất cả sản phẩm' : 'Về trang đầu'}
+                                    </a>
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="catalog-grid">
+                                    <c:forEach var="product" items="${page.items}">
+                                        <%@ include file="/WEB-INF/views/fragments/product-card.jspf" %>
+                                    </c:forEach>
+                                </div>
+                                <c:if test="${page.totalPages gt 1}">
+                                    <nav class="pagination catalog-pagination" aria-label="Phân trang sản phẩm">
+                                        <c:if test="${filter.page gt 1}">
+                                            <t:catalog-url var="previousUrl" filter="${filter}" pageNumber="${filter.page - 1}"/>
+                                            <a class="btn btn-outline" rel="prev" href="<c:out value='${previousUrl}'/>">Trang trước</a>
+                                        </c:if>
+                                        <span aria-current="page">Trang ${filter.page} / ${page.totalPages}</span>
+                                        <c:if test="${filter.page lt page.totalPages}">
+                                            <t:catalog-url var="nextUrl" filter="${filter}" pageNumber="${filter.page + 1}"/>
+                                            <a class="btn btn-outline" rel="next" href="<c:out value='${nextUrl}'/>">Trang sau</a>
+                                        </c:if>
+                                    </nav>
+                                </c:if>
+                            </c:otherwise>
+                        </c:choose>
                     </c:otherwise>
                 </c:choose>
-            </div>
+            </section>
         </div>
     </section>
 </t:layout>

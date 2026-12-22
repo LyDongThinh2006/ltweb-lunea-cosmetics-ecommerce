@@ -21,6 +21,7 @@ public final class HomeController extends BaseController {
             throws ServletException, IOException {
         request.setAttribute("featuredProducts", catalogService.getFeaturedProducts(FEATURED_PRODUCTS_LIMIT));
         request.setAttribute("featuredCategories", catalogService.listFeaturedCategories(FEATURED_CATEGORIES_LIMIT));
+        request.setAttribute("brands", catalogService.listAllBrands());
         request.setAttribute("skinTypes", catalogService.listAllSkinTypes());
         render(request, response, "client/home");
     }
