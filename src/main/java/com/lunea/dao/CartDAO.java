@@ -24,6 +24,25 @@ import java.util.Optional;
 import java.util.Set;
 
 public class CartDAO {
+    public long countCustomerQuantity(long customerId) {
+        try (EntityManager em = JpaConfig.createEntityManager()) {
+            return em.createQuery("""
+                    SELECT coalesce(sum(i.quantity), 0) FROM CartItemEntity i
+                    WHERE i.cart.customer.id = :customerId
+                    """, Long.class).setParameter("customerId", customerId).getSingleResult();
+        }
+    }
+
+    public int availableQuantity(EntityManager em, long variantId, String productSlug) {
+        return em.createQuery("""
+                SELECT coalesce(i.quantity, 0) FROM ProductVariantEntity v
+                LEFT JOIN InventoryEntity i ON i.variant = v
+                WHERE v.id = :id AND v.isActive = true AND v.product.status = :active
+                AND (:slug IS NULL OR v.product.slug = :slug)
+                """, Integer.class).setParameter("id", variantId).setParameter("active", EProductStatus.ACTIVE)
+                .setParameter("slug", productSlug).getResultList().stream().findFirst().orElse(0);
+    }
+
     public List<CartLineDTO> findGuestLines(Map<Long, Integer> cart) {
         if (cart.isEmpty()) {
             return List.of();
