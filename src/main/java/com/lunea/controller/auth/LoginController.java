@@ -22,6 +22,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @WebServlet("/auth/login")
 public class LoginController extends BaseController {
@@ -46,7 +48,13 @@ public class LoginController extends BaseController {
         ValidationUtil.check(form);
 
         HttpSession session = request.getSession();
-        SessionUserDTO user = authService.authenticate(form.getEmail(), form.getPassword());
+        SessionUserDTO user;
+        try {
+            user = authService.authenticate(form.getEmail(), form.getPassword());
+        } catch (BusinessException failure) {
+            request.setAttribute("retryReturnUrl", SafeRedirect.resolve("", form.getReturnUrl()));
+            throw failure;
+        }
         var guestCart = GuestCartUtil.getOrCreate(session);
         synchronized (guestCart) {
             if (currentUser(request) == null) {
@@ -73,11 +81,15 @@ public class LoginController extends BaseController {
     @Override
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
+        request.setAttribute("returnUrl", SafeRedirect.resolve("", request.getParameter("returnUrl")));
         render(request, response, "auth/login");
     }
 
     @Override
     protected String fallbackPath(HttpServletRequest req) {
+        if (req.getAttribute("retryReturnUrl") instanceof String returnUrl && !"/home".equals(returnUrl)) {
+            return "/auth/login?returnUrl=" + URLEncoder.encode(returnUrl, StandardCharsets.UTF_8);
+        }
         return "/auth/login";
     }
 }

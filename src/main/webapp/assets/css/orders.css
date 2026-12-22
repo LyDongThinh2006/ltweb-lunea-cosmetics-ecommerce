@@ -75,12 +75,12 @@
 .order-cancel summary { cursor: pointer; }
 .order-cancel form { margin-top: .75rem; }
 
-.admin-orders { padding: 0; }
+.admin-orders, .account-orders { padding: 0; min-width: 0; }
 .order-admin-filter { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .order-admin-filter .form-label { margin: 0; }
 .order-admin-filter .form-select { width: auto; max-width: 100%; }
 .order-admin-link { color: var(--orders-accent); font-weight: 600; text-decoration: underline; }
-.order-admin-pagination { align-items: center; margin-top: 1rem; }
+.order-admin-pagination, .orders-pagination { align-items: center; margin-top: 1rem; }
 .order-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .6rem 1rem; }
 .order-facts dd { margin: 0; }
 .order-admin-update { margin-top: 1rem; }
@@ -88,16 +88,5 @@
 
 @media (max-width: 48rem) {
     .order-detail-columns { grid-template-columns: minmax(0, 1fr); }
-    .admin-order-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-    .admin-order-table tbody, .admin-order-table tr { display: block; }
-    .admin-order-table tr + tr { border-top: 1px solid var(--orders-border); }
-    .admin-order-table td {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
-        gap: .6rem;
-        padding: .45rem .8rem;
-        border-bottom: 0;
-    }
-    .admin-order-table td::before { content: attr(data-label); color: var(--orders-muted); }
     .admin-order-table .order-badge { justify-self: start; }
 }

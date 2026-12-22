@@ -13,6 +13,7 @@ import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Set;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,10 @@ public class WishlistService {
             .toList());
     }
 
+
+    public Set<Long> findProductIds(Long customerId) {
+        return TransactionUtil.execute(em -> Set.copyOf(wishlistDao.findProductIds(em, customerId)));
+    }
 
     // Thêm sản phẩm ACTIVE vào wishlist của khách (tự tạo wishlist nếu chưa có, bỏ qua nếu đã trùng)
     public void add(Long customerId, Long productId) {

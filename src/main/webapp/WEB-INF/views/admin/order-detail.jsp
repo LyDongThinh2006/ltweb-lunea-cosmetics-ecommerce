@@ -75,7 +75,7 @@
                     </dl>
                     <c:if test="${not empty nextStatus}">
                         <form class="order-admin-update" method="post" action="${updateUrl}"
-                              data-confirm="Xác nhận chuyển trạng thái đơn hàng?">
+                              data-confirm="Xác nhận chuyển trạng thái đơn hàng?" data-submit-once>
                             <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
                             <input type="hidden" name="orderId" value="${order.id}">
                             <input type="hidden" name="nextStatus" value="${nextStatus}">

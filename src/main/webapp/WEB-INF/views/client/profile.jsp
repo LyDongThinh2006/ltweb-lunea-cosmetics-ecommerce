@@ -18,13 +18,13 @@
             <c:set var="valGender" value="${not empty errors ? param.gender : profile.gender}"/>
             <c:set var="valSkinType" value="${not empty errors ? param.skinTypeId : profile.skinTypeId}"/>
 
-            <form class="lu-account-form" method="post" action="<c:url value='/account/profile'/>">
+            <form class="lu-account-form" method="post" action="<c:url value='/account/profile'/>" data-submit-once>
                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
 
                 <div class="lu-field">
                     <label for="profile-email">Email</label>
                     <div class="lu-inputwrap is-readonly">
-                        <input id="profile-email" type="email" value="${fn:escapeXml(profile.email)}" readonly disabled>
+                        <input id="profile-email" type="email" value="${fn:escapeXml(profile.email)}" readonly>
                     </div>
                 </div>
 
@@ -33,21 +33,25 @@
                         <label for="profile-fullname">Họ và tên</label>
                         <div class="lu-inputwrap ${not empty errors.fullName ? 'lu-invalid' : ''}">
                             <input id="profile-fullname" type="text" name="fullName" minlength="2" maxlength="100"
-                                   value="${fn:escapeXml(valFullName)}" required>
+                                   value="${fn:escapeXml(valFullName)}" required
+                                  aria-invalid="${not empty errors.fullName}"
+                                  ${not empty errors.fullName ? 'aria-describedby="profile-fullname-error"' : ''}>
                         </div>
                         <c:if test="${not empty errors.fullName}">
-                            <span class="lu-error-text"><c:out value="${errors.fullName}"/></span>
+                            <span class="lu-error-text" id="profile-fullname-error"><c:out value="${errors.fullName}"/></span>
                         </c:if>
                     </div>
 
                     <div class="lu-field">
                         <label for="profile-phone">Số điện thoại</label>
                         <div class="lu-inputwrap ${not empty errors.phone ? 'lu-invalid' : ''}">
-                            <input id="profile-phone" type="tel" name="phone"
-                                   value="${fn:escapeXml(valPhone)}" required>
+                            <input id="profile-phone" type="tel" autocomplete="tel" name="phone"
+                                   value="${fn:escapeXml(valPhone)}" required
+                                  aria-invalid="${not empty errors.phone}"
+                                  ${not empty errors.phone ? 'aria-describedby="profile-phone-error"' : ''}>
                         </div>
                         <c:if test="${not empty errors.phone}">
-                            <span class="lu-error-text"><c:out value="${errors.phone}"/></span>
+                            <span class="lu-error-text" id="profile-phone-error"><c:out value="${errors.phone}"/></span>
                         </c:if>
                     </div>
                 </div>
@@ -57,17 +61,21 @@
                         <label for="profile-dob">Ngày sinh</label>
                         <div class="lu-inputwrap ${not empty errors.dateOfBirth ? 'lu-invalid' : ''}">
                             <input id="profile-dob" type="date" name="dateOfBirth"
-                                   value="${fn:escapeXml(valDob)}">
+                                   value="${fn:escapeXml(valDob)}"
+                                  aria-invalid="${not empty errors.dateOfBirth}"
+                                  ${not empty errors.dateOfBirth ? 'aria-describedby="profile-dob-error"' : ''}>
                         </div>
                         <c:if test="${not empty errors.dateOfBirth}">
-                            <span class="lu-error-text"><c:out value="${errors.dateOfBirth}"/></span>
+                            <span class="lu-error-text" id="profile-dob-error"><c:out value="${errors.dateOfBirth}"/></span>
                         </c:if>
                     </div>
 
                     <div class="lu-field">
                         <label for="profile-gender">Giới tính</label>
                         <div class="lu-inputwrap ${not empty errors.gender ? 'lu-invalid' : ''}">
-                            <select id="profile-gender" name="gender">
+                            <select id="profile-gender" name="gender"
+                                  aria-invalid="${not empty errors.gender}"
+                                  ${not empty errors.gender ? 'aria-describedby="profile-gender-error"' : ''}>
                                 <option value="">-- Chưa chọn --</option>
                                 <option value="FEMALE" ${valGender == 'FEMALE' ? 'selected' : ''}>Nữ</option>
                                 <option value="MALE" ${valGender == 'MALE' ? 'selected' : ''}>Nam</option>
@@ -75,7 +83,7 @@
                             </select>
                         </div>
                         <c:if test="${not empty errors.gender}">
-                            <span class="lu-error-text"><c:out value="${errors.gender}"/></span>
+                            <span class="lu-error-text" id="profile-gender-error"><c:out value="${errors.gender}"/></span>
                         </c:if>
                     </div>
                 </div>
@@ -83,23 +91,26 @@
                 <div class="lu-field">
                     <label for="profile-skintype">Loại da của bạn</label>
                     <div class="lu-inputwrap ${not empty errors.skinTypeId ? 'lu-invalid' : ''}">
-                        <select id="profile-skintype" name="skinTypeId">
+                        <select id="profile-skintype" name="skinTypeId"
+                              aria-invalid="${not empty errors.skinTypeId}"
+                              ${not empty errors.skinTypeId ? 'aria-describedby="profile-skintype-error"' : ''}>
                             <option value="">-- Chưa xác định --</option>
                             <c:forEach var="st" items="${skinTypes}">
-                                <option value="${st.id}" ${valSkinType == st.id ? 'selected' : ''}>
+                                <option value="${st.id}" ${valSkinType eq st.id.toString() ? 'selected' : ''}>
                                 <c:out value="${st.name}"/>
                                 </option>
                             </c:forEach>
                         </select>
                     </div>
                     <c:if test="${not empty errors.skinTypeId}">
-                        <span class="lu-error-text"><c:out value="${errors.skinTypeId}"/></span>
+                        <span class="lu-error-text" id="profile-skintype-error"><c:out value="${errors.skinTypeId}"/></span>
                     </c:if>
                 </div>
 
                 <div class="lu-form-actions">
                     <button class="lu-btn lu-primary" type="submit">Lưu thay đổi</button>
                 </div>
+                <p class="form-submit-status" role="status" data-submit-status></p>
             </form>
         </div>
     </section>

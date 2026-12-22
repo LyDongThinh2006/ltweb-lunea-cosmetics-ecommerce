@@ -68,8 +68,9 @@ public final class CartController extends BaseController {
                 }
                 case "/add" -> {
                     int quantity = validQuantity(request, variantId);
-                    if (customerId == null) cartService.addGuestItem(guest, variantId, quantity);
-                    else cartService.addCustomerItem(customerId, variantId, quantity);
+                    String productSlug = request.getParameter("productSlug");
+                    if (customerId == null) cartService.addGuestItem(guest, variantId, quantity, productSlug);
+                    else cartService.addCustomerItem(customerId, variantId, quantity, productSlug);
                     FlashUtil.success(request, "Đã thêm sản phẩm vào giỏ hàng");
                 }
                 case "/update" -> {

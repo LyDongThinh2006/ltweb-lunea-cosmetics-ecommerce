@@ -23,6 +23,14 @@ public final class GuestCartUtil {
         return cart;
     }
 
+    public static long quantity(HttpSession session) {
+        if (session.getAttribute(SESSION_KEY) == null) return 0;
+        var cart = getOrCreate(session);
+        synchronized (cart) {
+            return cart.values().stream().mapToLong(Integer::longValue).sum();
+        }
+    }
+
     public static void add(ConcurrentMap<Long, Integer> cart, long variantId, int quantity) {
         validateItem(variantId, quantity);
         // Cùng khóa với CartService.merge để lượt thêm mới không bị xóa sau commit.

@@ -12,7 +12,7 @@
     <div class="page-toolbar">
         <div>
             <p class="eyebrow">HÀNG HÓA · THƯƠNG HIỆU</p>
-            <h1><c:out value="${pageTitle}"/></h1>
+            <h1 id="brand-form-title"><c:out value="${pageTitle}"/></h1>
         </div>
         <a class="btn btn-outline" href="<c:url value='/admin/brands'/>">&larr; Quay lại danh sách</a>
     </div>
@@ -24,7 +24,7 @@
         </div>
     </c:if>
 
-    <section class="form-card">
+    <section class="form-card" aria-labelledby="brand-form-title">
         <form method="post" action="<c:url value='${formAction}'/>" data-submit-once novalidate>
             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
             <c:if test="${isEdit}">
@@ -38,6 +38,8 @@
                     </label>
                     <input
                         id="brand-name"
+                        aria-invalid="${not empty errors.name}"
+                        ${not empty errors.name ? 'aria-describedby="brand-name-error"' : ''}
                         type="text"
                         name="name"
                         class="form-control ${not empty errors.name ? 'is-invalid' : ''}"
@@ -48,7 +50,7 @@
                         placeholder="Ví dụ: La Roche-Posay"
                     >
                     <c:if test="${not empty errors.name}">
-                        <small class="form-error"><c:out value="${errors.name}"/></small>
+                        <small class="form-error" id="brand-name-error"><c:out value="${errors.name}"/></small>
                     </c:if>
                 </div>
 
@@ -56,6 +58,8 @@
                     <label class="form-label" for="brand-origin">Xuất xứ</label>
                     <input
                         id="brand-origin"
+                        aria-invalid="${not empty errors.origin}"
+                        ${not empty errors.origin ? 'aria-describedby="brand-origin-error"' : ''}
                         type="text"
                         name="origin"
                         class="form-control ${not empty errors.origin ? 'is-invalid' : ''}"
@@ -64,7 +68,7 @@
                         placeholder="Ví dụ: Pháp, Hàn Quốc, Việt Nam"
                     >
                     <c:if test="${not empty errors.origin}">
-                        <small class="form-error"><c:out value="${errors.origin}"/></small>
+                        <small class="form-error" id="brand-origin-error"><c:out value="${errors.origin}"/></small>
                     </c:if>
                 </div>
 
@@ -72,6 +76,8 @@
                     <label class="form-label" for="brand-logo-url">Đường dẫn logo cục bộ</label>
                     <input
                         id="brand-logo-url"
+                        aria-invalid="${not empty errors.logoUrl}"
+                        aria-describedby="brand-logo-hint${not empty errors.logoUrl ? ' brand-logo-url-error' : ''}"
                         type="text"
                         name="logoUrl"
                         class="form-control ${not empty errors.logoUrl ? 'is-invalid' : ''}"
@@ -79,9 +85,9 @@
                         maxlength="255"
                         placeholder="/assets/images/brands/la-roche-posay.png"
                     >
-                    <small class="form-hint">Tùy chọn. Nếu nhập, đường dẫn phải bắt đầu bằng /assets/images/ hoặc /media/.</small>
+                    <small class="form-hint" id="brand-logo-hint">Tùy chọn. Nếu nhập, đường dẫn phải bắt đầu bằng /assets/images/ hoặc /media/.</small>
                     <c:if test="${not empty errors.logoUrl}">
-                        <small class="form-error"><c:out value="${errors.logoUrl}"/></small>
+                        <small class="form-error" id="brand-logo-url-error"><c:out value="${errors.logoUrl}"/></small>
                     </c:if>
                 </div>
 
@@ -89,13 +95,15 @@
                     <label class="form-label" for="brand-description">Mô tả thương hiệu</label>
                     <textarea
                         id="brand-description"
+                        aria-invalid="${not empty errors.description}"
+                        ${not empty errors.description ? 'aria-describedby="brand-description-error"' : ''}
                         name="description"
                         class="form-textarea ${not empty errors.description ? 'is-invalid' : ''}"
                         maxlength="1000"
                         placeholder="Giới thiệu ngắn về thương hiệu và dòng sản phẩm nổi bật..."
                     ><c:out value="${descriptionValue}"/></textarea>
                     <c:if test="${not empty errors.description}">
-                        <small class="form-error"><c:out value="${errors.description}"/></small>
+                        <small class="form-error" id="brand-description-error"><c:out value="${errors.description}"/></small>
                     </c:if>
                 </div>
             </div>
@@ -106,6 +114,7 @@
                 </button>
                 <a class="btn btn-outline" href="<c:url value='/admin/brands'/>">Hủy</a>
             </div>
+            <p class="form-submit-status" role="status" data-submit-status></p>
         </form>
     </section>
 </t:layout>

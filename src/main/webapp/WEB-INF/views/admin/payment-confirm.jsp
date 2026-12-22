@@ -34,20 +34,33 @@
                         <input type="hidden" name="paymentId" value="${payment.id}">
                         <div class="form-group">
                             <label class="form-label" for="transfer-amount">Số tiền thực nhận (₫)</label>
-                            <input class="form-control" id="transfer-amount" name="receivedAmount" type="text"
+                            <input class="form-control ${not empty errors.receivedAmount ? 'is-invalid' : ''}"
+                                   id="transfer-amount" name="receivedAmount" type="text"
                                    inputmode="decimal" maxlength="16" required
+                                   aria-invalid="${not empty errors.receivedAmount}"
+                                   aria-describedby="transfer-help${empty errors.receivedAmount
+                                           ? '' : ' transfer-error'}"
                                    value="<c:out value='${transferForm.receivedAmount}'/>">
-                            <p class="orders-muted">Nhập số tiền đã nhận, không dùng dấu phân cách hàng nghìn.</p>
+                            <p class="orders-muted" id="transfer-help">
+                                Nhập số tiền đã nhận, không dùng dấu phân cách hàng nghìn.
+                            </p>
                             <c:if test="${not empty errors.receivedAmount}">
-                                <p class="alert alert-danger" role="alert"><c:out value="${errors.receivedAmount}"/></p>
+                                <p class="alert alert-danger" id="transfer-error" role="alert"><c:out
+                                    value="${errors.receivedAmount}"/></p>
                             </c:if>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="transaction-code">Mã giao dịch ngân hàng</label>
-                            <input class="form-control" id="transaction-code" name="transactionCode" type="text"
+                            <input class="form-control ${not empty errors.transactionCode ? 'is-invalid' : ''}"
+                                   id="transaction-code" name="transactionCode" type="text"
+                                   aria-invalid="${not empty errors.transactionCode}"
+                                   <c:if test="${not empty errors.transactionCode}">
+                                       aria-describedby="transaction-error"
+                                   </c:if>
                                    maxlength="100" required value="<c:out value='${transferForm.transactionCode}'/>">
                             <c:if test="${not empty errors.transactionCode}">
-                                <p class="alert alert-danger" role="alert"><c:out value="${errors.transactionCode}"/></p>
+                                <p class="alert alert-danger" id="transaction-error" role="alert"><c:out
+                                    value="${errors.transactionCode}"/></p>
                             </c:if>
                         </div>
                         <button class="btn btn-primary" type="submit">Xác nhận đã nhận tiền</button>

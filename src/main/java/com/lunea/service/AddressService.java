@@ -1,6 +1,7 @@
 package com.lunea.service;
 
 import com.lunea.dao.AddressDAO;
+import com.lunea.dao.OrderDAO;
 import com.lunea.dao.RegionDAO;
 import com.lunea.dto.AddressDTO;
 import com.lunea.dto.AddressFormDTO;
@@ -26,7 +27,7 @@ public class AddressService {
     private final BiPredicate<EntityManager, Long> referencedChecker;
 
     public AddressService() {
-        this((em, addressId) -> false);
+        this(new OrderDAO()::existsByShippingAddressId);
     }
 
     public AddressService(BiPredicate<EntityManager, Long> referencedChecker) {

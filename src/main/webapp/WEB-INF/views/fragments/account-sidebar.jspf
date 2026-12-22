@@ -1,14 +1,19 @@
 <aside class="lu-account-sidebar">
     <div class="lu-account-user">
         <strong><c:out value="${sessionScope.user.fullName}"/></strong>
-        <span class="lu-muted">Tài khoản khách hàng</span>
+        <span class="text-secondary">Tài khoản khách hàng</span>
     </div>
     <nav class="lu-account-nav" aria-label="Tài khoản">
-        <a class="${activeTab == 'profile' ? 'is-active' : ''}" href="<c:url value='/account/profile'/>">Hồ sơ cá nhân</a>
-        <a class="${activeTab == 'password' ? 'is-active' : ''}" href="<c:url value='/account/password'/>">Đổi mật khẩu</a>
-        <a class="${activeTab == 'addresses' ? 'is-active' : ''}" href="<c:url value='/account/addresses'/>">Sổ địa chỉ</a>
-        <a class="${activeTab == 'wishlist' ? 'is-active' : ''}" href="<c:url value='/account/wishlist'/>">Sản phẩm yêu thích</a>
-        <a class="${activeTab == 'orders' ? 'is-active' : ''}" href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
+        <a class="${activeTab == 'profile' ? 'is-active' : ''}"
+           ${activeTab eq 'profile' ? 'aria-current="page"' : ''} href="<c:url value='/account/profile'/>">Hồ sơ cá nhân</a>
+        <a class="${activeTab == 'password' ? 'is-active' : ''}"
+           ${activeTab eq 'password' ? 'aria-current="page"' : ''} href="<c:url value='/account/password'/>">Đổi mật khẩu</a>
+        <a class="${activeTab == 'addresses' ? 'is-active' : ''}"
+           ${activeTab eq 'addresses' ? 'aria-current="page"' : ''} href="<c:url value='/account/addresses'/>">Sổ địa chỉ</a>
+        <a class="${activeTab == 'wishlist' ? 'is-active' : ''}"
+           ${activeTab eq 'wishlist' ? 'aria-current="page"' : ''} href="<c:url value='/account/wishlist'/>">Sản phẩm yêu thích</a>
+        <a class="${activeTab == 'orders' ? 'is-active' : ''}"
+           ${activeTab eq 'orders' ? 'aria-current="page"' : ''} href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
     </nav>
     <form method="post" action="<c:url value='/auth/logout'/>">
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">

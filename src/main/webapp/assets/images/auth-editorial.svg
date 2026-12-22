@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 520" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <linearGradient id="glass" x1="0" x2="1">
+            <stop stop-color="#d0c5e8" />
+            <stop offset=".22" stop-color="#eee9f8" />
+            <stop offset=".55" stop-color="#b8a7d5" />
+            <stop offset="1" stop-color="#9f8ebc" />
+        </linearGradient>
+        <linearGradient id="cap" x1="0" x2="1">
+            <stop stop-color="#ddd8e4" />
+            <stop offset=".45" stop-color="#fff" />
+            <stop offset="1" stop-color="#c9c2d5" />
+        </linearGradient>
+        <linearGradient id="base" x1="0" x2="0" y1="0" y2="1">
+            <stop stop-color="#fff" />
+            <stop offset="1" stop-color="#e2dce9" />
+        </linearGradient>
+        <radialGradient id="light" cx=".5" cy=".35" r=".7">
+            <stop stop-color="#fff" />
+            <stop offset="1" stop-color="#eee6f4" />
+        </radialGradient>
+    </defs>
+    <rect width="650" height="520" fill="url(#light)" />
+    <path d="M363 47A173 173 0 1 0 495 329 145 145 0 0 1 363 47Z" fill="#fff" stroke="#e5dfea" stroke-width="2" />
+    <ellipse cx="335" cy="403" rx="252" ry="44" fill="#6d568b" opacity=".1" />
+    <path d="M83 380v61c0 32 113 58 252 58s252-26 252-58v-61" fill="url(#base)" />
+    <ellipse cx="335" cy="380" rx="252" ry="58" fill="#fff" stroke="#ede8f3" />
+    <g transform="translate(75 52) scale(1.4)">
+        <ellipse cx="100" cy="225" rx="47" ry="10" fill="#443453" opacity=".13"/>
+        <g>
+            <rect x="58" y="91" width="84" height="127" rx="14" fill="url(#glass)" stroke="#a99bc5" stroke-width="1" />
+            <rect x="70" y="73" width="60" height="37" rx="5" fill="url(#cap)" />
+            <rect x="87" y="39" width="26" height="39" rx="13" fill="#f7f3f8" />
+            <path d="M75 107v95" stroke="#fff" stroke-width="4" opacity=".47" stroke-linecap="round" />
+            <rect x="64" y="133" width="72" height="57" rx="2" fill="#fdfbff" opacity=".88" />
+            <text x="100" y="151" fill="#554477" font-size="11" letter-spacing="1" text-anchor="middle" font-family="Georgia">MƠ</text>
+            <text x="100" y="165" fill="#62576f" font-size="5.6" text-anchor="middle">HYDRATING SERUM</text>
+            <text x="100" y="180" fill="#62576f" font-size="6" text-anchor="middle">30 ml</text>
+        </g>
+    </g>
+    <g transform="translate(235 148) scale(1.15)">
+        <ellipse cx="100" cy="225" rx="78" ry="10" fill="#443453" opacity=".13"/>
+        <g>
+            <rect x="25" y="116" width="150" height="101" rx="22" fill="url(#cap)" stroke="#d9d4dc" />
+            <rect x="20" y="87" width="160" height="47" rx="14" fill="#fcfbfe" stroke="#dfd9e7" />
+            <path d="M36 99h128" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+            <text x="100" y="166" text-anchor="middle" fill="#554477" font-size="12" font-family="Georgia" letter-spacing="1">NAMI LAB</text>
+            <text x="100" y="184" text-anchor="middle" fill="#62576f" font-size="7">PEARL MOISTURIZER</text>
+            <text x="100" y="198" text-anchor="middle" fill="#62576f" font-size="6">50 ml</text>
+        </g>
+    </g>
+    <g transform="translate(420 103) scale(1.2)">
+        <ellipse cx="100" cy="225" rx="47" ry="10" fill="#443453" opacity=".13"/>
+        <g>
+            <path d="M56 33h88l-12 152H68L56 33Z" fill="#f8f8f0" stroke="#dddfe3" />
+            <path d="M59 37h82" stroke="#a9b7d0" stroke-width="4" />
+            <path d="M68 62l11 105" stroke="white" stroke-width="5" opacity=".8" />
+            <rect x="71" y="184" width="58" height="34" rx="5" fill="#c4d2e7" />
+            <text x="100" y="99" text-anchor="middle" fill="#536985" font-size="11" font-family="Georgia" letter-spacing="1">AURA</text>
+            <text x="100" y="115" text-anchor="middle" fill="#536985" font-size="7">SUN CARE</text>
+            <text x="100" y="146" text-anchor="middle" fill="#536985" font-size="6">50 ml</text>
+        </g>
+    </g>
+    <ellipse cx="117" cy="389" rx="30" ry="12" fill="#d4c7e0" opacity=".3" />
+    <circle cx="116" cy="371" r="27" fill="url(#cap)" />
+    <path d="M20 320C70 96 470 17 623 152" fill="none" stroke="#b4a4cb" stroke-width="1" opacity=".5" />
+</svg>

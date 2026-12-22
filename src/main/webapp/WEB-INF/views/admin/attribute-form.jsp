@@ -107,20 +107,20 @@
                     </c:when>
                     <c:otherwise>
                         <div class="table-wrap">
-                            <table class="data-table">
+                            <table class="data-table responsive-data-table">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Giá trị</th>
-                                        <th>Thao tác</th>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Giá trị</th>
+                                        <th scope="col">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <c:forEach var="val" items="${attribute.values}">
                                         <tr>
-                                            <td>#<c:out value="${val.id}"/></td>
-                                            <td><strong><c:out value="${val.value}"/></strong></td>
-                                            <td>
+                                            <td data-label="ID">#<c:out value="${val.id}"/></td>
+                                            <td data-label="Giá trị"><strong><c:out value="${val.value}"/></strong></td>
+                                            <td data-label="Thao tác">
                                                 <form
                                                     method="post"
                                                     action="<c:url value='/admin/attributes/values/delete'/>"

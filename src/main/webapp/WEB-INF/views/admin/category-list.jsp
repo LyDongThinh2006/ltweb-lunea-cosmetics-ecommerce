@@ -21,15 +21,15 @@
         </c:when>
         <c:otherwise>
             <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table responsive-data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Tên danh mục</th>
-                            <th>Slug</th>
-                            <th>Danh mục cha</th>
-                            <th>Mô tả</th>
-                            <th>Thao tác</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Tên danh mục</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col">Danh mục cha</th>
+                            <th scope="col">Mô tả</th>
+                            <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -38,10 +38,10 @@
                                 <c:param name="id" value="${category.id}"/>
                             </c:url>
                             <tr>
-                                <td>#<c:out value="${category.id}"/></td>
-                                <td><strong><c:out value="${category.name}"/></strong></td>
-                                <td><code>/<c:out value="${category.slug}"/></code></td>
-                                <td>
+                                <td data-label="ID">#<c:out value="${category.id}"/></td>
+                                <td data-label="Tên danh mục"><strong><c:out value="${category.name}"/></strong></td>
+                                <td data-label="Slug"><code>/<c:out value="${category.slug}"/></code></td>
+                                <td data-label="Danh mục cha">
                                     <c:choose>
                                         <c:when test="${not empty category.parentName}">
                                             <c:out value="${category.parentName}"/>
@@ -51,7 +51,7 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>
+                                <td data-label="Mô tả">
                                     <c:choose>
                                         <c:when test="${not empty category.description}">
                                             <c:out value="${category.description}"/>
@@ -61,7 +61,7 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>
+                                <td data-label="Thao tác">
                                     <div class="table-actions">
                                         <a class="btn btn-outline btn-sm" href="${editUrl}">Sửa</a>
                                         <form

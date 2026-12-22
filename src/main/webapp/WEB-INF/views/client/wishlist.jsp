@@ -25,9 +25,9 @@
                 </c:when>
 
                 <c:otherwise>
-                    <div class="lu-wishlist-grid">
+                    <ul class="lu-wishlist-grid">
                         <c:forEach var="item" items="${items}">
-                            <article class="lu-wishlist-card">
+                            <li class="lu-wishlist-card">
                                 <div class="lu-wishlist-body">
                                     <div class="lu-wishlist-meta">
                                         <span class="lu-badge"><c:out value="${item.brandName}"/></span>
@@ -53,7 +53,7 @@
                                         <c:url var="productUrl" value="/product">
                                             <c:param name="slug" value="${item.productSlug}"/>
                                         </c:url>
-                                        <a class="lu-btn lu-btn-outline lu-btn-sm" href="${productUrl}">
+                                        <a class="lu-btn lu-btn-outline lu-btn-sm" href="<c:out value='${productUrl}'/>">
                                             Xem sản phẩm
                                         </a>
                                     </c:if>
@@ -66,9 +66,9 @@
                                         </button>
                                     </form>
                                 </div>
-                            </article>
+                            </li>
                         </c:forEach>
-                    </div>
+                    </ul>
                 </c:otherwise>
             </c:choose>
         </div>

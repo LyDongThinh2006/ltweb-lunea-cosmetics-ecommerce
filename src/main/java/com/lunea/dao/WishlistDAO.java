@@ -31,6 +31,13 @@ public class WishlistDAO {
             .getResultList();
     }
 
+    public List<Long> findProductIds(EntityManager em, Long customerId) {
+        return em.createQuery("""
+                SELECT wi.product.id FROM WishlistItemEntity wi
+                WHERE wi.wishlist.customer.id = :customerId
+                """, Long.class).setParameter("customerId", customerId).getResultList();
+    }
+
     public boolean existsItem(EntityManager em, Long wishlistId, Long productId) {
         Long count = em.createQuery(
                 "SELECT COUNT(wi) FROM WishlistItemEntity wi "

@@ -1,5 +1,6 @@
 package com.lunea.service;
 
+import com.lunea.dao.OrderDAO;
 import com.lunea.dao.ReviewDAO;
 import com.lunea.dto.ReviewDTO;
 import com.lunea.dto.ReviewFormDTO;
@@ -30,12 +31,8 @@ public class ReviewService {
     private final ReviewDAO reviewDao = new ReviewDAO();
     private final CompletedPurchaseChecker completedPurchaseChecker;
 
-    /**
-     * Tạm mặc định false cho đến khi Thịnh merge OrderDAO.hasCompletedPurchase (T08).
-     * Khi đã có OrderDAO, đổi thành: this(new OrderDAO()::hasCompletedPurchase);
-     */
     public ReviewService() {
-        this((em, customerId, productId) -> false);
+        this(new OrderDAO()::hasCompletedPurchase);
     }
 
     public ReviewService(CompletedPurchaseChecker completedPurchaseChecker) {
@@ -71,6 +68,12 @@ public class ReviewService {
             }
             throw failure;
         }
+    }
+
+    public boolean canReview(Long customerId, Long productId) {
+        return TransactionUtil.readSnapshot(em ->
+                completedPurchaseChecker.hasCompletedPurchase(em, customerId, productId)
+                && !reviewDao.existsByCustomerAndProduct(em, customerId, productId));
     }
 
     public List<ReviewDTO> listVisibleByProduct(Long productId) {

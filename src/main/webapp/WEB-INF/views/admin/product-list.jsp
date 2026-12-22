@@ -21,16 +21,16 @@
         </c:when>
         <c:otherwise>
             <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table responsive-data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Sản phẩm</th>
-                            <th>Thương hiệu</th>
-                            <th>Danh mục</th>
-                            <th>Biến thể</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Sản phẩm</th>
+                            <th scope="col">Thương hiệu</th>
+                            <th scope="col">Danh mục</th>
+                            <th scope="col">Biến thể</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -42,17 +42,17 @@
                                 <c:param name="productId" value="${product.id}"/>
                             </c:url>
                             <tr>
-                                <td>#<c:out value="${product.id}"/></td>
-                                <td>
+                                <td data-label="ID">#<c:out value="${product.id}"/></td>
+                                <td data-label="Sản phẩm">
                                     <strong><c:out value="${product.name}"/></strong>
                                     <div class="caption">/<c:out value="${product.slug}"/></div>
                                 </td>
-                                <td><c:out value="${product.brandName}"/></td>
-                                <td><c:out value="${product.categoryName}"/></td>
-                                <td>
+                                <td data-label="Thương hiệu"><c:out value="${product.brandName}"/></td>
+                                <td data-label="Danh mục"><c:out value="${product.categoryName}"/></td>
+                                <td data-label="Biến thể">
                                     <span class="badge"><c:out value="${product.variantCount}"/> biến thể</span>
                                 </td>
-                                <td>
+                                <td data-label="Trạng thái">
                                     <c:choose>
                                         <c:when test="${product.active}">
                                             <span class="badge badge-success">Đang bán</span>
@@ -62,7 +62,7 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>
+                                <td data-label="Thao tác">
                                     <div class="table-actions">
                                         <a class="btn btn-outline btn-sm" href="${editUrl}">Sửa &amp; Biến thể</a>
                                         <a class="btn btn-ghost btn-sm" href="${imagesUrl}">Ảnh</a>

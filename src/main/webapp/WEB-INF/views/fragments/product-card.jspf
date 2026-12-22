@@ -1,0 +1,36 @@
+<c:url var="productUrl" value="/product">
+    <c:param name="slug" value="${product.slug}"/>
+</c:url>
+<article class="product-card">
+    <div class="product-media tone-pearl">
+        <c:choose>
+            <c:when test="${not empty product.primaryImageUrl}">
+                <img src="<c:url value='${product.primaryImageUrl}'/>" alt="<c:out value='${product.name}'/>"
+                     width="320" height="400" loading="lazy">
+            </c:when>
+            <c:otherwise>
+                <span class="product-media-placeholder">Ảnh đang được cập nhật</span>
+            </c:otherwise>
+        </c:choose>
+    </div>
+    <div class="product-body">
+        <p class="product-brand"><c:out value="${product.brandName}"/></p>
+        <h3 class="product-title">
+            <a href="<c:out value='${productUrl}'/>"><c:out value="${product.name}"/></a>
+        </h3>
+        <div class="product-footer">
+            <c:choose>
+                <c:when test="${empty product.minPrice}">
+                    <span class="text-secondary">Chưa có giá bán</span>
+                </c:when>
+                <c:otherwise>
+                    <span class="price-text">Từ <fmt:formatNumber value="${product.minPrice}" maxFractionDigits="2"/> ₫</span>
+                </c:otherwise>
+            </c:choose>
+            <c:if test="${not product.inStock}">
+                <span class="text-secondary"><c:out value="${empty product.minPrice ? 'Chưa mở bán' : 'Tạm hết hàng'}"/></span>
+            </c:if>
+        </div>
+        <t:wishlist-action productId="${product.id}" productName="${product.name}" returnTo="${wishlistReturn}"/>
+    </div>
+</article>

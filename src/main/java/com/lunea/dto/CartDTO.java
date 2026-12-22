@@ -16,4 +16,7 @@ public final class CartDTO {
                 .map(CartLineDTO::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+    public long getQuantity() {
+        return lines.stream().mapToLong(CartLineDTO::getQuantity).sum();
+    }
 }

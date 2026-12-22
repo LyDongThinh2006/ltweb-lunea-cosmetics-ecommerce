@@ -3,10 +3,12 @@ package com.lunea.controller.client;
 import com.lunea.config.BankTransferConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.CheckoutFormDTO;
+import com.lunea.entity.enums.EPaymentMethod;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.ValidationException;
 import com.lunea.service.CheckoutService;
+import com.lunea.util.CheckoutDrafts;
 import com.lunea.util.CheckoutTokens;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
@@ -16,6 +18,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
 
 @WebServlet("/account/checkout")
 public final class CheckoutController extends BaseController {
@@ -26,6 +30,11 @@ public final class CheckoutController extends BaseController {
             throws ServletException, IOException {
         long customerId = customerId(request);
         request.setAttribute("checkoutToken", CheckoutTokens.issue(request.getSession(), customerId));
+        UUID draftId = CheckoutDrafts.parseId(request.getParameter("draft"));
+        CheckoutFormDTO draft = CheckoutDrafts.find(request.getSession(false), customerId, draftId);
+        if (draft != null) {
+            request.setAttribute("checkoutDraft", draft);
+        }
         showForm(request, response);
     }
 
@@ -38,6 +47,22 @@ public final class CheckoutController extends BaseController {
         request.setAttribute("checkoutToken", token);
 
         String action = request.getParameter("action");
+        if ("addAddress".equals(action) || "manageAddresses".equals(action)) {
+            String coupon = CheckoutFormDTO.couponCodeFrom(request);
+            String note = request.getParameter("note");
+            if (note != null && note.length() > 500) {
+                throw new ValidationException(Map.of("note", "Ghi chú tối đa 500 ký tự"));
+            }
+            if (coupon != null && coupon.length() > 30) {
+                throw new ValidationException(Map.of("couponCode", "Mã giảm giá tối đa 30 ký tự"));
+            }
+            var draft = new CheckoutFormDTO(null, selectedId(request, "addressId"),
+                    selectedId(request, "shippingMethodId"), paymentMethod(request), coupon, note);
+            UUID draftId = CheckoutDrafts.save(request.getSession(false), customerId, draft);
+            String addressPath = "addAddress".equals(action) ? "/account/addresses/new" : "/account/addresses";
+            response.sendRedirect(request.getContextPath() + addressPath + "?from=checkout&draft=" + draftId);
+            return;
+        }
         if ("preview".equals(action) || "applyCoupon".equals(action) || "removeCoupon".equals(action)) {
             showForm(request, response);
             return;
@@ -63,10 +88,14 @@ public final class CheckoutController extends BaseController {
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String action = request.getParameter("action");
-        String couponCode = "removeCoupon".equals(action) ? null : CheckoutFormDTO.couponCodeFrom(request);
+        CheckoutFormDTO draft = (CheckoutFormDTO) request.getAttribute("checkoutDraft");
+        String couponCode = draft != null ? draft.getCouponCode()
+                : "removeCoupon".equals(action) ? null : CheckoutFormDTO.couponCodeFrom(request);
         boolean validCode = couponCode != null && couponCode.matches(CheckoutFormDTO.COUPON_CODE_PATTERN);
-        var checkout = service.preview(customerId(request), selectedId(request, "addressId"),
-                selectedId(request, "shippingMethodId"), validCode ? couponCode : null);
+        Long addressId = selectedId(request, "addressId");
+        if (addressId == null && draft != null) addressId = draft.getAddressId();
+        Long shippingId = draft == null ? selectedId(request, "shippingMethodId") : draft.getShippingMethodId();
+        var checkout = service.preview(customerId(request), addressId, shippingId, validCode ? couponCode : null);
         if (couponCode != null || "applyCoupon".equals(action)) {
             String couponError = null;
             if (couponCode == null) {
@@ -78,10 +107,12 @@ public final class CheckoutController extends BaseController {
             }
             if (couponError != null) {
                 request.setAttribute("couponError", couponError);
-                response.setStatus(422);
+                if (draft == null) response.setStatus(422);
             }
         }
         request.setAttribute("couponCode", couponCode);
+        request.setAttribute("selectedPaymentMethod", draft == null ? paymentMethod(request) : draft.getPaymentMethod());
+        request.setAttribute("checkoutNote", draft == null ? request.getParameter("note") : draft.getNote());
         request.setAttribute("bankTransferEnabled", BankTransferConfig.configuredAccount().isPresent());
         request.setAttribute("checkout", checkout);
         response.setHeader("Cache-Control", "no-store");
@@ -99,6 +130,11 @@ public final class CheckoutController extends BaseController {
         } catch (ValidationException failure) {
             return null;
         }
+    }
+
+    private EPaymentMethod paymentMethod(HttpServletRequest request) {
+        return EPaymentMethod.BANK_TRANSFER.name().equals(request.getParameter("paymentMethod"))
+                ? EPaymentMethod.BANK_TRANSFER : EPaymentMethod.COD;
     }
 
     private long customerId(HttpServletRequest request) {

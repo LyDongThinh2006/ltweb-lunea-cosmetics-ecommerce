@@ -21,6 +21,7 @@
 .checkout-choice input { margin: .35rem 0 0; accent-color: var(--cart-accent); }
 .checkout-choice span { display: block; overflow-wrap: anywhere; }
 .checkout-address { margin-top: .25rem; }
+.checkout-address-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .checkout-fee { color: var(--cart-accent); white-space: nowrap; }
 .checkout-page textarea, .checkout-coupon-entry input {
     display: block;

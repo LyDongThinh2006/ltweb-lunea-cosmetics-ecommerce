@@ -1,6 +1,5 @@
 package com.lunea.dao;
 
-import com.lunea.config.JpaConfig;
 import com.lunea.dto.AdminOrderDetailDTO;
 import com.lunea.dto.AdminOrderRowDTO;
 import com.lunea.dto.OrderDetailDTO;
@@ -63,24 +62,26 @@ public class OrderDAO {
         }
     }
 
-    public List<OrderSummaryDTO> findCustomerOrders(long customerId) {
-        try (EntityManager em = JpaConfig.createEntityManager()) {
-            TypedQuery<OrderEntity> query = em.createQuery("""
+    public List<OrderSummaryDTO> findCustomerOrders(long customerId, int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> {
+            List<Long> ids = em.createQuery("""
+                    SELECT o.id FROM SalesOrder o
+                    WHERE o.customer.id = :customerId
+                    ORDER BY o.createdAt DESC, o.id DESC
+                    """, Long.class).setParameter("customerId", customerId)
+                    .setFirstResult(offset).setMaxResults(limit).getResultList();
+            if (ids.isEmpty()) return List.of();
+
+            return em.createQuery("""
                     SELECT o FROM SalesOrder o
                     JOIN FETCH o.shippingMethod
                     LEFT JOIN FETCH o.coupon
                     LEFT JOIN FETCH o.items
-                    WHERE o.customer.id = :customerId
+                    WHERE o.id IN :ids AND o.customer.id = :customerId
                     ORDER BY o.createdAt DESC, o.id DESC
-                    """, OrderEntity.class);
-            query.setParameter("customerId", customerId);
-
-            List<OrderSummaryDTO> orders = new ArrayList<>();
-            for (OrderEntity order : query.getResultList()) {
-                orders.add(toSummary(order));
-            }
-            return List.copyOf(orders);
-        }
+                    """, OrderEntity.class).setParameter("ids", ids).setParameter("customerId", customerId)
+                    .getResultList().stream().map(this::toSummary).toList();
+        });
     }
 
     public Optional<OrderDetailDTO> findCustomerOrder(long customerId, long orderId) {
