@@ -140,7 +140,7 @@
                             <c:when test="${page.totalItems == 0}">
                                 Tìm thấy <strong>0</strong> sản phẩm
                             </c:when>
-                            <c:when test="${page.empty}">
+                            <c:when test="${empty page.items}">
                                 Tổng cộng <strong>${page.totalItems}</strong> sản phẩm (Trang ${page.page}/${page.totalPages})
                             </c:when>
                             <c:otherwise>
@@ -200,7 +200,7 @@
                 </div>
 
                 <c:choose>
-                    <c:when test="${not page.empty}">
+                    <c:when test="${not empty page.items}">
                         <div class="grid grid-3">
                             <c:forEach var="product" items="${page.items}">
                                 <c:url var="productUrl" value="/product">

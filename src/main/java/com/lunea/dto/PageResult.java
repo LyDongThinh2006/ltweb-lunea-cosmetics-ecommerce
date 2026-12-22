@@ -11,7 +11,7 @@ import lombok.ToString;
  *
  * <p>Sử dụng {@code class} có getter chuẩn JavaBean để JSP EL 5.0 đọc được:
  * {@code ${page.items}}, {@code ${page.page}}, {@code ${page.totalPages}},
- * {@code ${page.hasPrevious}}, {@code ${page.hasNext}}, {@code ${page.empty}}.
+ * {@code ${page.hasPrevious}}, {@code ${page.hasNext}}, {@code ${empty page.items}}.
  *
  * @param <T> kiểu DTO của từng phần tử trong trang
  */
