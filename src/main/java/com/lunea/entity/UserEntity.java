@@ -36,10 +36,10 @@ public abstract class UserEntity {
     private EUserStatus status = EUserStatus.ACTIVE;
 
     protected UserEntity(String fullName, String email, String passwordHash, String phone) {
-        this.fullName = fullName;
+        this.fullName = fullName == null ? "" : fullName.trim();
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
-        this.phone = phone.trim();
+        this.phone = phone == null ? "" : phone.trim();
         this.status = EUserStatus.ACTIVE;
     }
 

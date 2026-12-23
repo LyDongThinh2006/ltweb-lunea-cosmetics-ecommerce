@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public class PasswordUtil {
-    private static final int BYCRIPT_COST = 12;
+    private static final int BCRYPT_COST = 12;
     private static final int MIN_LENGTH = 8;
     private static final int MAX_LENGTH = 64;
     private static final int MAX_BCRYPT_BYTES = 72;
@@ -17,14 +17,18 @@ public class PasswordUtil {
     }
 
     public static String hash(String rawPassword) {
-        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(BYCRIPT_COST));
+        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(BCRYPT_COST));
     }
 
-    public static boolean matches (String rawPassword, String passwordHash) {
+    public static boolean matches(String rawPassword, String passwordHash) {
         if (rawPassword == null || passwordHash == null || passwordHash.isBlank()) {
             return false;
         }
-        return BCrypt.checkpw(rawPassword, passwordHash);
+        try {
+            return BCrypt.checkpw(rawPassword, passwordHash);
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
     }
 
     public static void validateRawPassword(String fieldName, String rawPassword) {

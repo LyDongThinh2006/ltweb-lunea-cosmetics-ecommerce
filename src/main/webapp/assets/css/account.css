@@ -133,9 +133,19 @@
 
 .lu-auth-form form.lu-resend-form {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 6px;
+}
+
+.lu-auth-form form.lu-resend-form .form-submit-status {
+    flex-basis: 100%;
+    text-align: center;
+}
+
+.lu-auth-form form.lu-resend-form .form-submit-status:empty {
+    display: none;
 }
 
 .lu-link-btn {

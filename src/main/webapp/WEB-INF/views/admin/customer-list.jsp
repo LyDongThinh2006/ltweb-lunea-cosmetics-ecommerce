@@ -56,14 +56,15 @@
                                         <div class="la-actions">
                                             <c:choose>
                                                 <c:when test="${cust.active}">
-                                                    <form method="post" action="<c:url value='/admin/customers/lock'/>">
+                                                    <form method="post" action="<c:url value='/admin/customers/lock'/>"
+                                                          data-submit-once data-confirm="Khóa tài khoản khách hàng này?">
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${cust.id}">
                                                         <button class="la-btn la-btn-danger la-btn-sm" type="submit">Khóa</button>
                                                     </form>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <form method="post" action="<c:url value='/admin/customers/unlock'/>">
+                                                    <form method="post" action="<c:url value='/admin/customers/unlock'/>" data-submit-once>
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${cust.id}">
                                                         <button class="la-btn la-btn-success la-btn-sm" type="submit">Mở khóa</button>

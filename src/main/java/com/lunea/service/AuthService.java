@@ -10,8 +10,8 @@ import com.lunea.entity.UserEntity;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.PasswordUtil;
+import com.lunea.util.PersistenceUtil;
 import com.lunea.util.TransactionUtil;
-import org.hibernate.exception.ConstraintViolationException;
 
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +23,7 @@ public class AuthService {
         PasswordUtil.validateRawPassword("password", form.getPassword());
 
         if (!form.getPassword().equals(form.getConfirmPassword())) {
-            throw new ValidationException(Map.of("confirmPassword", "mật khẩu xác nhận không khớp"));
+            throw new ValidationException(Map.of("confirmPassword", "Mật khẩu xác nhận không khớp"));
         }
 
         String normalizeEmail = UserEntity.normalizeEmail(form.getEmail());
@@ -45,7 +45,7 @@ public class AuthService {
                 return toSessionUser(customer);
             });
         } catch (RuntimeException failure) {
-            if (isUniqueConstraintViolation(failure)) {
+            if (PersistenceUtil.isUniqueConstraintViolation(failure)) {
                 throw new ValidationException(Map.of("email", "Email đã được sử dụng"));
             }
 
@@ -55,18 +55,20 @@ public class AuthService {
 
     public SessionUserDTO authenticate(String rawEmail, String rawPassword) {
         String normalizedEmail = UserEntity.normalizeEmail(rawEmail);
-        return TransactionUtil.execute(em -> {
-            UserEntity user = userDao.findByEmail(em, normalizedEmail)
-                .orElseThrow(() -> new BusinessException("Email hoặc mật khẩu không đúng"));
-            if (!PasswordUtil.matches(rawPassword, user.getPasswordHash())) {
-                throw new BusinessException("Email hoặc mật khẩu không đúng");
-            }
-            if (!user.isActive()) {
-                throw new BusinessException("Tài khoản đã bị khóa");
-            }
-            return toSessionUser(user);
-        });
+        AuthCandidate candidate = TransactionUtil.execute(em -> userDao.findByEmail(em, normalizedEmail)
+            .map(user -> new AuthCandidate(user.getPasswordHash(), user.isActive(), toSessionUser(user)))
+            .orElse(null));
+
+        if (candidate == null || !PasswordUtil.matches(rawPassword, candidate.passwordHash())) {
+            throw new BusinessException("Email hoặc mật khẩu không đúng");
+        }
+        if (!candidate.active()) {
+            throw new BusinessException("Tài khoản đã bị khóa");
+        }
+        return candidate.sessionUser();
     }
+
+    private record AuthCandidate(String passwordHash, boolean active, SessionUserDTO sessionUser) { }
 
     public Optional<SessionUserDTO> reload(Long userId) {
         if (userId == null) {
@@ -84,13 +86,5 @@ public class AuthService {
         }
         // Khách hàng không có vai trò nhân viên nên role = null
         return new SessionUserDTO(user.getId(), user.getFullName(), "CUSTOMER", null);
-    }
-    private boolean isUniqueConstraintViolation(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException) {
-                return true;
-            }
-        }
-        return false;
     }
 }

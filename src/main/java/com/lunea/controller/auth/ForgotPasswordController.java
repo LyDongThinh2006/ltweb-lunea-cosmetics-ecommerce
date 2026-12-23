@@ -2,10 +2,10 @@ package com.lunea.controller.auth;
 
 import com.lunea.controller.BaseController;
 import com.lunea.dto.ForgotPasswordFormDTO;
+import com.lunea.dto.SessionUserDTO;
 import com.lunea.entity.UserEntity;
 import com.lunea.service.PasswordResetService;
 import com.lunea.util.FlashUtil;
-import com.lunea.util.SessionUtil;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,8 +23,9 @@ public class ForgotPasswordController extends BaseController {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionUtil.currentUser(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/home");
+        SessionUserDTO user = currentUser(request);
+        if (user != null) {
+            response.sendRedirect(request.getContextPath() + landingPath(user));
             return;
         }
         showForm(request, response);
@@ -33,8 +34,9 @@ public class ForgotPasswordController extends BaseController {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionUtil.currentUser(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/home");
+        SessionUserDTO user = currentUser(request);
+        if (user != null) {
+            response.sendRedirect(request.getContextPath() + landingPath(user));
             return;
         }
 
@@ -51,6 +53,10 @@ public class ForgotPasswordController extends BaseController {
             "Nếu email tồn tại và đang hoạt động, mã OTP 6 số đã được gửi tới hộp thư của bạn."
         );
         response.sendRedirect(request.getContextPath() + "/auth/reset-password");
+    }
+
+    private static String landingPath(SessionUserDTO user) {
+        return user.isCustomer() ? "/home" : "/admin/dashboard";
     }
 
     @Override

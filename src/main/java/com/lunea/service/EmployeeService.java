@@ -14,12 +14,12 @@ import com.lunea.exception.BusinessException;
 import com.lunea.exception.NotFoundException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.PasswordUtil;
+import com.lunea.util.PersistenceUtil;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.hibernate.exception.ConstraintViolationException;
 
 public class EmployeeService {
     private static final Set<String> FIXED_ROLES = Set.of(
@@ -67,7 +67,7 @@ public class EmployeeService {
                 return employee.getId();
             });
         } catch (RuntimeException failure) {
-            if (isUniqueConstraintViolation(failure)) {
+            if (PersistenceUtil.isUniqueConstraintViolation(failure)) {
                 throw new ValidationException(Map.of("email", "Email đã được sử dụng"));
             }
             throw failure;
@@ -165,16 +165,5 @@ public class EmployeeService {
         } else {
             user.unlock();
         }
-    }
-
-    // Duyệt chuỗi nguyên nhân lỗi (getCause) vì Hibernate thường bọc ConstraintViolationException
-    // bên trong PersistenceException/RollbackException khi DB chặn trùng UNIQUE(email)
-    private boolean isUniqueConstraintViolation(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException) {
-                return true;
-            }
-        }
-        return false;
     }
 }

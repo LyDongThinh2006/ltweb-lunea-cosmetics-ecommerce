@@ -2,11 +2,11 @@ package com.lunea.controller.auth;
 
 import com.lunea.controller.BaseController;
 import com.lunea.dto.ResetPasswordFormDTO;
+import com.lunea.dto.SessionUserDTO;
 import com.lunea.entity.UserEntity;
 import com.lunea.service.PasswordResetService;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
-import com.lunea.util.SessionUtil;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,8 +23,9 @@ public class ResetPasswordController extends BaseController {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionUtil.currentUser(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/home");
+        SessionUserDTO user = currentUser(request);
+        if (user != null) {
+            response.sendRedirect(request.getContextPath() + landingPath(user));
             return;
         }
         showForm(request, response);
@@ -33,8 +34,9 @@ public class ResetPasswordController extends BaseController {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
         throws ServletException, IOException {
-        if (SessionUtil.currentUser(request) != null) {
-            response.sendRedirect(request.getContextPath() + "/home");
+        SessionUserDTO user = currentUser(request);
+        if (user != null) {
+            response.sendRedirect(request.getContextPath() + landingPath(user));
             return;
         }
 
@@ -56,6 +58,10 @@ public class ResetPasswordController extends BaseController {
 
         FlashUtil.success(request, "Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.");
         response.sendRedirect(request.getContextPath() + "/auth/login");
+    }
+
+    private static String landingPath(SessionUserDTO user) {
+        return user.isCustomer() ? "/home" : "/admin/dashboard";
     }
 
     @Override

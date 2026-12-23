@@ -2,12 +2,13 @@ package com.lunea.dao;
 
 import com.lunea.entity.PasswordResetTokenEntity;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 public class PasswordResetTokenDAO {
-    public Optional<PasswordResetTokenEntity> findLatestActiveByUserId(EntityManager em, Long userId) {
+    public Optional<PasswordResetTokenEntity> lockLatestActiveByUserId(EntityManager em, Long userId) {
         return em.createQuery(
                 "SELECT t FROM PasswordResetTokenEntity t "
                     + "WHERE t.user.id = :userId AND t.invalidated = false AND t.usedAt IS NULL "
@@ -15,6 +16,7 @@ public class PasswordResetTokenDAO {
                 PasswordResetTokenEntity.class)
             .setParameter("userId", userId)
             .setMaxResults(1)
+            .setLockMode(LockModeType.PESSIMISTIC_WRITE)
             .getResultList()
             .stream()
             .findFirst();

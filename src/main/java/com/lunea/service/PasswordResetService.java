@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PasswordResetService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PasswordResetService.class);
@@ -26,32 +27,53 @@ public class PasswordResetService {
     public static final int OTP_EXPIRY_MINUTES = 10;
     public static final int MAX_FAILED_ATTEMPTS = 5;
     public static final long RESEND_COOLDOWN_SECONDS = 60L;
+    private static final int MAX_COOLDOWN_ENTRIES = 10_000;
+
+    // Theo dõi cooldown thống nhất theo email đã chuẩn hóa để tránh lộ email tồn tại và chặn gửi trùng đồng thời
+    private static final ConcurrentHashMap<String, LocalDateTime> REQUEST_COOLDOWNS = new ConcurrentHashMap<>();
 
     private final UserDAO userDao = new UserDAO();
     private final PasswordResetTokenDAO tokenDao = new PasswordResetTokenDAO();
 
     /**
      * Tạo và gửi mã OTP 6 số tới email nếu tài khoản tồn tại và đang ACTIVE.
-     * Nếu email không tồn tại hoặc tài khoản bị LOCKED, bỏ qua im lặng để tránh lộ trạng thái tài khoản.
+     * Cooldown và cấu hình SMTP được kiểm tra đồng nhất trước khi tra cứu tài khoản để tránh lộ trạng thái tài khoản.
      */
     public void requestOtp(String rawEmail) {
         String normalizedEmail = UserEntity.normalizeEmail(rawEmail);
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<ResetCandidate> candidateOpt = TransactionUtil.execute(em -> {
-            Optional<UserEntity> userOpt = userDao.findByEmail(em, normalizedEmail);
-            if (userOpt.isEmpty() || !userOpt.get().isActive()) {
-                return Optional.empty();
-            }
-            UserEntity user = userOpt.get();
-            Optional<LocalDateTime> latestCreatedAt = tokenDao.findLatestCreatedAtByUserId(em, user.getId());
-            long waitSeconds = remainingCooldownSeconds(latestCreatedAt.orElse(null), now);
-            if (waitSeconds > 0) {
-                throw new BusinessException(
-                    "Bạn vừa yêu cầu mã OTP. Vui lòng chờ " + waitSeconds + " giây rồi thử lại.");
-            }
-            return Optional.of(new ResetCandidate(user.getId(), user.getFullName(), user.getEmail()));
-        });
+        // Kiểm tra cấu hình SMTP trước khi tra cứu DB để phản hồi đồng nhất cho mọi email
+        MailUtil.SmtpConfig smtpConfig;
+        try {
+            smtpConfig = MailUtil.SmtpConfig.fromEnv();
+        } catch (IllegalStateException failure) {
+            LOGGER.error("Thiếu cấu hình SMTP khi xử lý yêu cầu đặt lại mật khẩu", failure);
+            throw new BusinessException("Không thể gửi email đặt lại mật khẩu lúc này. Vui lòng thử lại sau.");
+        }
+
+        // Khóa slot cooldown nguyên tử cho mọi email (kể cả không tồn tại / bị khóa) nhằm chống enumeration và gửi trùng
+        acquireRequestCooldown(normalizedEmail, now);
+
+        Optional<ResetCandidate> candidateOpt;
+        try {
+            candidateOpt = TransactionUtil.execute(em -> {
+                Optional<UserEntity> userOpt = userDao.findByEmail(em, normalizedEmail);
+                if (userOpt.isEmpty() || !userOpt.get().isActive()) {
+                    return Optional.empty();
+                }
+                UserEntity user = userOpt.get();
+                Optional<LocalDateTime> latestCreatedAt = tokenDao.findLatestCreatedAtByUserId(em, user.getId());
+                if (remainingCooldownSeconds(latestCreatedAt.orElse(null), now) > 0) {
+                    // Sau khi server khởi động lại, im lặng bỏ qua để không phát sinh lỗi khác biệt gây lộ tài khoản
+                    return Optional.empty();
+                }
+                return Optional.of(new ResetCandidate(user.getId(), user.getFullName(), user.getEmail()));
+            });
+        } catch (RuntimeException failure) {
+            releaseRequestCooldown(normalizedEmail, now);
+            throw failure;
+        }
 
         if (candidateOpt.isEmpty()) {
             return;
@@ -65,11 +87,14 @@ public class PasswordResetService {
         try {
             MailUtil.sendMail(
                 candidate.email(),
+                smtpConfig.from(),
                 "LUNEA - Mã xác nhận đặt lại mật khẩu",
                 buildOtpEmailHtml(candidate.fullName(), rawOtp),
-                true
+                true,
+                smtpConfig
             );
         } catch (MessagingException | IllegalStateException failure) {
+            releaseRequestCooldown(normalizedEmail, now);
             LOGGER.error("Không thể gửi email OTP đặt lại mật khẩu cho userId={}", candidate.userId(), failure);
             throw new BusinessException("Không thể gửi email đặt lại mật khẩu lúc này. Vui lòng thử lại sau.");
         }
@@ -109,7 +134,8 @@ public class PasswordResetService {
                 return ResetOutcome.invalidOrExpired();
             }
             UserEntity user = userOpt.get();
-            Optional<PasswordResetTokenEntity> tokenOpt = tokenDao.findLatestActiveByUserId(em, user.getId());
+            // Khóa bi quan dòng token đang hoạt động để tuần tự hóa các lần nhập OTP đồng thời (chống lost update / dùng lại)
+            Optional<PasswordResetTokenEntity> tokenOpt = tokenDao.lockLatestActiveByUserId(em, user.getId());
             if (tokenOpt.isEmpty()) {
                 return ResetOutcome.invalidOrExpired();
             }
@@ -121,6 +147,34 @@ public class PasswordResetService {
         if (!outcome.success()) {
             throw new ValidationException(Map.of("otp", outcome.errorMessage()));
         }
+    }
+
+    static void acquireRequestCooldown(String normalizedEmail, LocalDateTime now) {
+        if (REQUEST_COOLDOWNS.size() >= MAX_COOLDOWN_ENTRIES) {
+            REQUEST_COOLDOWNS.entrySet()
+                .removeIf(entry -> remainingCooldownSeconds(entry.getValue(), now) == 0L);
+        }
+        long[] waitHolder = new long[1];
+        REQUEST_COOLDOWNS.compute(normalizedEmail, (key, previous) -> {
+            long wait = remainingCooldownSeconds(previous, now);
+            if (wait > 0L) {
+                waitHolder[0] = wait;
+                return previous;
+            }
+            return now;
+        });
+        if (waitHolder[0] > 0L) {
+            throw new BusinessException(
+                "Bạn vừa yêu cầu mã OTP. Vui lòng chờ " + waitHolder[0] + " giây rồi thử lại.");
+        }
+    }
+
+    static void releaseRequestCooldown(String normalizedEmail, LocalDateTime claimedAt) {
+        REQUEST_COOLDOWNS.remove(normalizedEmail, claimedAt);
+    }
+
+    static void clearRequestCooldownsForTest() {
+        REQUEST_COOLDOWNS.clear();
     }
 
     static long remainingCooldownSeconds(LocalDateTime latestCreatedAt, LocalDateTime now) {
@@ -151,11 +205,8 @@ public class PasswordResetService {
         }
         if (!OtpUtil.matches(rawOtp, token.getOtpHash())) {
             token.recordFailedAttempt(MAX_FAILED_ATTEMPTS);
-            int remaining = MAX_FAILED_ATTEMPTS - token.getFailedAttempts();
-            if (remaining <= 0) {
-                return ResetOutcome.failed("Bạn đã nhập sai quá 5 lần. Mã OTP đã bị hủy, vui lòng gửi lại mã mới.");
-            }
-            return ResetOutcome.failed("Mã OTP không đúng (còn " + remaining + " lần thử).");
+            // Trả thông báo trung tính đồng nhất để không làm lộ sự tồn tại của tài khoản
+            return ResetOutcome.invalidOrExpired();
         }
 
         token.markUsed(now);
@@ -202,10 +253,6 @@ public class PasswordResetService {
 
         static ResetOutcome invalidOrExpired() {
             return new ResetOutcome(false, "Mã OTP không đúng hoặc đã hết hạn.");
-        }
-
-        static ResetOutcome failed(String message) {
-            return new ResetOutcome(false, message);
         }
     }
 }

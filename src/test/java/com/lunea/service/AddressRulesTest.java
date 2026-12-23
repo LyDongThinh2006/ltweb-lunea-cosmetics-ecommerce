@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,5 +39,38 @@ class AddressRulesTest {
     void buildRegionJsonEscapesSpecialCharactersSafely() {
         String json = RegionController.toJson(List.of(new RegionDTO(2L, "Phường \"A\"", 2)));
         assertEquals("[{\"id\":2,\"name\":\"Phường \\\"A\\\"\",\"level\":2}]", json);
+    }
+
+    @Test
+    void keepsDefaultFlagConsistentWhenUpdatingDefaultAddress() {
+        assertTrue(AddressService.resolveDefaultOnUpdate(true, false));
+        assertTrue(AddressService.resolveDefaultOnUpdate(true, true));
+        assertTrue(AddressService.resolveDefaultOnUpdate(false, true));
+        assertFalse(AddressService.resolveDefaultOnUpdate(false, false));
+    }
+
+    @Test
+    void requiresTwoLevelLeafWardMatchingSelectedProvince() {
+        // Tỉnh cấp 1 (parentId == null) không hợp lệ dù không có xã/phường con
+        ValidationException rootWithoutChildren = assertThrows(
+            ValidationException.class,
+            () -> AddressService.ensureValidWardRegion(null, true, null));
+        assertTrue(rootWithoutChildren.getErrors().containsKey("wardId"));
+
+        // Node không phải nút lá
+        ValidationException nonLeaf = assertThrows(
+            ValidationException.class,
+            () -> AddressService.ensureValidWardRegion(1L, false, 1L));
+        assertTrue(nonLeaf.getErrors().containsKey("wardId"));
+
+        // Xã/phường không thuộc tỉnh đã chọn
+        ValidationException mismatchedProvince = assertThrows(
+            ValidationException.class,
+            () -> AddressService.ensureValidWardRegion(1L, true, 2L));
+        assertTrue(mismatchedProvince.getErrors().containsKey("wardId"));
+
+        // Hợp lệ: có cha, là nút lá, khớp tỉnh (hoặc không truyền provinceId)
+        assertDoesNotThrow(() -> AddressService.ensureValidWardRegion(1L, true, 1L));
+        assertDoesNotThrow(() -> AddressService.ensureValidWardRegion(1L, true, null));
     }
 }
