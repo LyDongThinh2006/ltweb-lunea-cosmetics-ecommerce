@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Set;
 
 public abstract class BaseController extends HttpServlet {
     @Override
@@ -42,6 +43,23 @@ public abstract class BaseController extends HttpServlet {
 
     protected SessionUserDTO currentUser(HttpServletRequest request) {
         return SessionUtil.currentUser(request);
+    }
+
+    protected SessionUserDTO requireCustomer(HttpServletRequest request) {
+        SessionUserDTO user = currentUser(request);
+        if (user == null || !user.isCustomer()) {
+            throw new ForbiddenException();
+        }
+        return user;
+    }
+
+    protected SessionUserDTO requireEmployeeRole(HttpServletRequest request, String... allowedRoles) {
+        SessionUserDTO user = currentUser(request);
+        if (user == null || user.isCustomer() || user.getRole() == null
+                || !Set.of(allowedRoles).contains(user.getRole())) {
+            throw new ForbiddenException();
+        }
+        return user;
     }
 
     protected void showForm(HttpServletRequest request, HttpServletResponse response)

@@ -4,23 +4,17 @@ import com.lunea.controller.BaseController;
 import com.lunea.dto.AddressDTO;
 import com.lunea.dto.AddressFormDTO;
 import com.lunea.dto.SessionUserDTO;
-import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.NotFoundException;
-import com.lunea.exception.ValidationException;
 import com.lunea.service.AddressService;
 import com.lunea.util.CheckoutDrafts;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
-import com.lunea.util.SessionUtil;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.Objects;
 
 @WebServlet({"/account/addresses", "/account/addresses/*"})
@@ -32,10 +26,7 @@ public class AddressController extends BaseController {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        SessionUserDTO user = requireCustomer(req, resp);
-        if (user == null) {
-            return;
-        }
+        SessionUserDTO user = requireCustomer(req);
         setCheckoutDraft(req);
         String action = Objects.toString(req.getPathInfo(), "");
         switch (action) {
@@ -48,10 +39,7 @@ public class AddressController extends BaseController {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        SessionUserDTO user = requireCustomer(req, resp);
-        if (user == null) {
-            return;
-        }
+        SessionUserDTO user = requireCustomer(req);
         setCheckoutDraft(req);
         String action = Objects.toString(req.getPathInfo(), "");
         if (("/create".equals(action) || "/update".equals(action))
@@ -77,7 +65,7 @@ public class AddressController extends BaseController {
             return;
         }
 
-        SessionUserDTO user = SessionUtil.currentUser(req);
+        SessionUserDTO user = currentUser(req);
         if (user == null) {
             super.showForm(req, resp);
             return;
@@ -140,8 +128,8 @@ public class AddressController extends BaseController {
     private void create(HttpServletRequest req, HttpServletResponse resp, Long customerId) throws IOException {
         AddressFormDTO form = AddressFormDTO.from(req);
         ValidationUtil.check(form);
-        validateWard(req, form);
-        long addressId = addressService.create(customerId, form);
+        Long provinceId = ParamsUtil.longOrNull(req, "provinceId");
+        long addressId = addressService.create(customerId, form, provinceId);
         FlashUtil.success(req, "Thêm địa chỉ thành công");
         redirectAfterSave(req, resp, addressId);
     }
@@ -150,8 +138,8 @@ public class AddressController extends BaseController {
         Long id = ParamsUtil.requiredLong(req, "id");
         AddressFormDTO form = AddressFormDTO.from(req);
         ValidationUtil.check(form);
-        validateWard(req, form);
-        long addressId = addressService.update(customerId, id, form);
+        Long provinceId = ParamsUtil.longOrNull(req, "provinceId");
+        long addressId = addressService.update(customerId, id, form, provinceId);
         FlashUtil.success(req, "Cập nhật địa chỉ thành công");
         redirectAfterSave(req, resp, addressId);
     }
@@ -189,27 +177,6 @@ public class AddressController extends BaseController {
     private String draftQuerySuffix(HttpServletRequest req) {
         Object draftId = req.getAttribute("checkoutDraftId");
         return draftId == null ? "" : "&draft=" + draftId;
-    }
-
-    private void validateWard(HttpServletRequest req, AddressFormDTO form) {
-        Long provinceId = ParamsUtil.longOrNull(req, "provinceId");
-        if (provinceId != null && addressService.listChildRegions(provinceId).stream()
-                .noneMatch(ward -> form.wardId().equals(ward.getId()))) {
-            throw new ValidationException(Map.of("wardId", "Chọn xã/phường thuộc tỉnh/thành phố đã chọn"));
-        }
-    }
-
-    private SessionUserDTO requireCustomer(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        SessionUserDTO user = SessionUtil.currentUser(req);
-        if (user == null) {
-            String back = URLEncoder.encode(BASE_PATH, StandardCharsets.UTF_8);
-            resp.sendRedirect(req.getContextPath() + "/auth/login?returnUrl=" + back);
-            return null;
-        }
-        if (!user.isCustomer()) {
-            throw new ForbiddenException();
-        }
-        return user;
     }
 
     private Long safeLongParam(HttpServletRequest req, String name) {

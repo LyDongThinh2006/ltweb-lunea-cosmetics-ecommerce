@@ -2,6 +2,7 @@ package com.lunea.service;
 
 import com.lunea.dao.OrderDAO;
 import com.lunea.dao.ReviewDAO;
+import com.lunea.dao.UserDAO;
 import com.lunea.dto.ReviewDTO;
 import com.lunea.dto.ReviewFormDTO;
 import com.lunea.entity.CustomerEntity;
@@ -11,12 +12,11 @@ import com.lunea.entity.enums.EProductStatus;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.NotFoundException;
+import com.lunea.util.PersistenceUtil;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Objects;
-import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +29,7 @@ public class ReviewService {
     }
 
     private final ReviewDAO reviewDao = new ReviewDAO();
+    private final UserDAO userDao = new UserDAO();
     private final CompletedPurchaseChecker completedPurchaseChecker;
 
     public ReviewService() {
@@ -42,7 +43,8 @@ public class ReviewService {
     public Long create(Long customerId, ReviewFormDTO form) {
         try {
             return TransactionUtil.execute(em -> {
-                CustomerEntity customer = lockActiveCustomer(em, customerId);
+                CustomerEntity customer = userDao.lockActiveCustomer(em, customerId)
+                    .orElseThrow(ForbiddenException::new);
                 ProductEntity product = em.find(ProductEntity.class, form.productId());
                 if (product == null || product.getStatus() != EProductStatus.ACTIVE) {
                     throw new NotFoundException("Không tìm thấy sản phẩm");
@@ -61,7 +63,7 @@ public class ReviewService {
                 return review.getId();
             });
         } catch (RuntimeException failure) {
-            if (isUniqueConstraintViolation(failure)) {
+            if (PersistenceUtil.isUniqueConstraintViolation(failure)) {
                 LOG.debug("Phát hiện đua ghi đánh giá trùng cho khách {} sản phẩm {}",
                     customerId, form.productId());
                 throw new BusinessException("Bạn đã đánh giá sản phẩm này");
@@ -111,22 +113,5 @@ public class ReviewService {
         if (alreadyReviewed) {
             throw new BusinessException("Bạn đã đánh giá sản phẩm này");
         }
-    }
-
-    public static boolean isUniqueConstraintViolation(Throwable failure) {
-        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof ConstraintViolationException) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private CustomerEntity lockActiveCustomer(EntityManager em, Long customerId) {
-        CustomerEntity customer = em.find(CustomerEntity.class, customerId, LockModeType.PESSIMISTIC_WRITE);
-        if (customer == null || !customer.isActive()) {
-            throw new ForbiddenException();
-        }
-        return customer;
     }
 }

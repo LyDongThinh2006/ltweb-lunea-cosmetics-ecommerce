@@ -24,7 +24,7 @@ public class DataSeederConfig {
         TransactionUtil.execute(em -> {
             seedRoles(em);
             seedRegions(em);
-            seedAmin(em);
+            seedAdmin(em);
             seedShippingMethods(em);
             seedCoupons(em);
             return null;
@@ -70,7 +70,7 @@ public class DataSeederConfig {
         }
     }
 
-    private void seedAmin(EntityManager em) {
+    private void seedAdmin(EntityManager em) {
         Long existing = em.createQuery("SELECT COUNT(u) FROM UserEntity u WHERE u.email = :email", Long.class)
             .setParameter("email", DEFAULT_ADMIN_EMAIL)
             .getSingleResult();

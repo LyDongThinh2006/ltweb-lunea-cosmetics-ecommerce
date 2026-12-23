@@ -62,14 +62,15 @@
 
                                             <c:choose>
                                                 <c:when test="${emp.active}">
-                                                    <form method="post" action="<c:url value='/admin/employees/lock'/>">
+                                                    <form method="post" action="<c:url value='/admin/employees/lock'/>"
+                                                          data-submit-once data-confirm="Khóa tài khoản nhân viên này?">
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${emp.id}">
                                                         <button class="la-btn la-btn-danger la-btn-sm" type="submit">Khóa</button>
                                                     </form>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <form method="post" action="<c:url value='/admin/employees/unlock'/>">
+                                                    <form method="post" action="<c:url value='/admin/employees/unlock'/>" data-submit-once>
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${emp.id}">
                                                         <button class="la-btn la-btn-success la-btn-sm" type="submit">Mở khóa</button>

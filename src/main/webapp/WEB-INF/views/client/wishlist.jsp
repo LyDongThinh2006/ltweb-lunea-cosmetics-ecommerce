@@ -18,7 +18,7 @@
                 <c:when test="${empty items}">
                     <div class="lu-empty-box">
                         <p class="lu-muted">Bạn chưa lưu sản phẩm yêu thích nào.</p>
-                        <a class="lu-btn lu-primary lu-btn-sm" href="<c:url value='/home'/>">
+                        <a class="lu-btn lu-primary lu-btn-sm" href="<c:url value='/products'/>">
                             Khám phá sản phẩm
                         </a>
                     </div>
@@ -58,7 +58,7 @@
                                         </a>
                                     </c:if>
 
-                                    <form method="post" action="<c:url value='/account/wishlist/remove'/>">
+                                    <form method="post" action="<c:url value='/account/wishlist/remove'/>" data-submit-once>
                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                         <input type="hidden" name="productId" value="${item.productId}">
                                         <button class="lu-btn lu-btn-danger-text lu-btn-sm" type="submit">

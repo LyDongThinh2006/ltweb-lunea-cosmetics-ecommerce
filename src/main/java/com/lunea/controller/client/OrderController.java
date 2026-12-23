@@ -4,7 +4,6 @@ import com.lunea.config.BankTransferConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.OrderSummaryDTO;
 import com.lunea.dto.SessionUserDTO;
-import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.ValidationException;
 import com.lunea.service.OrderService;
 import com.lunea.util.FlashUtil;
@@ -81,13 +80,5 @@ public final class OrderController extends BaseController {
     protected String fallbackPath(HttpServletRequest request) {
         String detailPath = (String) request.getAttribute("orderDetailPath");
         return detailPath == null ? "/account/orders" : detailPath;
-    }
-
-    private SessionUserDTO requireCustomer(HttpServletRequest request) {
-        SessionUserDTO user = currentUser(request);
-        if (user == null || !user.isCustomer()) {
-            throw new ForbiddenException();
-        }
-        return user;
     }
 }

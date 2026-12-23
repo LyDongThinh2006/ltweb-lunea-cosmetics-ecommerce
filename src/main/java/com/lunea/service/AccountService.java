@@ -52,12 +52,21 @@ public class AccountService {
         if (!form.newPassword().equals(form.confirmPassword())) {
             throw new ValidationException(Map.of("confirmPassword", "Mật khẩu xác nhận không khớp"));
         }
+
+        String currentHash = TransactionUtil.execute(em ->
+            requireActiveCustomer(em, customerId).getPasswordHash());
+
+        if (!PasswordUtil.matches(form.currentPassword(), currentHash)) {
+            throw new ValidationException(Map.of("currentPassword", "Mật khẩu hiện tại không đúng"));
+        }
+        String newPasswordHash = PasswordUtil.hash(form.newPassword());
+
         TransactionUtil.execute(em -> {
             CustomerEntity customer = requireActiveCustomer(em, customerId);
-            if (!PasswordUtil.matches(form.currentPassword(), customer.getPasswordHash())) {
+            if (!currentHash.equals(customer.getPasswordHash())) {
                 throw new ValidationException(Map.of("currentPassword", "Mật khẩu hiện tại không đúng"));
             }
-            customer.changePasswordHash(PasswordUtil.hash(form.newPassword()));
+            customer.changePasswordHash(newPasswordHash);
             return null;
         });
     }

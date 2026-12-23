@@ -128,10 +128,21 @@
                     </c:if>
                 </div>
 
-                <label class="lu-checkbox">
-                        <input type="checkbox" name="isDefault" value="true" ${valDefault ? 'checked' : ''}>
-                    <span>Đặt làm địa chỉ mặc định</span>
-                </label>
+                <c:choose>
+                    <c:when test="${isEdit and address['default']}">
+                        <input type="hidden" name="isDefault" value="true">
+                        <label class="lu-checkbox">
+                            <input type="checkbox" checked disabled>
+                            <span>Địa chỉ này đang là mặc định (chọn địa chỉ khác để thay đổi)</span>
+                        </label>
+                    </c:when>
+                    <c:otherwise>
+                        <label class="lu-checkbox">
+                            <input type="checkbox" name="isDefault" value="true" ${valDefault ? 'checked' : ''}>
+                            <span>Đặt làm địa chỉ mặc định</span>
+                        </label>
+                    </c:otherwise>
+                </c:choose>
 
                 <div class="lu-form-actions">
                     <button class="lu-btn lu-primary" type="submit">

@@ -2,19 +2,15 @@ package com.lunea.controller.client;
 
 import com.lunea.controller.BaseController;
 import com.lunea.dto.SessionUserDTO;
-import com.lunea.exception.ForbiddenException;
 import com.lunea.service.WishlistService;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
 import com.lunea.util.SafeRedirect;
-import com.lunea.util.SessionUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 @WebServlet({"/account/wishlist", "/account/wishlist/*"})
@@ -26,10 +22,7 @@ public class WishlistController extends BaseController {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
-        SessionUserDTO user = requireCustomer(req, resp);
-        if (user == null) {
-            return;
-        }
+        SessionUserDTO user = requireCustomer(req);
         String action = Objects.toString(req.getPathInfo(), "");
         if (action.isEmpty() || "/".equals(action)) {
             showList(req, resp, user.getId());
@@ -40,10 +33,7 @@ public class WishlistController extends BaseController {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        SessionUserDTO user = requireCustomer(req, resp);
-        if (user == null) {
-            return;
-        }
+        SessionUserDTO user = requireCustomer(req);
         String action = Objects.toString(req.getPathInfo(), "");
         switch (action) {
             case "/add" -> add(req, resp, user.getId());
@@ -54,7 +44,8 @@ public class WishlistController extends BaseController {
 
     @Override
     protected String fallbackPath(HttpServletRequest req) {
-        return BASE_PATH;
+        String returnUrl = ParamsUtil.trimmed(req, "returnUrl");
+        return returnUrl.isEmpty() ? BASE_PATH : returnUrl;
     }
 
     private void showList(HttpServletRequest req, HttpServletResponse resp, Long customerId)
@@ -81,25 +72,6 @@ public class WishlistController extends BaseController {
     }
 
     private String resolveTarget(HttpServletRequest req) {
-        String returnUrl = ParamsUtil.trimmed(req, "returnUrl");
-        if (returnUrl.isEmpty()) {
-            return req.getContextPath() + BASE_PATH;
-        }
-        return SafeRedirect.resolve(req, returnUrl);
-    }
-
-    // Kiểm tra người dùng đã đăng nhập với vai trò khách hàng chưa (chưa đăng nhập -> login, sai vai trò -> 403)
-    private SessionUserDTO requireCustomer(HttpServletRequest req, HttpServletResponse resp)
-        throws IOException {
-        SessionUserDTO user = SessionUtil.currentUser(req);
-        if (user == null) {
-            String back = URLEncoder.encode(BASE_PATH, StandardCharsets.UTF_8);
-            resp.sendRedirect(req.getContextPath() + "/auth/login?returnUrl=" + back);
-            return null;
-        }
-        if (!user.isCustomer()) {
-            throw new ForbiddenException();
-        }
-        return user;
+        return SafeRedirect.resolve(req, fallbackPath(req));
     }
 }

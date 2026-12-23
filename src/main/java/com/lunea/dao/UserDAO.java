@@ -75,6 +75,11 @@ public class UserDAO {
         return Optional.ofNullable(em.find(CustomerEntity.class, customerId));
     }
 
+    public Optional<CustomerEntity> lockActiveCustomer(EntityManager em, Long customerId) {
+        return Optional.ofNullable(em.find(CustomerEntity.class, customerId, LockModeType.PESSIMISTIC_WRITE))
+            .filter(CustomerEntity::isActive);
+    }
+
     public List<RoleEntity> findAllRoles(EntityManager em) {
         return em.createQuery("SELECT r FROM RoleEntity r ORDER BY r.id ASC", RoleEntity.class)
             .getResultList();

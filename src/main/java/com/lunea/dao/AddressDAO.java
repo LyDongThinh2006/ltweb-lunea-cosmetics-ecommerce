@@ -41,10 +41,30 @@ public class AddressDAO {
     }
 
     public void clearDefaultForCustomer(EntityManager em, Long customerId) {
-        em.createQuery(
-                "UPDATE AddressEntity a SET a.isDefault = false "
-                    + "WHERE a.customer.id = :customerId AND a.isDefault = true")
+        List<AddressEntity> currentDefaults = em.createQuery(
+                "SELECT a FROM AddressEntity a "
+                    + "WHERE a.customer.id = :customerId AND a.isDefault = true",
+                AddressEntity.class)
             .setParameter("customerId", customerId)
-            .executeUpdate();
+            .getResultList();
+
+        for (AddressEntity address : currentDefaults) {
+            address.markDefault(false);
+        }
+    }
+
+    public Optional<AddressEntity> findLatestActiveExcluding(
+        EntityManager em, Long customerId, Long excludeAddressId) {
+        return em.createQuery(
+                "SELECT a FROM AddressEntity a "
+                    + "WHERE a.customer.id = :customerId AND a.archived = false AND a.id <> :excludeId "
+                    + "ORDER BY a.id DESC",
+                AddressEntity.class)
+            .setParameter("customerId", customerId)
+            .setParameter("excludeId", excludeAddressId)
+            .setMaxResults(1)
+            .getResultList()
+            .stream()
+            .findFirst();
     }
 }

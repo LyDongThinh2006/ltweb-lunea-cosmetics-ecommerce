@@ -25,7 +25,7 @@
 
             <c:url var="formAction" value="${isEdit ? '/admin/employees/update' : '/admin/employees/create'}"/>
 
-            <form class="la-form" method="post" action="${formAction}">
+            <form class="la-form" method="post" action="${formAction}" data-submit-once>
                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                 <c:if test="${isEdit}">
                     <input type="hidden" name="id" value="${employee.id}">
@@ -144,6 +144,7 @@
                     </button>
                     <a class="la-btn la-btn-outline" href="<c:url value='/admin/employees'/>">Hủy</a>
                 </div>
+                <p class="form-submit-status" role="status" data-submit-status></p>
             </form>
         </div>
     </section>

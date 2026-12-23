@@ -73,14 +73,15 @@
                                         <div class="la-actions">
                                             <c:choose>
                                                 <c:when test="${rv.hidden}">
-                                                    <form method="post" action="<c:url value='/admin/reviews/show'/>">
+                                                    <form method="post" action="<c:url value='/admin/reviews/show'/>" data-submit-once>
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${rv.id}">
                                                         <button class="la-btn la-btn-success la-btn-sm" type="submit">Hiện</button>
                                                     </form>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <form method="post" action="<c:url value='/admin/reviews/hide'/>">
+                                                    <form method="post" action="<c:url value='/admin/reviews/hide'/>"
+                                                          data-submit-once data-confirm="Ẩn đánh giá này khỏi trang sản phẩm?">
                                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                         <input type="hidden" name="id" value="${rv.id}">
                                                         <button class="la-btn la-btn-danger la-btn-sm" type="submit">Ẩn</button>

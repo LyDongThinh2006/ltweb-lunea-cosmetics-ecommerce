@@ -3,6 +3,7 @@ package com.lunea.service;
 import com.lunea.dao.AddressDAO;
 import com.lunea.dao.OrderDAO;
 import com.lunea.dao.RegionDAO;
+import com.lunea.dao.UserDAO;
 import com.lunea.dto.AddressDTO;
 import com.lunea.dto.AddressFormDTO;
 import com.lunea.dto.RegionDTO;
@@ -14,7 +15,6 @@ import com.lunea.exception.NotFoundException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +23,7 @@ import java.util.function.BiPredicate;
 public class AddressService {
     private final AddressDAO addressDao = new AddressDAO();
     private final RegionDAO regionDao = new RegionDAO();
+    private final UserDAO userDao = new UserDAO();
 
     private final BiPredicate<EntityManager, Long> referencedChecker;
 
@@ -63,9 +64,14 @@ public class AddressService {
     }
 
     public Long create(Long customerId, AddressFormDTO form) {
+        return create(customerId, form, null);
+    }
+
+    public Long create(Long customerId, AddressFormDTO form, Long provinceId) {
         return TransactionUtil.execute(em -> {
-            CustomerEntity customer = lockActiveCustomer(em, customerId);
-            RegionEntity ward = requireLeafRegion(em, form.wardId());
+            CustomerEntity customer = userDao.lockActiveCustomer(em, customerId)
+                .orElseThrow(ForbiddenException::new);
+            RegionEntity ward = requireLeafRegion(em, form.wardId(), provinceId);
 
             boolean makeDefault = form.isDefault() || addressDao.countActiveByCustomer(em, customerId) == 0;
             if (makeDefault) {
@@ -80,44 +86,57 @@ public class AddressService {
     }
 
     public Long update(Long customerId, Long addressId, AddressFormDTO form) {
+        return update(customerId, addressId, form, null);
+    }
+
+    public Long update(Long customerId, Long addressId, AddressFormDTO form, Long provinceId) {
         return TransactionUtil.execute(em -> {
-           CustomerEntity customer = lockActiveCustomer(em, customerId);
-           AddressEntity existing = addressDao.findOwned(em, addressId, customerId)
-               .orElseThrow(() -> new NotFoundException("Không tìm thấy địa chỉ"));
+            CustomerEntity customer = userDao.lockActiveCustomer(em, customerId)
+                .orElseThrow(ForbiddenException::new);
+            AddressEntity existing = addressDao.findOwned(em, addressId, customerId)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy địa chỉ"));
 
-            RegionEntity ward = requireLeafRegion(em, form.wardId());
+            RegionEntity ward = requireLeafRegion(em, form.wardId(), provinceId);
 
-            if (form.isDefault()) {
+            boolean wasDefault = existing.isDefault();
+            boolean makeDefault = resolveDefaultOnUpdate(wasDefault, form.isDefault());
+            if (makeDefault && !wasDefault) {
                 addressDao.clearDefaultForCustomer(em, customerId);
             }
 
             if (referencedChecker.test(em, existing.getId())) {
-                boolean keepDefault = form.isDefault() || existing.isDefault();
                 existing.archive();
 
                 AddressEntity replacement = AddressEntity.create(
-                    customer, form.receiverName(), form.receiverPhone(), ward, form.street(), keepDefault
+                    customer, form.receiverName(), form.receiverPhone(), ward, form.street(), makeDefault
                 );
                 em.persist(replacement);
                 em.flush();
                 return replacement.getId();
             }
 
-            existing.update(form.receiverName(), form.receiverPhone(), ward, form.street(), form.isDefault());
+            existing.update(form.receiverName(), form.receiverPhone(), ward, form.street(), makeDefault);
             return existing.getId();
         });
     }
 
     public void delete(Long customerId, Long addressId) {
         TransactionUtil.execute(em -> {
-            lockActiveCustomer(em, customerId);
+            userDao.lockActiveCustomer(em, customerId).orElseThrow(ForbiddenException::new);
             AddressEntity existing = addressDao.findOwned(em, addressId, customerId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy địa chỉ"));
 
-            if(referencedChecker.test(em, existing.getId())) {
+            boolean wasDefault = existing.isDefault();
+            Long deletedId = existing.getId();
+            if (referencedChecker.test(em, deletedId)) {
                 existing.archive();
             } else {
                 em.remove(existing);
+            }
+
+            if (wasDefault) {
+                addressDao.findLatestActiveExcluding(em, customerId, deletedId)
+                    .ifPresent(nextDefault -> nextDefault.markDefault(true));
             }
 
             return null;
@@ -126,31 +145,36 @@ public class AddressService {
 
     public void setDefault(Long customerId, Long addressId) {
         TransactionUtil.execute(em -> {
-            lockActiveCustomer(em, customerId);
+            userDao.lockActiveCustomer(em, customerId).orElseThrow(ForbiddenException::new);
             AddressEntity existing = addressDao.findOwned(em, addressId, customerId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy địa chỉ"));
-            addressDao.clearDefaultForCustomer(em, customerId);
-            existing.markDefault(true);
+            if (!existing.isDefault()) {
+                addressDao.clearDefaultForCustomer(em, customerId);
+                existing.markDefault(true);
+            }
             return null;
         });
     }
 
-    private CustomerEntity lockActiveCustomer(EntityManager em, Long customerId) {
-        CustomerEntity customer = em.find(CustomerEntity.class, customerId, LockModeType.PESSIMISTIC_WRITE);
-        if (customer == null || !customer.isActive()) {
-            throw new ForbiddenException();
-        }
-
-        return customer;
+    public static boolean resolveDefaultOnUpdate(boolean currentlyDefault, boolean requestedDefault) {
+        return currentlyDefault || requestedDefault;
     }
 
-    private RegionEntity requireLeafRegion(EntityManager em, Long wardId) {
+    public static void ensureValidWardRegion(Long parentId, boolean isLeaf, Long expectedProvinceId) {
+        if (parentId == null || !isLeaf) {
+            throw new ValidationException(Map.of("wardId", "Vui lòng chọn xã/phường hợp lệ"));
+        }
+        if (expectedProvinceId != null && !expectedProvinceId.equals(parentId)) {
+            throw new ValidationException(Map.of("wardId", "Chọn xã/phường thuộc tỉnh/thành phố đã chọn"));
+        }
+    }
+
+    private RegionEntity requireLeafRegion(EntityManager em, Long wardId, Long provinceId) {
         RegionEntity ward = regionDao.findById(em, wardId)
             .orElseThrow(() -> new ValidationException(Map.of("wardId", "Xã/phường không tồn tại")));
 
-        if (!regionDao.isLeaf(em, wardId)) {
-            throw new ValidationException(Map.of("wardId", "Vui lòng chọn xã/phường hợp lệ"));
-        }
+        Long parentId = ward.getParent() == null ? null : ward.getParent().getId();
+        ensureValidWardRegion(parentId, regionDao.isLeaf(em, wardId), provinceId);
         return ward;
     }
 }

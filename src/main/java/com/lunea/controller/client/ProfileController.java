@@ -4,7 +4,6 @@ import com.lunea.controller.BaseController;
 import com.lunea.dto.PasswordFormDTO;
 import com.lunea.dto.ProfileFormDTO;
 import com.lunea.dto.SessionUserDTO;
-import com.lunea.exception.ForbiddenException;
 import com.lunea.service.AccountService;
 import com.lunea.util.CsrfUtil;
 import com.lunea.util.FlashUtil;
@@ -15,8 +14,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 @WebServlet({"/account/profile", "/account/password"})
 public class ProfileController extends BaseController {
@@ -27,18 +24,13 @@ public class ProfileController extends BaseController {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (requireCustomer(req, resp) == null) {
-            return;
-        }
+        requireCustomer(req);
         showForm(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        SessionUserDTO user = requireCustomer(req, resp);
-        if (user == null) {
-            return;
-        }
+        SessionUserDTO user = requireCustomer(req);
         if (PATH_PASSWORD.equals(req.getServletPath())) {
             handleChangePassword(req, resp, user.getId());
         } else {
@@ -86,18 +78,5 @@ public class ProfileController extends BaseController {
         req.getSession().setAttribute(SessionUtil.CSRF_ATTR, CsrfUtil.newToken());
         FlashUtil.success(req, "Đổi mật khẩu thành công");
         resp.sendRedirect(req.getContextPath() + PATH_PASSWORD);
-    }
-
-    private SessionUserDTO requireCustomer(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        SessionUserDTO user = SessionUtil.currentUser(req);
-        if (user == null) {
-            String back = URLEncoder.encode(req.getServletPath(), StandardCharsets.UTF_8);
-            resp.sendRedirect(req.getContextPath() + "/auth/login?returnUrl=" + back);
-            return null;
-        }
-        if (!user.isCustomer()) {
-            throw new ForbiddenException();
-        }
-        return user;
     }
 }
