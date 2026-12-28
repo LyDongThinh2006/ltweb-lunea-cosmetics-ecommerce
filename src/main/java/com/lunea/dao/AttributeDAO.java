@@ -4,6 +4,7 @@ import com.lunea.entity.ProductAttributeEntity;
 import com.lunea.entity.ProductAttributeValueEntity;
 import com.lunea.exception.NotFoundException;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +30,14 @@ public class AttributeDAO {
     public ProductAttributeEntity requireAttributeById(EntityManager em, Long id) {
         return findAttributeById(em, id)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy thuộc tính"));
+    }
+
+    public ProductAttributeEntity lockAttributeById(EntityManager em, Long id) {
+        ProductAttributeEntity attribute = em.find(ProductAttributeEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (attribute == null) {
+            throw new NotFoundException("Không tìm thấy thuộc tính");
+        }
+        return attribute;
     }
 
     public boolean existsAttributeByName(EntityManager em, String name) {

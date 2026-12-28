@@ -66,33 +66,41 @@
             </div>
 
             <div class="form-card">
-                <form method="post" action="<c:url value='/admin/attributes/values/create'/>" data-submit-once novalidate>
+                <c:set var="valueAction" value="${empty editingValue ? '/admin/attributes/values/create' : '/admin/attributes/values/update'}"/>
+                <form method="post" action="<c:url value='${valueAction}'/>" data-submit-once novalidate>
                     <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                     <input type="hidden" name="attributeId" value="${attribute.id}">
+                    <c:if test="${not empty editingValue}">
+                        <input type="hidden" name="id" value="${editingValue.id}">
+                    </c:if>
 
                     <div class="form-grid">
                         <div class="form-group span-2">
                             <label class="form-label" for="attribute-value">
-                                Thêm giá trị mới <span class="form-required">*</span>
+                                ${empty editingValue ? 'Thêm giá trị mới' : 'Sửa giá trị'} <span class="form-required">*</span>
                             </label>
                             <input
                                 id="attribute-value"
                                 type="text"
                                 name="value"
                                 class="form-control ${not empty errors.value ? 'is-invalid' : ''}"
-                                value="${fn:escapeXml(param.value)}"
+                                value="${fn:escapeXml(param.value != null ? param.value : editingValue.value)}"
                                 required
                                 maxlength="100"
                                 placeholder="Ví dụ: 30ml, 50ml, 01 Đỏ đất..."
+                                <c:if test="${not empty errors.value}">aria-invalid="true" aria-describedby="attribute-value-error"</c:if>
                             >
                             <c:if test="${not empty errors.value}">
-                                <small class="form-error"><c:out value="${errors.value}"/></small>
+                                <small class="form-error" id="attribute-value-error"><c:out value="${errors.value}"/></small>
                             </c:if>
                         </div>
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary btn-sm">+ Thêm giá trị</button>
+                        <button type="submit" class="btn btn-primary btn-sm">${empty editingValue ? 'Thêm giá trị' : 'Lưu giá trị'}</button>
+                        <c:if test="${not empty editingValue}">
+                            <a class="btn btn-outline btn-sm" href="<c:url value='/admin/attributes/edit'><c:param name='id' value='${attribute.id}'/></c:url>">Hủy sửa</a>
+                        </c:if>
                     </div>
                 </form>
             </div>
@@ -121,6 +129,11 @@
                                             <td data-label="ID">#<c:out value="${val.id}"/></td>
                                             <td data-label="Giá trị"><strong><c:out value="${val.value}"/></strong></td>
                                             <td data-label="Thao tác">
+                                                <c:url var="editValueUrl" value="/admin/attributes/edit">
+                                                    <c:param name="id" value="${attribute.id}"/>
+                                                    <c:param name="valueId" value="${val.id}"/>
+                                                </c:url>
+                                                <a class="btn btn-outline btn-sm" href="<c:out value='${editValueUrl}'/>">Sửa</a>
                                                 <form
                                                     method="post"
                                                     action="<c:url value='/admin/attributes/values/delete'/>"
