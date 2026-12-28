@@ -45,7 +45,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="supplier-phone">Số điện thoại</label>
-                    <input id="supplier-phone" type="text" name="phone" maxlength="20"
+                    <input id="supplier-phone" type="tel" name="phone" maxlength="20"
                            class="form-control ${not empty errors.phone ? 'is-invalid' : ''}"
                            value="${fn:escapeXml(phoneValue)}" placeholder="0901234567">
                     <c:if test="${not empty errors.phone}">

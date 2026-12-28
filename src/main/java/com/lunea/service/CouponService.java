@@ -21,7 +21,11 @@ public class CouponService {
     private final OrderDAO orderDAO = new OrderDAO();
 
     public List<CouponDTO> findAll() {
-        return TransactionUtil.readSnapshot(em -> couponDAO.findAll(em)
+        return findPage(0, Integer.MAX_VALUE);
+    }
+
+    public List<CouponDTO> findPage(int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> couponDAO.findPage(em, offset, limit)
                 .stream()
                 .map(c -> CouponDTO.from(c, orderDAO.existsByCouponId(em, c.getId())))
                 .toList());

@@ -15,7 +15,7 @@
     <c:choose>
         <c:when test="${empty coupons}">
             <section class="empty-state">
-                <h2>Chưa có mã giảm giá nào</h2>
+                <h2>${pageNumber gt 1 ? 'Trang này không có mã giảm giá' : 'Chưa có mã giảm giá nào'}</h2>
                 <p class="text-secondary">Tạo mã giảm giá theo phần trăm hoặc số tiền cố định cho khách hàng.</p>
                 <a class="btn btn-primary" href="<c:url value='/admin/coupons/new'/>">Tạo mã giảm giá</a>
             </section>
@@ -94,4 +94,5 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <t:admin-pagination path="/admin/coupons"/>
 </t:layout>

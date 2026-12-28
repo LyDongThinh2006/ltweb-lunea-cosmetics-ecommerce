@@ -18,7 +18,7 @@
     <c:choose>
         <c:when test="${empty suppliers}">
             <section class="empty-state">
-                <h2>Chưa có nhà cung cấp nào</h2>
+                <h2>${pageNumber gt 1 ? 'Trang này không có nhà cung cấp' : 'Chưa có nhà cung cấp nào'}</h2>
                 <p class="text-secondary">Thêm nhà cung cấp để tạo phiếu nhập hàng vào kho LUNEA.</p>
                 <a class="btn btn-primary" href="<c:url value='/admin/suppliers/new'/>">Thêm nhà cung cấp</a>
             </section>
@@ -66,4 +66,5 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <t:admin-pagination path="/admin/suppliers"/>
 </t:layout>

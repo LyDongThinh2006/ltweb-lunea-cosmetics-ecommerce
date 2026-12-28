@@ -10,9 +10,13 @@ import java.util.Optional;
 
 public class SupplierDAO {
     public List<SupplierEntity> findAll(EntityManager em) {
+        return findPage(em, 0, Integer.MAX_VALUE);
+    }
+
+    public List<SupplierEntity> findPage(EntityManager em, int offset, int limit) {
         TypedQuery<SupplierEntity> query = em.createQuery(
                 "SELECT s FROM SupplierEntity s ORDER BY s.name ASC, s.id ASC", SupplierEntity.class);
-        return query.getResultList();
+        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
     }
 
     public Optional<SupplierEntity> findById(EntityManager em, Long id) {

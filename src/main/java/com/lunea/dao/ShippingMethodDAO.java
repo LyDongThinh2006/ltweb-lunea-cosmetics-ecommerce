@@ -40,9 +40,13 @@ public class ShippingMethodDAO {
     }
 
     public List<ShippingMethodEntity> findAll(EntityManager em) {
+        return findPage(em, 0, Integer.MAX_VALUE);
+    }
+
+    public List<ShippingMethodEntity> findPage(EntityManager em, int offset, int limit) {
         TypedQuery<ShippingMethodEntity> query = em.createQuery(
                 "SELECT s FROM ShippingMethodEntity s ORDER BY s.id ASC", ShippingMethodEntity.class);
-        return query.getResultList();
+        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
     }
 
     public boolean existsByName(EntityManager em, String name, Long excludeId) {

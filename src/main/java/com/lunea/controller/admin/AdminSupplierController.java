@@ -62,7 +62,7 @@ public final class AdminSupplierController extends BaseController {
 
     private void showList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("suppliers", supplierService.findAll());
+        AdminPagination.expose(request, "suppliers", supplierService::findPage);
         render(request, response, "admin/supplier-list");
     }
 
