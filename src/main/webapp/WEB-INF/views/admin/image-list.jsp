@@ -7,7 +7,8 @@
 <c:url var="backToProductUrl" value="/admin/products/edit">
     <c:param name="id" value="${productIdValue}"/>
 </c:url>
-<t:layout title="Quản lý ảnh sản phẩm" admin="true" activeNav="products">
+<t:layout title="Quản lý ảnh sản phẩm" admin="true" activeNav="products"
+          extraJs="/assets/js/admin-product-images.js">
     <div class="page-toolbar">
         <div>
             <p class="eyebrow">SẢN PHẨM · <c:out value="${product.name}"/></p>
@@ -27,14 +28,24 @@
 
     <section class="form-card">
         <h2 class="h3">Thêm ảnh mới</h2>
-        <form method="post" action="<c:url value='/admin/products/images/create'/>" data-submit-once novalidate>
+        <form method="post" enctype="multipart/form-data" action="<c:url value='/admin/products/images/create'/>" data-submit-once novalidate>
             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
             <input type="hidden" name="productId" value="${fn:escapeXml(productIdValue)}">
 
             <div class="form-grid">
                 <div class="form-group span-2">
+                    <label class="form-label" for="image-file">Tải ảnh lên</label>
+                    <input id="image-file" name="image" type="file"
+                           class="form-control ${not empty errors.image ? 'is-invalid' : ''}"
+                           accept="image/jpeg,image/png,image/webp" data-max-image-bytes="${maxImageBytes}"
+                           aria-invalid="${not empty errors.image}"
+                           aria-describedby="image-file-hint${not empty errors.image ? ' image-file-error' : ''}">
+                    <small class="form-hint" id="image-file-hint">JPEG, PNG hoặc WebP. Tối đa 5 MB.</small>
+                    <small class="form-error" id="image-file-error" role="alert" ${empty errors.image ? 'hidden' : ''}><c:out value="${errors.image}"/></small>
+                </div>
+                <div class="form-group span-2">
                     <label class="form-label" for="image-url">
-                        Đường dẫn ảnh cục bộ <span class="form-required">*</span>
+                        Hoặc dùng đường dẫn ảnh cục bộ
                     </label>
                     <input
                         id="image-url"
@@ -42,7 +53,6 @@
                         name="url"
                         class="form-control ${not empty errors.url ? 'is-invalid' : ''}"
                         value="${fn:escapeXml(param.url)}"
-                        required
                         maxlength="500"
                         placeholder="/assets/images/products/serum-lavender.svg"
                     >

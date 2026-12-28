@@ -12,18 +12,25 @@ import com.lunea.exception.ValidationException;
 import com.lunea.service.ProductAdminService;
 import com.lunea.util.FlashUtil;
 import com.lunea.util.ParamsUtil;
+import com.lunea.util.ProductImageStorage;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 @WebServlet({ "/admin/products", "/admin/products/*" })
+@MultipartConfig(maxFileSize = ProductImageStorage.MAX_IMAGE_BYTES, maxRequestSize = ProductImageStorage.MAX_REQUEST_BYTES)
 public final class AdminProductController extends BaseController {
     private final ProductAdminService productAdminService = new ProductAdminService();
+    private final ProductImageStorage imageStorage = new ProductImageStorage();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -41,7 +48,7 @@ public final class AdminProductController extends BaseController {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
+            throws ServletException, IOException {
         switch (action(request)) {
             case "/create" -> createProduct(request, response);
             case "/update" -> updateProduct(request, response);
@@ -74,7 +81,7 @@ public final class AdminProductController extends BaseController {
                     // Đã có lỗi validation khác; vẫn hiển thị lại form.
                 }
             }
-            render(request, response, "admin/image-list");
+            renderImageList(request, response);
             return;
         }
         if (currentAction.startsWith("/variants/")) {
@@ -240,16 +247,48 @@ public final class AdminProductController extends BaseController {
         Long productId = parseRequiredId(request, "productId", "Mã sản phẩm không hợp lệ");
         request.setAttribute("product", productAdminService.getProductForEdit(productId));
         request.setAttribute("images", productAdminService.findImagesByProduct(productId));
+        renderImageList(request, response);
+    }
+
+    private void renderImageList(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setAttribute("maxImageBytes", ProductImageStorage.MAX_IMAGE_BYTES);
         render(request, response, "admin/image-list");
     }
 
     private void createImage(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
-        ProductImageFormDTO form = ProductImageFormDTO.from(request);
-        ValidationUtil.check(form);
-        productAdminService.addProductImage(form);
+            throws ServletException, IOException {
+        String contentType = request.getContentType();
+        Part image;
+        try {
+            image = contentType != null && contentType.toLowerCase(Locale.ROOT).startsWith("multipart/form-data")
+                    ? request.getPart("image") : null;
+        } catch (IllegalStateException failure) {
+            response.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+            return;
+        }
+        String url = ParamsUtil.trimmed(request, "url");
+        Path storedFile = null;
+        if (image != null && image.getSubmittedFileName() != null && !image.getSubmittedFileName().isBlank()) {
+            if (!url.isEmpty()) {
+                throw new ValidationException(Map.of("image", "Chỉ chọn một tệp ảnh hoặc một đường dẫn"));
+            }
+            storedFile = imageStorage.save(image);
+            url = "/media/" + storedFile.getFileName();
+        }
+        ProductImageFormDTO form;
+        try {
+            form = ProductImageFormDTO.from(request, url);
+            ValidationUtil.check(form);
+            productAdminService.addProductImage(form);
+        } catch (RuntimeException failure) {
+            if (storedFile != null) {
+                ProductImageStorage.deleteFailedUpload(storedFile, failure);
+            }
+            throw failure;
+        }
         FlashUtil.success(request, "Thêm ảnh sản phẩm thành công");
-        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + form.productId());
+        response.sendRedirect(request.getContextPath() + "/admin/products/images?productId=" + form.getProductId());
     }
 
     private void setPrimaryImage(HttpServletRequest request, HttpServletResponse response)

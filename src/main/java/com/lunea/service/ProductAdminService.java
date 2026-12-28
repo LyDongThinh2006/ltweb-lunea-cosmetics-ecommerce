@@ -322,17 +322,17 @@ public class ProductAdminService {
 
     public Long addProductImage(ProductImageFormDTO form) {
         return TransactionUtil.execute(em -> {
-            ProductEntity product = productDao.lockById(em, form.productId());
+            ProductEntity product = productDao.lockById(em, form.getProductId());
             ProductVariantEntity variant = null;
-            if (form.variantId() != null) {
-                variant = variantDao.findByIdWithProduct(em, form.variantId())
+            if (form.getVariantId() != null) {
+                variant = variantDao.findByIdWithProduct(em, form.getVariantId())
                     .orElseThrow(() -> new ValidationException(Map.of("variantId", "Biến thể không tồn tại")));
                 if (!variant.getProduct().getId().equals(product.getId())) {
                     throw new ValidationException(Map.of("variantId", "Biến thể không thuộc sản phẩm này"));
                 }
             }
 
-            List<ProductImageEntity> group = productDao.findImagesByGroup(em, product.getId(), form.variantId());
+            List<ProductImageEntity> group = productDao.findImagesByGroup(em, product.getId(), form.getVariantId());
             boolean shouldBePrimary = form.isPrimary() || group.stream().noneMatch(ProductImageEntity::isPrimary);
             if (shouldBePrimary) {
                 for (ProductImageEntity existing : group) {
@@ -343,9 +343,9 @@ public class ProductAdminService {
             ProductImageEntity image = new ProductImageEntity(
                 product,
                 variant,
-                form.url(),
+                form.getUrl(),
                 shouldBePrimary,
-                form.sortOrder()
+                form.getSortOrder()
             );
             productDao.createImage(em, image);
             em.flush();
