@@ -27,13 +27,18 @@ public class CustomerEntity extends UserEntity{
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    private CustomerEntity(String fullName, String email, String passwordHash, String phone) {
+    private CustomerEntity(String fullName, String email, String passwordHash, String phone, LocalDateTime createdAt) {
         super(fullName, email, passwordHash, phone);
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = java.util.Objects.requireNonNull(createdAt, "Thiếu thời điểm tạo tài khoản");
     }
 
     public static CustomerEntity create(String fullName, String email, String passwordHash, String phone) {
-        return new CustomerEntity(fullName, email, passwordHash, phone);
+        return create(fullName, email, passwordHash, phone, LocalDateTime.now());
+    }
+
+    public static CustomerEntity create(String fullName, String email, String passwordHash, String phone,
+                                        LocalDateTime createdAt) {
+        return new CustomerEntity(fullName, email, passwordHash, phone, createdAt);
     }
 
     public void updateProfile(String fullName, String phone, LocalDate dateOfBirth, EGender gender, SkinTypeEntity skinType) {

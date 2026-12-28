@@ -29,6 +29,9 @@ public class DataSeederConfig {
             seedCoupons(em);
             return null;
         });
+        if ("true".equalsIgnoreCase(System.getenv("LUNEA_SEED_DEMO"))) {
+            new DemoDataSeeder().run();
+        }
     }
 
     private void seedRoles(EntityManager em) {

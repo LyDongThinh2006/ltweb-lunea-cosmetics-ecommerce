@@ -1,0 +1,71 @@
+# brand|slug|category|manufacturer product name|size:demo price (VND)
+# cerave: https://www.cerave.com/skincare
+cerave|foam-cleanser|cleanser|Foaming Facial Cleanser|89 ml:169000;236 ml:285000;473 ml:399000
+cerave|hydrating-cleanser|cleanser|Hydrating Facial Cleanser|89 ml:169000;236 ml:279000;473 ml:385000
+cerave|cream-to-foam|cleanser|Hydrating Cream-to-Foam Cleanser|236 ml:325000;473 ml:445000
+cerave|foaming-oil|cleanser|Hydrating Foaming Oil Cleanser|237 ml:330000
+cerave|acne-foaming|cleanser|Acne Foaming Cream Cleanser 4%|150 ml:399000
+cerave|moisturizing-cream|moisturizer|Moisturizing Cream|56 g:179000;453 g:489000
+cerave|daily-lotion|body|Daily Moisturizing Lotion|236 ml:289000;355 ml:369000
+cerave|ultralight-gel|moisturizer|Ultra-Light Moisturizing Gel|52 ml:395000
+cerave|resurfacing-retinol|serum|Resurfacing Retinol Serum|30 ml:449000
+cerave|ha-serum|serum|Hydrating Hyaluronic Acid Serum|30 ml:435000
+# cocoon: https://www.cocoonvietnam.com/danh-muc/duong-da
+cocoon|bi-dao-micellar|remover|Nước tẩy trang bí đao|500 ml:299000;1000 ml:479000
+cocoon|hoa-hong-micellar|remover|Nước tẩy trang hoa hồng|500 ml:345000
+cocoon|hoa-hong-oil|remover|Dầu tẩy trang hoa hồng|310 ml:379000
+cocoon|bi-dao-wash|cleanser|Gel bí đao rửa mặt|140 ml:185000;310 ml:349000
+cocoon|coffee-wash|cleanser|Gel rửa mặt cà phê Đắk Lắk|140 ml:195000;310 ml:345000
+cocoon|turmeric-wash|cleanser|Sữa rửa mặt nghệ Hưng Yên|310 ml:349000
+cocoon|rose-serum|serum|Tinh chất hoa hồng|30 ml:355000
+cocoon|turmeric-serum|serum|Tinh chất nghệ Hưng Yên C22|30 ml:385000
+cocoon|lotus-sunscreen|sunscreen|Sữa chống nắng vô cơ Sen Hậu Giang|Tone up Beige 50 ml:398000
+# https://www.cocoonvietnam.com/san-pham/combo-gel-tam-bi-dao-500ml-ca-phe-dak-lak-lam-sach-da-chet-co-the-200ml
+cocoon|coffee-body|body|Cà phê Đắk Lắk làm sạch da chết cơ thể|200 ml:159000
+# bioderma: https://www.bioderma.us/en/c/all-products/sensibio.html
+# https://www.bioderma.us/en/c/all-products/atoderm.html
+# https://www.bioderma.us/en/c/all-products/sebium.html
+bioderma|sensibio-h2o|remover|Sensibio H2O|100 ml:159000;250 ml:299000;500 ml:435000
+bioderma|sensibio-foaming|cleanser|Sensibio Foaming Gel|200 ml:309000
+bioderma|sensibio-micellar-oil|remover|Sensibio Micellar Cleansing Oil|150 ml:465000
+bioderma|sensibio-ar-cream|moisturizer|Sensibio AR+ Cream|40 ml:595000
+bioderma|sebium-h2o|remover|Sébium H2O|250 ml:299000;500 ml:435000
+bioderma|sebium-foaming|cleanser|Sébium Foaming Gel|200 ml:319000
+bioderma|sebium-gel|cleanser|Sébium Exfoliating Gel|75 ml:375000
+bioderma|atoderm-intensive-balm|moisturizer|Atoderm Intensive Balm|200 ml:425000;500 ml:679000
+bioderma|atoderm-shower-oil|body|Atoderm Shower Oil|200 ml:279000;1000 ml:645000
+bioderma|atoderm-intensive-gel|body|Atoderm Intensive Foaming Gel|200 ml:299000;1000 ml:649000
+# larocheposay: https://www.laroche-posay.us/our-products
+larocheposay|toleriane-hydrating|cleanser|Toleriane Hydrating Gentle Facial Cleanser|400 ml:499000
+larocheposay|toleriane-purifying|cleanser|Toleriane Purifying Foaming Facial Wash|400 ml:499000
+larocheposay|toleriane-double|moisturizer|Toleriane Double Repair Face Moisturizer|75 ml:515000
+larocheposay|toleriane-uv|sunscreen|Toleriane Double Repair Face Moisturizer UV SPF 30|75 ml:565000
+larocheposay|effaclar-medicated|cleanser|Effaclar Medicated Acne Face Wash|200 ml:439000
+larocheposay|effaclar-gel|cleanser|Effaclar Purifying Foaming Gel|200 ml:395000;400 ml:545000
+larocheposay|lipikar-wash|body|Lipikar Wash AP+ Moisturizing Body & Face Wash|400 ml:485000
+larocheposay|lipikar-balm|body|Lipikar AP+M Triple Repair Moisturizing Cream|400 ml:625000
+larocheposay|cicaplast-balm|moisturizer|Cicaplast Baume B5+|40 ml:325000;100 ml:569000
+# https://www.larocheposay.vn/anthelios/anthelios-uvmune-400-anti-dark-spots-fluid-spf50plus
+larocheposay|anthelios-uvmune|sunscreen|Anthelios UVMune 400 Anti-Dark Spots Fluid SPF50+|50 ml:569000
+# eucerin: https://www.eucerinus.com/products
+eucerin|advanced-cream|moisturizer|Advanced Repair Cream|8 oz:335000;16 oz:495000
+eucerin|advanced-lotion|body|Advanced Repair Lotion|16.9 fl oz:445000
+eucerin|advanced-hand|body|Advanced Repair Hand Cream|2.8 oz:169000
+eucerin|advanced-cleansing|body|Advanced Cleansing Body and Face Wash|16.9 fl oz:398000
+eucerin|original-lotion|body|Original Healing Lotion|16.9 fl oz:449000
+eucerin|original-cream|moisturizer|Original Healing Cream|16 oz:469000
+eucerin|eczema-cream|body|Eczema Relief Cream|8 oz:395000
+eucerin|mineral-sun|sunscreen|Sensitive Mineral SPF 50 Sunscreen|4 fl oz:459000
+eucerin|advanced-sun|sunscreen|Advanced Hydration SPF 50 Sunscreen|5.1 fl oz:479000
+eucerin|daily-hydration|body|Daily Hydration Lotion|16.9 fl oz:359000
+# ordinary: https://theordinary.com/en-us/category/best-sellers
+ordinary|niacinamide|serum|Niacinamide 10% + Zinc 1%|30 ml:215000;60 ml:365000
+ordinary|hyaluronic|serum|Hyaluronic Acid 2% + B5 (with Ceramides)|30 ml:255000;60 ml:425000
+ordinary|glycolic|serum|Glycolic Acid 7% Exfoliating Toner|100 ml:255000;240 ml:399000
+ordinary|copper-peptides|serum|Multi-Peptide + Copper Peptides 1% Serum|30 ml:729000
+ordinary|ha-peptides|serum|Multi-Peptide + HA Serum|30 ml:489000
+ordinary|retinol-half|serum|Retinol 0.5% in Squalane|30 ml:255000
+ordinary|retinol-one|serum|Retinol 1% in Squalane|30 ml:275000
+ordinary|nmf-ha|moisturizer|Natural Moisturizing Factors + HA|30 ml:185000;100 ml:329000
+ordinary|squalane-cleanser|remover|Squalane Cleanser|50 ml:235000;150 ml:425000
+ordinary|glucoside-cleanser|cleanser|Glucoside Foaming Cleanser|150 ml:315000
