@@ -67,29 +67,24 @@ public class InventoryDAO {
 
     public List<InventoryEntity> findLowStock(EntityManager em) {
         TypedQuery<InventoryEntity> query = em.createQuery(
-                "SELECT i FROM InventoryEntity i WHERE i.quantity <= i.minThreshold ORDER BY i.quantity ASC",
+                "SELECT i FROM InventoryEntity i WHERE i.quantity < i.minThreshold ORDER BY i.quantity ASC",
                 InventoryEntity.class);
         return query.getResultList();
     }
 
     public List<InventoryEntity> findAllWithProduct(EntityManager em) {
-        return em.createQuery(
-                "SELECT i FROM InventoryEntity i "
-                    + "JOIN FETCH i.variant v "
-                    + "JOIN FETCH v.product p "
-                    + "ORDER BY p.name ASC, v.id ASC",
-                InventoryEntity.class)
-            .getResultList();
+        return findPageWithProduct(em, false, 0, Integer.MAX_VALUE);
     }
 
     public List<InventoryEntity> findLowStockWithProduct(EntityManager em) {
-        return em.createQuery(
-                "SELECT i FROM InventoryEntity i "
-                    + "JOIN FETCH i.variant v "
-                    + "JOIN FETCH v.product p "
-                    + "WHERE i.quantity <= i.minThreshold "
-                    + "ORDER BY i.quantity ASC, i.id ASC",
-                InventoryEntity.class)
-            .getResultList();
+        return findPageWithProduct(em, true, 0, Integer.MAX_VALUE);
+    }
+
+    public List<InventoryEntity> findPageWithProduct(EntityManager em, boolean lowStockOnly, int offset, int limit) {
+        String from = "SELECT i FROM InventoryEntity i JOIN FETCH i.variant v JOIN FETCH v.product p ";
+        String order = lowStockOnly ? "WHERE i.quantity < i.minThreshold ORDER BY i.quantity ASC, i.id ASC"
+                : "ORDER BY p.name ASC, v.id ASC";
+        return em.createQuery(from + order, InventoryEntity.class)
+                .setFirstResult(offset).setMaxResults(limit).getResultList();
     }
 }

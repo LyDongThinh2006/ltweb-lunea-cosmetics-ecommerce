@@ -57,7 +57,7 @@ public class InventoryEntity {
     }
 
     public boolean isLowStock() {
-        return quantity <= minThreshold;
+        return quantity < minThreshold;
     }
 
     @Override

@@ -43,14 +43,17 @@ public final class AdminInventoryController extends BaseController {
 
     @Override
     protected String fallbackPath(HttpServletRequest request) {
-        return "/admin/inventory";
+        int page = AdminPagination.pageNumber(request);
+        String path = "/admin/inventory?page=" + page;
+        return "true".equalsIgnoreCase(request.getParameter("lowStock")) ? path + "&lowStock=true" : path;
     }
 
     private void showList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         boolean lowStockOnly = "true".equalsIgnoreCase(request.getParameter("lowStock"));
         request.setAttribute("lowStockOnly", lowStockOnly);
-        request.setAttribute("inventories", inventoryService.findAll(lowStockOnly));
+        AdminPagination.expose(request, "inventories", (offset, limit) ->
+                inventoryService.findPage(lowStockOnly, offset, limit));
         render(request, response, "admin/inventory-list");
     }
 
@@ -61,7 +64,7 @@ public final class AdminInventoryController extends BaseController {
         SessionUserDTO user = (SessionUserDTO) request.getSession(false).getAttribute("user");
         inventoryService.adjust(form, user == null ? null : user.getId());
         FlashUtil.success(request, "Cập nhật tồn kho thành công");
-        response.sendRedirect(request.getContextPath() + "/admin/inventory");
+        response.sendRedirect(request.getContextPath() + fallbackPath(request));
     }
 
     private static String action(HttpServletRequest request) {

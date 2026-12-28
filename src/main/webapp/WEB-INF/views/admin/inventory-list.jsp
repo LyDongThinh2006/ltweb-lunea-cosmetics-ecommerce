@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<t:layout title="Quản lý tồn kho" admin="true" activeNav="inventory">
+<t:layout title="Quản lý tồn kho" admin="true" activeNav="inventory" extraCss="/assets/css/admin-operations.css">
     <div class="page-toolbar">
         <div>
             <p class="eyebrow">KHO HÀNG</p>
@@ -28,7 +28,11 @@
     <c:choose>
         <c:when test="${empty inventories}">
             <section class="empty-state">
-                <h2><c:out value="${lowStockOnly ? 'Không có sản phẩm dưới ngưỡng cảnh báo' : 'Chưa có dữ liệu tồn kho'}"/></h2>
+                <c:choose>
+                    <c:when test="${pageNumber gt 1}"><h2>Trang này không có dữ liệu tồn kho</h2></c:when>
+                    <c:when test="${lowStockOnly}"><h2>Không có sản phẩm dưới ngưỡng cảnh báo</h2></c:when>
+                    <c:otherwise><h2>Chưa có dữ liệu tồn kho</h2></c:otherwise>
+                </c:choose>
                 <p class="text-secondary">Khi tạo biến thể sản phẩm mới, bản ghi tồn kho sẽ được khởi tạo tự động.</p>
             </section>
         </c:when>
@@ -52,35 +56,41 @@
                                 <td data-label="Biến thể"><c:out value="${item.variantName}"/></td>
                                 <td data-label="Trạng thái">
                                     <c:choose>
+                                        <c:when test="${item.quantity eq 0}">
+                                            <span class="badge badge-danger">Hết hàng</span>
+                                        </c:when>
                                         <c:when test="${item.lowStock}">
-                                            <span class="badge badge-danger">Dưới ngưỡng (${item.quantity}/${item.minThreshold})</span>
+                                            <span class="badge badge-danger">Dưới ngưỡng</span>
+                                        </c:when>
+                                        <c:when test="${item.quantity eq item.minThreshold}">
+                                            <span class="badge">Bằng ngưỡng</span>
                                         </c:when>
                                         <c:otherwise>
-                                            <span class="badge badge-success">Đủ hàng (${item.quantity}/${item.minThreshold})</span>
+                                            <span class="badge badge-success">Đủ hàng</span>
                                         </c:otherwise>
                                     </c:choose>
+                                    <p class="caption">Tồn <c:out value="${item.quantity}"/> · Ngưỡng <c:out value="${item.minThreshold}"/></p>
                                 </td>
                                 <td data-label="Điều chỉnh tồn kho">
                                     <form method="post" action="<c:url value='/admin/inventory/adjust'/>"
-                                          class="table-actions" data-submit-once>
+                                          class="inventory-adjust-form" data-submit-once>
                                         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                         <input type="hidden" name="id" value="${item.id}">
                                         <input type="hidden" name="version" value="${item.version}">
-                                        <input type="number" name="quantity" min="0" required
-                                               class="form-control" style="width: 90px;"
-                                               value="${param.id == item.id && param.quantity != null ? fn:escapeXml(param.quantity) : item.quantity}"
-                                               aria-label="Số lượng tồn của ${fn:escapeXml(item.sku)}"
-                                               title="Số lượng tồn">
-                                        <input type="number" name="minThreshold" min="0" required
-                                               class="form-control" style="width: 85px;"
-                                               value="${param.id == item.id && param.minThreshold != null ? fn:escapeXml(param.minThreshold) : item.minThreshold}"
-                                               aria-label="Ngưỡng cảnh báo của ${fn:escapeXml(item.sku)}"
-                                               title="Ngưỡng cảnh báo">
-                                        <input type="text" name="reason" required maxlength="255"
-                                               class="form-control" style="min-width: 160px;"
-                                               placeholder="Lý do điều chỉnh..."
-                                               value="${param.id == item.id && param.reason != null ? fn:escapeXml(param.reason) : ''}"
-                                               aria-label="Lý do điều chỉnh ${fn:escapeXml(item.sku)}">
+                                        <input type="hidden" name="page" value="${pageNumber}">
+                                        <input type="hidden" name="lowStock" value="${lowStockOnly}">
+                                        <label for="inventory-quantity-${item.id}">Số lượng tồn mới</label>
+                                        <input id="inventory-quantity-${item.id}" type="number" name="quantity" min="0"
+                                               class="form-control" required
+                                               value="${param.id eq item.id && not empty errors ? fn:escapeXml(param.quantity) : item.quantity}">
+                                        <label for="inventory-threshold-${item.id}">Ngưỡng cảnh báo</label>
+                                        <input id="inventory-threshold-${item.id}" type="number" name="minThreshold" min="0"
+                                               class="form-control" required
+                                               value="${param.id eq item.id && not empty errors ? fn:escapeXml(param.minThreshold) : item.minThreshold}">
+                                        <label for="inventory-reason-${item.id}">Lý do điều chỉnh</label>
+                                        <input id="inventory-reason-${item.id}" type="text" name="reason" maxlength="255"
+                                               class="form-control" required
+                                               value="${param.id eq item.id && not empty errors ? fn:escapeXml(param.reason) : ''}">
                                         <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
                                     </form>
                                 </td>
@@ -91,4 +101,5 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <t:admin-pagination path="/admin/inventory" lowStock="${lowStockOnly}"/>
 </t:layout>

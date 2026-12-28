@@ -16,12 +16,14 @@ public class InventoryService {
     private final InventoryDAO inventoryDAO = new InventoryDAO();
 
     public List<InventoryRowDTO> findAll(boolean lowStockOnly) {
-        return TransactionUtil.readSnapshot(em -> {
-            List<InventoryEntity> items = lowStockOnly
-                    ? inventoryDAO.findLowStockWithProduct(em)
-                    : inventoryDAO.findAllWithProduct(em);
-            return items.stream().map(InventoryRowDTO::from).toList();
-        });
+        return findPage(lowStockOnly, 0, Integer.MAX_VALUE);
+    }
+
+    public List<InventoryRowDTO> findPage(boolean lowStockOnly, int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> inventoryDAO.findPageWithProduct(em, lowStockOnly, offset, limit)
+                .stream()
+                .map(InventoryRowDTO::from)
+                .toList());
     }
 
     public void adjust(InventoryAdjustFormDTO form, Long employeeId) {
