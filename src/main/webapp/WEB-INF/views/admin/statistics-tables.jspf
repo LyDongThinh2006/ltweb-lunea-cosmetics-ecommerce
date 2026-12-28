@@ -1,0 +1,70 @@
+<section class="la-panel ls-products">
+    <div class="la-panel-head">
+        <div><h2>Sản phẩm bán chạy</h2><p>Đơn hoàn tất · Số lượng bán và doanh thu sau giảm giá.</p></div>
+        <div class="ls-product-controls">
+            <label class="ls-select"><span>Xếp hạng theo</span>
+                <select form="statistics-query" name="sort" data-report-option>
+                    <option value="sold" ${query.sort eq 'sold' ? 'selected' : ''}>Số lượng bán ròng</option>
+                    <option value="revenue" ${query.sort eq 'revenue' ? 'selected' : ''}>Doanh thu thuần</option>
+                </select>
+            </label>
+            <span class="ls-product-count"><c:choose><c:when test="${hasData}"><t:statistics-value value="${stats.units}"/> sản phẩm đã bán</c:when><c:otherwise>Chưa có dữ liệu bán hàng</c:otherwise></c:choose></span>
+        </div>
+    </div>
+    <c:choose>
+        <c:when test="${not empty stats.products}">
+            <div class="la-table-wrap">
+                <table class="la-table">
+                    <thead><tr><th scope="col">Hạng</th><th scope="col">Sản phẩm</th><th scope="col">SL bán ròng</th><th scope="col">Tỷ trọng SL</th><th scope="col">Doanh thu thuần</th></tr></thead>
+                    <tbody>
+                        <c:forEach var="product" items="${stats.products}" varStatus="position">
+                            <c:set var="share" value="${product.count * 100.0 / stats.units}"/>
+                            <tr>
+                                <td data-label="Hạng"><span class="ls-rank ${position.first ? 'first' : ''}">${position.count}</span></td>
+                                <td data-label="Sản phẩm"><div class="ls-product-identity"><strong class="ls-product-name"><c:out value="${product.label}"/></strong><small class="ls-brand"><c:out value="${product.detail}"/></small></div></td>
+                                <td data-label="SL bán ròng"><t:statistics-value value="${product.count}"/></td>
+                                <td data-label="Tỷ trọng SL"><div class="ls-share"><div class="la-track" aria-hidden="true"><div style="width:${share}%"></div></div><span><t:statistics-value value="${share}" kind="percent"/></span></div></td>
+                                <td data-label="Doanh thu thuần"><strong><t:statistics-value value="${product.revenue}" kind="money"/></strong></td>
+                            </tr>
+                        </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </c:when>
+        <c:otherwise><t:statistics-empty>Không có sản phẩm bán trong kỳ.</t:statistics-empty></c:otherwise>
+    </c:choose>
+</section>
+<section class="la-panel ls-coupons">
+    <div class="la-panel-head"><div><h2>Hiệu quả mã giảm giá</h2><p>Chỉ tính mã được áp dụng cho đơn hoàn tất; không phải lợi nhuận hoặc doanh thu tăng thêm</p></div></div>
+    <c:choose>
+        <c:when test="${stats.completed gt 0}">
+            <div class="ls-coupon-metrics">
+                <div><span>Đơn dùng mã</span><strong><t:statistics-value value="${stats.couponOrders}"/></strong></div>
+                <div><span>Tỷ lệ sử dụng</span><strong><t:statistics-value value="${stats.couponOrders * 100.0 / stats.completed}" kind="percent"/></strong></div>
+                <div><span>Tổng giảm giá</span><strong><t:statistics-value value="${stats.discounts}" kind="money"/></strong></div>
+                <div><span>Doanh thu thuần đơn dùng mã</span><strong><t:statistics-value value="${stats.couponRevenue}" kind="money"/></strong></div>
+            </div>
+            <c:choose>
+                <c:when test="${not empty stats.coupons}">
+                    <div class="la-table-wrap">
+                        <table class="la-table">
+                            <thead><tr><th scope="col">Mã</th><th scope="col">Đơn hoàn tất</th><th scope="col">Giảm giá</th><th scope="col">Doanh thu thuần</th></tr></thead>
+                            <tbody>
+                                <c:forEach var="coupon" items="${stats.coupons}">
+                                    <tr>
+                                        <td data-label="Mã"><strong class="ls-coupon-code"><c:out value="${coupon.label}"/></strong></td>
+                                        <td data-label="Đơn hoàn tất"><t:statistics-value value="${coupon.count}"/></td>
+                                        <td data-label="Giảm giá"><t:statistics-value value="${coupon.discount}" kind="money"/></td>
+                                        <td data-label="Doanh thu thuần"><t:statistics-value value="${coupon.revenue}" kind="money"/></td>
+                                    </tr>
+                                </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </c:when>
+                <c:otherwise><p class="ls-note">Không có mã giảm giá được sử dụng trong kỳ.</p></c:otherwise>
+            </c:choose>
+        </c:when>
+        <c:otherwise><t:statistics-empty>Chưa có đơn hoàn tất.</t:statistics-empty></c:otherwise>
+    </c:choose>
+</section>

@@ -17,6 +17,8 @@
                ${activeNav eq 'dashboard' ? 'aria-current="page"' : ''} href="<c:url value='/admin/dashboard'/>">Tổng quan</a>
 
             <c:if test="${role == 'ADMIN' or role == 'SALES'}">
+                <a class="admin-nav-link ${activeNav eq 'statistics' ? 'is-active' : ''}"
+                   ${activeNav eq 'statistics' ? 'aria-current="page"' : ''} href="<c:url value='/admin/statistics'/>"><t:statistics-icon name="chart" size="15"/> Thống kê</a>
                 <p class="admin-nav-group">Hàng hóa</p>
                 <a class="admin-nav-link ${activeNav == 'brands' ? 'is-active' : ''}"
                    ${activeNav eq 'brands' ? 'aria-current="page"' : ''} href="<c:url value='/admin/brands'/>">Thương hiệu</a>
