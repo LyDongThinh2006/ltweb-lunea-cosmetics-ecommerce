@@ -75,6 +75,12 @@ public class OrderEntity {
 
     public static OrderEntity create(String code, CustomerEntity customer, AddressEntity address,
                                      ShippingMethodEntity shippingMethod, EOrderStatus initial, String note) {
+        return create(code, customer, address, shippingMethod, initial, note, LocalDateTime.now());
+    }
+
+    public static OrderEntity create(String code, CustomerEntity customer, AddressEntity address,
+                                     ShippingMethodEntity shippingMethod, EOrderStatus initial, String note,
+                                     LocalDateTime createdAt) {
         if (code == null || code.isBlank() || code.length() > 30) {
             throw new BusinessException("Mã đơn hàng không hợp lệ");
         }
@@ -100,7 +106,7 @@ public class OrderEntity {
         order.orderCode = code;
         order.status = initial;
         order.note = note;
-        order.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        order.createdAt = Objects.requireNonNull(createdAt, "Thiếu thời điểm đặt hàng").truncatedTo(ChronoUnit.MICROS);
         return order;
     }
 

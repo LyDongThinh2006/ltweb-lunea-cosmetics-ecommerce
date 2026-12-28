@@ -21,7 +21,11 @@ public class CouponService {
     private final OrderDAO orderDAO = new OrderDAO();
 
     public List<CouponDTO> findAll() {
-        return TransactionUtil.readSnapshot(em -> couponDAO.findAll(em)
+        return findPage(0, Integer.MAX_VALUE);
+    }
+
+    public List<CouponDTO> findPage(int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> couponDAO.findPage(em, offset, limit)
                 .stream()
                 .map(c -> CouponDTO.from(c, orderDAO.existsByCouponId(em, c.getId())))
                 .toList());
@@ -37,6 +41,7 @@ public class CouponService {
 
     public Long create(CouponFormDTO form) {
         validateBusinessFields(form);
+        validateFixedAmount(form);
         return TransactionUtil.execute(em -> {
             if (couponDAO.existsByCode(em, form.getCode(), null)) {
                 throw new ValidationException(Map.of("code", "Mã giảm giá đã tồn tại"));
@@ -79,6 +84,7 @@ public class CouponService {
                 coupon.updateReferenced(form.getUsageLimit(), form.isActive());
                 return null;
             }
+            validateFixedAmount(form);
             if (couponDAO.existsByCode(em, form.getCode(), id)) {
                 throw new ValidationException(Map.of("code", "Mã giảm giá đã tồn tại"));
             }
@@ -117,6 +123,13 @@ public class CouponService {
         }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
+        }
+    }
+
+    private static void validateFixedAmount(CouponFormDTO form) {
+        if (form.getDiscountType() == EDiscountType.FIXED_AMOUNT && form.getDiscountValue() != null
+                && form.getDiscountValue().stripTrailingZeros().scale() > 0) {
+            throw new ValidationException(Map.of("discountValue", "Giá trị giảm cố định phải là số nguyên đồng"));
         }
     }
 }

@@ -15,7 +15,10 @@
     <c:choose>
         <c:when test="${empty shippingMethods}">
             <section class="empty-state">
-                <h2>Chưa có phương thức vận chuyển nào</h2>
+                <c:choose>
+                    <c:when test="${pageNumber gt 1}"><h2>Trang này không có phương thức vận chuyển</h2></c:when>
+                    <c:otherwise><h2>Chưa có phương thức vận chuyển nào</h2></c:otherwise>
+                </c:choose>
                 <p class="text-secondary">Thêm phương thức giao hàng để khách có thể đặt đơn.</p>
                 <a class="btn btn-primary" href="<c:url value='/admin/shipping/new'/>">Thêm phương thức</a>
             </section>
@@ -77,4 +80,5 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <t:admin-pagination path="/admin/shipping"/>
 </t:layout>

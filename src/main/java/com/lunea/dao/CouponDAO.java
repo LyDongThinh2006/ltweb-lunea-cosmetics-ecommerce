@@ -42,9 +42,13 @@ public class CouponDAO {
     }
 
     public List<CouponEntity> findAll(EntityManager em) {
+        return findPage(em, 0, Integer.MAX_VALUE);
+    }
+
+    public List<CouponEntity> findPage(EntityManager em, int offset, int limit) {
         TypedQuery<CouponEntity> query = em.createQuery(
                 "SELECT c FROM CouponEntity c ORDER BY c.id DESC", CouponEntity.class);
-        return query.getResultList();
+        return query.setFirstResult(offset).setMaxResults(limit).getResultList();
     }
 
     public boolean existsByCode(EntityManager em, String code, Long excludeId) {

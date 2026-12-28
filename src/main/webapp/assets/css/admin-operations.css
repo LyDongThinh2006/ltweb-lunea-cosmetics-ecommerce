@@ -1,0 +1,50 @@
+.inventory-adjust-form label,
+.purchase-items label {
+    display: block;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+}
+
+.inventory-adjust-form .form-control {
+    margin-bottom: var(--space-2);
+}
+
+.purchase-actions {
+    margin-top: var(--space-4);
+}
+
+.purchase-items select {
+    width: 100%;
+}
+
+@media (min-width: 48.01rem) {
+    .purchase-items label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (max-width: 48rem) {
+    .purchase-items,
+    .purchase-items tbody,
+    .purchase-items tr,
+    .purchase-items td {
+        display: block;
+    }
+
+    .purchase-items thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .purchase-items tr + tr {
+        border-top: 1px solid var(--border-subtle);
+    }
+}

@@ -26,6 +26,23 @@ public class PurchaseOrderDAO {
             .getResultList();
     }
 
+    public List<PurchaseOrderEntity> findPageWithDetails(EntityManager em, int offset, int limit) {
+        List<Long> ids = em.createQuery(
+                "SELECT p.id FROM PurchaseOrderEntity p ORDER BY p.createdAt DESC, p.id DESC", Long.class)
+                .setFirstResult(offset).setMaxResults(limit).getResultList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return em.createQuery("""
+                SELECT DISTINCT p FROM PurchaseOrderEntity p
+                JOIN FETCH p.supplier
+                JOIN FETCH p.createdBy
+                LEFT JOIN FETCH p.items
+                WHERE p.id IN :ids
+                ORDER BY p.createdAt DESC, p.id DESC
+                """, PurchaseOrderEntity.class).setParameter("ids", ids).getResultList();
+    }
+
     public Optional<PurchaseOrderEntity> findById(EntityManager em, Long id) {
         return Optional.ofNullable(em.find(PurchaseOrderEntity.class, id));
     }

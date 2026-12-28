@@ -68,7 +68,7 @@ public final class AdminShippingController extends BaseController {
 
     private void showList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("shippingMethods", shippingMethodService.findAll());
+        AdminPagination.expose(request, "shippingMethods", shippingMethodService::findPage);
         render(request, response, "admin/shipping-list");
     }
 

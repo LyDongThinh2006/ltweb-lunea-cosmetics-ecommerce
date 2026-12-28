@@ -50,7 +50,11 @@ hs_err_pid*
 
 # Local agent tooling; keep shared project run configuration
 /skills/system/
-/AGENTS.md
+/codex-skills/
+/thinh-tasks/
 
 # Murach reference books stay local; project documentation remains versioned
 /docs/[Mm]urach*.pdf
+
+# Personal study notes
+/HOC_YOUTUBE_THINH.md

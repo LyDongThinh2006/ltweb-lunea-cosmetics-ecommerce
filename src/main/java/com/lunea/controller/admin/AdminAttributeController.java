@@ -1,6 +1,7 @@
 package com.lunea.controller.admin;
 
 import com.lunea.controller.BaseController;
+import com.lunea.dto.AttributeDTO;
 import com.lunea.dto.AttributeFormDTO;
 import com.lunea.dto.AttributeValueFormDTO;
 import com.lunea.exception.BusinessException;
@@ -40,6 +41,7 @@ public final class AdminAttributeController extends BaseController {
             case "/update" -> updateAttribute(request, response);
             case "/delete" -> deleteAttribute(request, response);
             case "/values/create" -> createValue(request, response);
+            case "/values/update" -> updateValue(request, response);
             case "/values/delete" -> deleteValue(request, response);
             default -> response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -49,14 +51,16 @@ public final class AdminAttributeController extends BaseController {
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String currentAction = action(request);
-        boolean isEdit = "/update".equals(currentAction) || "/values/create".equals(currentAction);
+        boolean valueAction = currentAction.startsWith("/values/");
+        boolean isEdit = "/update".equals(currentAction) || valueAction;
         if (isEdit) {
-            Long attrId = "/values/create".equals(currentAction)
+            Long attrId = valueAction
                 ? tryParseLong(request, "attributeId")
                 : tryParseLong(request, "id");
             if (attrId != null) {
                 try {
-                    request.setAttribute("attribute", attributeService.getById(attrId));
+                    loadAttribute(request, attrId, "/values/update".equals(currentAction)
+                            ? tryParseLong(request, "id") : null);
                 } catch (NotFoundException ignored) {
                     // Đã có lỗi validation; vẫn render lại form.
                 }
@@ -100,10 +104,21 @@ public final class AdminAttributeController extends BaseController {
     private void showEditForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Long id = parseRequiredId(request, "id", "Mã thuộc tính không hợp lệ");
-        request.setAttribute("attribute", attributeService.getById(id));
+        loadAttribute(request, id, ParamsUtil.longOrNull(request, "valueId"));
         request.setAttribute("isEdit", true);
         request.setAttribute("formAction", "/admin/attributes/update");
         render(request, response, "admin/attribute-form");
+    }
+
+    private void loadAttribute(HttpServletRequest request, Long id, Long valueId) {
+        AttributeDTO attribute = attributeService.getById(id);
+        request.setAttribute("attribute", attribute);
+        if (valueId != null) {
+            request.setAttribute("editingValue", attribute.getValues().stream()
+                    .filter(value -> valueId.equals(value.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy giá trị thuộc tính")));
+        }
     }
 
     private void createAttribute(HttpServletRequest request, HttpServletResponse response)
@@ -141,7 +156,16 @@ public final class AdminAttributeController extends BaseController {
         ValidationUtil.check(form);
         attributeService.createValue(form);
         FlashUtil.success(request, "Thêm giá trị thuộc tính thành công");
-        response.sendRedirect(request.getContextPath() + "/admin/attributes/edit?id=" + form.attributeId());
+        response.sendRedirect(request.getContextPath() + "/admin/attributes/edit?id=" + form.getAttributeId());
+    }
+
+    private void updateValue(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        Long valueId = parseRequiredId(request, "id", "Mã giá trị thuộc tính không hợp lệ");
+        AttributeValueFormDTO form = AttributeValueFormDTO.from(request);
+        ValidationUtil.check(form);
+        attributeService.updateValue(valueId, form);
+        FlashUtil.success(request, "Cập nhật giá trị thuộc tính thành công");
+        response.sendRedirect(request.getContextPath() + "/admin/attributes/edit?id=" + form.getAttributeId());
     }
 
     private void deleteValue(HttpServletRequest request, HttpServletResponse response)

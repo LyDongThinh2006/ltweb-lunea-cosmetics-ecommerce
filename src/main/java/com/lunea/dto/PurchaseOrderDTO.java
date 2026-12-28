@@ -5,6 +5,7 @@ import com.lunea.entity.PurchaseOrderItemEntity;
 import com.lunea.entity.enums.EPurchaseStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -13,15 +14,23 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public final class PurchaseOrderDTO {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
+
     private final Long id;
     private final String orderCode;
     private final EPurchaseStatus status;
     private final LocalDateTime createdAt;
+    private final Long supplierId;
     private final String supplierName;
+    private final long version;
     private final String createdByName;
     private final BigDecimal totalCost;
     private final int itemCount;
     private final List<ItemDTO> items;
+
+    public String getCreatedAtLabel() {
+        return createdAt.format(DATE_FORMAT);
+    }
 
     @Getter
     @AllArgsConstructor
@@ -41,7 +50,9 @@ public final class PurchaseOrderDTO {
                 po.getOrderCode(),
                 po.getStatus(),
                 po.getCreatedAt(),
+                po.getSupplier().getId(),
                 po.getSupplier().getName(),
+                po.getVersion(),
                 po.getCreatedBy().getFullName(),
                 po.getTotalCost(),
                 po.getItems().size(),
@@ -65,7 +76,9 @@ public final class PurchaseOrderDTO {
                 po.getOrderCode(),
                 po.getStatus(),
                 po.getCreatedAt(),
+                po.getSupplier().getId(),
                 po.getSupplier().getName(),
+                po.getVersion(),
                 po.getCreatedBy().getFullName(),
                 po.getTotalCost(),
                 itemDTOs.size(),

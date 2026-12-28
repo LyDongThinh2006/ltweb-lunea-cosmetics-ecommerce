@@ -13,6 +13,12 @@ import java.util.Optional;
 import java.util.Set;
 
 public class ProductVariantDAO {
+    public List<ProductVariantEntity> findAllWithProduct(EntityManager em) {
+        return em.createQuery(
+                "SELECT v FROM ProductVariantEntity v JOIN FETCH v.product p ORDER BY p.name ASC, v.sku ASC",
+                ProductVariantEntity.class).getResultList();
+    }
+
     public Optional<ProductVariantEntity> findById(EntityManager em, Long id) {
         if (id == null) {
             return Optional.empty();

@@ -1,0 +1,72 @@
+<div class="ls-analysis-grid">
+    <section class="la-panel ls-revenue">
+        <div class="la-panel-head"><div><h2>Cơ cấu doanh thu</h2><p>Đơn hoàn tất · Không gồm phí giao hàng</p></div></div>
+        <div class="ls-revenue-rows">
+            <div><span>Doanh thu gộp</span><strong><t:statistics-value value="${hasData ? stats.gross : null}" kind="money"/></strong></div>
+            <div><span>Giảm giá</span><strong class="ls-deduction">${stats.discounts gt 0 ? '− ' : ''}<t:statistics-value value="${hasData ? stats.discounts : null}" kind="money"/></strong></div>
+            <div><span>Tiền hoàn của các đơn hủy trong kỳ</span><strong><t:statistics-value value="${hasData ? stats.refunds : null}" kind="money"/></strong></div>
+            <div class="ls-revenue-net"><span>Doanh thu thuần</span><strong><t:statistics-value value="${hasData ? stats.revenue : null}" kind="money"/></strong></div>
+        </div>
+        <c:if test="${stats.gross gt 0}">
+            <div class="ls-revenue-strip" aria-label="Tỷ trọng doanh thu thuần và giảm giá">
+                <span class="ls-revenue-segment ls-revenue-0" style="flex:${stats.revenue}"></span>
+                <span class="ls-revenue-segment ls-revenue-1" style="flex:${stats.discounts}"></span>
+            </div>
+            <div class="ls-segment-legend">
+                <span><i class="ls-revenue-0"></i>Thuần <t:statistics-value value="${stats.revenue * 100.0 / stats.gross}" kind="percent"/></span>
+                <span><i class="ls-revenue-1"></i>Giảm giá <t:statistics-value value="${stats.discounts * 100.0 / stats.gross}" kind="percent"/></span>
+            </div>
+        </c:if>
+    </section>
+
+    <section class="la-panel ls-customers">
+        <div class="la-panel-head"><div><h2>Khách hàng mới và quay lại</h2><p>Khách duy nhất, theo lịch sử đơn hoàn tất</p></div></div>
+        <c:choose>
+            <c:when test="${stats.customers gt 0}">
+                <div class="ls-status-total"><strong><t:statistics-value value="${stats.customers}"/></strong><span> khách đã mua</span></div>
+                <div class="ls-customer-strip" aria-hidden="true"><span style="flex:${stats.newCustomers}"></span><span style="flex:${stats.returningCustomers}"></span></div>
+                <div class="ls-customer-cards">
+                    <div><span><i class="ls-customer-dot customer-0"></i>Mua lần đầu trong kỳ</span><strong><t:statistics-value value="${stats.newCustomers}"/></strong><small><t:statistics-value value="${stats.newCustomers * 100.0 / stats.customers}" kind="percent"/> khách</small></div>
+                    <div><span><i class="ls-customer-dot customer-1"></i>Đã mua trước kỳ</span><strong><t:statistics-value value="${stats.returningCustomers}"/></strong><small><t:statistics-value value="${stats.returningCustomers * 100.0 / stats.customers}" kind="percent"/> khách</small></div>
+                </div>
+                <p class="ls-note">Phân loại theo ngày đặt đơn hoàn tất đầu tiên trong dữ liệu LUNEA.</p>
+            </c:when>
+            <c:otherwise><t:statistics-empty>Chưa có khách mua hàng trong kỳ.</t:statistics-empty></c:otherwise>
+        </c:choose>
+    </section>
+</div>
+<div class="ls-analysis-grid">
+    <t:statistics-breakdown title="Doanh thu theo danh mục" rows="${stats.categories}" total="${stats.revenue}"/>
+    <t:statistics-breakdown title="Doanh thu theo thương hiệu" rows="${stats.brands}" total="${stats.revenue}"/>
+</div>
+<div class="ls-analysis-grid">
+    <section class="la-panel ls-breakdown">
+        <div class="la-panel-head"><div><h2>Phương thức thanh toán</h2><p>Tỷ trọng trên số đơn hoàn tất, mỗi đơn một phương thức</p></div></div>
+        <c:choose>
+            <c:when test="${stats.completed gt 0}">
+                <div class="ls-bar-list">
+                    <c:forEach var="payment" items="${stats.payments}">
+                        <c:set var="share" value="${payment.count * 100.0 / stats.completed}"/>
+                        <div class="ls-bar-item">
+                            <div class="ls-bar-label"><strong><c:out value="${payment.label}"/></strong><strong><t:statistics-value value="${payment.count}"/> đơn</strong></div>
+                            <div class="ls-bar-track" aria-hidden="true"><span style="width:${share}%"></span></div>
+                            <div class="ls-bar-caption"><span><t:statistics-value value="${payment.revenue}" kind="money"/> thuần</span><span><t:statistics-value value="${share}" kind="percent"/></span></div>
+                        </div>
+                    </c:forEach>
+                </div>
+            </c:when>
+            <c:otherwise><t:statistics-empty>Chưa có đơn hoàn tất.</t:statistics-empty></c:otherwise>
+        </c:choose>
+    </section>
+    <section class="la-panel ls-refund-detail">
+        <div class="la-panel-head">
+            <div><h2>Hoàn tiền của các đơn trong kỳ</h2><p>Không tính theo ngày phát sinh giao dịch hoàn</p></div>
+            <span class="ls-filter-icon"><t:statistics-icon name="receipt" size="20"/></span>
+        </div>
+        <div class="ls-refund-amount"><t:statistics-value value="${hasData ? stats.refunds : null}" kind="money"/></div>
+        <div class="ls-quality">
+            <div><span>Đơn có hoàn tiền</span><strong><t:statistics-value value="${hasData ? stats.refundedOrders : null}"/></strong></div>
+            <div><span>Tỷ lệ trên đơn hủy</span><strong><t:statistics-value value="${stats.canceled gt 0 ? stats.refundedOrders * 100.0 / stats.canceled : null}" kind="percent"/></strong></div>
+        </div>
+    </section>
+</div>

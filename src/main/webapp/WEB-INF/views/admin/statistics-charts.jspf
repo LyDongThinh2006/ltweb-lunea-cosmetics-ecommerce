@@ -1,0 +1,98 @@
+<div class="ls-chart-grid">
+    <section class="la-panel ls-trend">
+        <div class="la-panel-head">
+            <div>
+                <h2>Xu hướng kinh doanh</h2>
+                <p>${report.grouping eq 'week' ? 'Theo tuần' : report.grouping eq 'month' ? 'Theo tháng' : 'Theo ngày'} đặt hàng · ${query.metric eq 'revenue' ? 'VND' : 'Đơn hàng'}</p>
+            </div>
+            <div class="ls-chart-tabs" role="group" aria-label="Chỉ số biểu đồ">
+                <button form="statistics-query" type="submit" name="chooseMetric" value="revenue" class="${query.metric eq 'revenue' ? 'active' : ''}" aria-pressed="${query.metric eq 'revenue'}">Doanh thu</button>
+                <button form="statistics-query" type="submit" name="chooseMetric" value="completed" class="${query.metric eq 'completed' ? 'active' : ''}" aria-pressed="${query.metric eq 'completed'}">Đơn hàng</button>
+            </div>
+        </div>
+        <div class="ls-trend-controls">
+            <label class="ls-select"><span>Nhóm thời gian</span>
+                <select form="statistics-query" name="groupBy" data-report-option>
+                    <option value="auto" ${query.groupBy eq 'auto' ? 'selected' : ''}>Tự động</option>
+                    <option value="day" ${query.groupBy eq 'day' ? 'selected' : ''}>Theo ngày</option>
+                    <option value="week" ${query.groupBy eq 'week' ? 'selected' : ''}>Theo tuần</option>
+                    <option value="month" ${query.groupBy eq 'month' ? 'selected' : ''}>Theo tháng</option>
+                </select>
+            </label>
+            <c:if test="${report.grouping ne 'day'}">
+                <label class="ls-select"><span>Cách hiển thị</span>
+                    <select form="statistics-query" name="basis" data-report-option>
+                        <option value="total" ${not daily ? 'selected' : ''}>Tổng theo nhóm</option>
+                        <option value="daily" ${daily ? 'selected' : ''}>Bình quân/ngày</option>
+                    </select>
+                </label>
+            </c:if>
+        </div>
+        <c:choose>
+            <c:when test="${hasData}">
+                <c:set var="showMoney" value="${query.metric eq 'revenue'}"/>
+                <c:set var="trendValue" value="${showMoney ? stats.revenue : stats.completed}"/>
+                <div class="ls-chart-summary">
+                    <strong><t:statistics-value value="${daily ? trendValue / report.range.days : trendValue}" kind="${showMoney ? 'money' : 'number'}"/></strong>
+                    <span>${showMoney ? 'Doanh thu thuần' : 'Đơn hoàn thành'} ${daily ? 'bình quân/ngày' : 'trong kỳ'}</span>
+                </div>
+                <div class="ls-chart" data-stat-chart data-money="${showMoney}" data-daily="${daily}" role="group"
+                     aria-label="${showMoney ? 'Biểu đồ doanh thu thuần' : 'Biểu đồ đơn hàng hoàn thành'}"
+                     aria-describedby="statistics-chart-data">
+                    <svg aria-label="${showMoney ? 'Doanh thu theo kỳ' : 'Số đơn theo kỳ'}" role="img"></svg>
+                    <div class="ls-chart-tooltip" aria-hidden="true" hidden></div>
+                </div>
+                <c:if test="${report.partialBuckets}"><p class="ls-note">* Nhóm đầu hoặc cuối chưa đủ tuần/tháng. Chọn Bình quân/ngày để so sánh các nhóm có số ngày khác nhau.</p></c:if>
+                <details class="ls-chart-data" id="statistics-chart-data">
+                    <summary>Xem số liệu biểu đồ</summary>
+                    <div class="la-table-wrap">
+                        <table class="la-table">
+                            <thead><tr><th scope="col">Kỳ</th><th scope="col">Số ngày</th><th scope="col">${daily ? 'Thuần/ngày' : 'Doanh thu thuần'}</th><th scope="col">${daily ? 'Đơn/ngày' : 'Đơn hoàn thành'}</th></tr></thead>
+                            <tbody>
+                                <c:forEach var="period" items="${report.periods}">
+                                    <tr data-chart-value="${showMoney ? (daily ? period.dailyRevenue : period.revenue) : (daily ? period.dailyCompleted : period.completed)}"
+                                        data-chart-label="${period.label}" data-chart-range="<c:out value='${period.range.label}'/>"
+                                        data-chart-days="${period.range.days}" data-partial="${period.partial}">
+                                        <td data-label="Kỳ"><c:out value="${period.range.label}"/>${period.partial ? ' *' : ''}</td>
+                                        <td data-label="Số ngày">${period.range.days}</td>
+                                        <td data-label="${daily ? 'Thuần/ngày' : 'Doanh thu thuần'}"><t:statistics-value value="${daily ? period.dailyRevenue : period.revenue}" kind="money"/></td>
+                                        <td data-label="${daily ? 'Đơn/ngày' : 'Đơn hoàn thành'}"><t:statistics-value value="${daily ? period.dailyCompleted : period.completed}"/></td>
+                                    </tr>
+                                </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </c:when>
+            <c:otherwise><t:statistics-empty>Thử chọn 7, 30 hoặc 90 ngày để xem dữ liệu.</t:statistics-empty></c:otherwise>
+        </c:choose>
+    </section>
+
+    <section class="la-panel ls-status">
+        <div class="la-panel-head"><div><h2>Trạng thái đơn hàng</h2><p>Tổng số đơn đặt trong kỳ</p></div></div>
+        <div class="ls-status-total"><strong><t:statistics-value value="${hasData ? stats.orders : null}"/></strong><span> đơn hàng</span></div>
+        <c:choose>
+            <c:when test="${hasData}">
+                <div class="ls-status-strip" aria-hidden="true">
+                    <c:forEach var="status" items="${stats.statuses}">
+                        <c:if test="${status.count gt 0}"><span class="ls-status-fill ${fn:toLowerCase(status.key)}" style="flex:${status.count}"></span></c:if>
+                    </c:forEach>
+                </div>
+                <div class="ls-status-list">
+                    <c:forEach var="status" items="${stats.statuses}">
+                        <div>
+                            <span class="ls-status-dot ${fn:toLowerCase(status.key)}" aria-hidden="true"></span><span><c:out value="${status.label}"/></span>
+                            <strong><t:statistics-value value="${status.count}"/></strong>
+                            <small><t:statistics-value value="${status.count * 100.0 / stats.orders}" kind="percent"/></small>
+                        </div>
+                    </c:forEach>
+                </div>
+            </c:when>
+            <c:otherwise><t:statistics-empty>Không có đơn hàng.</t:statistics-empty></c:otherwise>
+        </c:choose>
+        <div class="ls-quality">
+            <div><span>Tỷ lệ hủy đơn</span><strong><t:statistics-value value="${hasData ? stats.canceled * 100.0 / stats.orders : null}" kind="percent"/></strong><small>${hasData ? stats.canceled : '—'} / ${hasData ? stats.orders : '—'} đơn</small></div>
+            <div><span>Tỷ lệ đơn hoàn tiền</span><strong><t:statistics-value value="${stats.canceled gt 0 ? stats.refundedOrders * 100.0 / stats.canceled : null}" kind="percent"/></strong><small>${stats.refundedOrders} / ${stats.canceled} đơn hủy</small></div>
+        </div>
+    </section>
+</div>

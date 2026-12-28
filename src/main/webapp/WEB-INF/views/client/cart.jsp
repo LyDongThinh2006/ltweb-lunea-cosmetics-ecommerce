@@ -19,7 +19,16 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page">Giỏ hàng</span>
         </nav>
-        <h1 id="cart-title">Giỏ hàng của bạn</h1>
+        <div class="cart-heading">
+            <span class="storefront-kicker">THE BEAUTY BAG</span>
+            <h1 id="cart-title">Giỏ hàng của bạn</h1>
+            <p class="cart-muted">
+                <c:choose>
+                    <c:when test="${guestCartView}">Giỏ vãng lai · Đăng nhập để thanh toán.</c:when>
+                    <c:otherwise>Kiểm tra sản phẩm và số lượng trước khi thanh toán.</c:otherwise>
+                </c:choose>
+            </p>
+        </div>
 
         <c:if test="${not empty errors.variantId}">
             <p class="cart-error" role="alert"><c:out value="${errors.variantId}"/></p>
@@ -31,8 +40,10 @@
         <c:choose>
             <c:when test="${empty cart.lines}">
                 <div class="cart-panel cart-empty">
+                    <span class="cart-empty-moon" aria-hidden="true">☾</span>
                     <h2>Giỏ hàng đang trống</h2>
-                    <a class="cart-button" href="${fn:escapeXml(productsUrl)}">Tiếp tục mua sắm</a>
+                    <p class="cart-muted">Thêm một chút dịu dàng vào chu trình làm đẹp của bạn.</p>
+                    <a class="cart-button storefront-button" href="${fn:escapeXml(productsUrl)}">Tiếp tục mua sắm</a>
                 </div>
             </c:when>
             <c:otherwise>

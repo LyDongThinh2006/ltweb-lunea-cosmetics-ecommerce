@@ -70,7 +70,7 @@ public final class AdminCouponController extends BaseController {
 
     private void showList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("coupons", couponService.findAll());
+        AdminPagination.expose(request, "coupons", couponService::findPage);
         render(request, response, "admin/coupon-list");
     }
 

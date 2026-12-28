@@ -14,7 +14,7 @@
     <c:choose>
         <c:when test="${empty purchases}">
             <section class="empty-state">
-                <h2>Chưa có phiếu nhập nào</h2>
+                <h2>${pageNumber gt 1 ? 'Trang này không có phiếu nhập' : 'Chưa có phiếu nhập nào'}</h2>
                 <p class="text-secondary">Tạo phiếu nhập hàng từ nhà cung cấp để bổ sung tồn kho.</p>
                 <a class="btn btn-primary" href="<c:url value='/admin/purchases/new'/>">Tạo phiếu nhập</a>
             </section>
@@ -27,6 +27,7 @@
                             <th scope="col">Mã phiếu</th>
                             <th scope="col">Nhà cung cấp</th>
                             <th scope="col">Người tạo</th>
+                            <th scope="col">Ngày lập</th>
                             <th scope="col">Số dòng</th>
                             <th scope="col">Tổng tiền</th>
                             <th scope="col">Trạng thái</th>
@@ -42,11 +43,12 @@
                                 <td data-label="Mã phiếu"><code><strong><c:out value="${po.orderCode}"/></strong></code></td>
                                 <td data-label="Nhà cung cấp"><c:out value="${po.supplierName}"/></td>
                                 <td data-label="Người tạo"><c:out value="${po.createdByName}"/></td>
+                                <td data-label="Ngày lập"><c:out value="${po.createdAtLabel}"/></td>
                                 <td data-label="Số dòng">${po.itemCount}</td>
                                 <td data-label="Tổng tiền"><fmt:formatNumber value="${po.totalCost}" pattern="#,##0"/> đ</td>
                                 <td data-label="Trạng thái">
                                     <span class="badge ${po.status == 'RECEIVED' ? 'badge-success' : (po.status == 'CANCELED' ? 'badge-danger' : '')}">
-                                        <c:out value="${po.status}"/>
+                                        <c:out value="${po.status.label}"/>
                                     </span>
                                 </td>
                                 <td data-label="Thao tác">
@@ -59,4 +61,5 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <t:admin-pagination path="/admin/purchases"/>
 </t:layout>

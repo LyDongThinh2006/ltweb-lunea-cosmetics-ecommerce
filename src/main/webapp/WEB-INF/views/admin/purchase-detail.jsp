@@ -15,10 +15,11 @@
         <div class="form-grid">
             <div><strong>Nhà cung cấp:</strong> <c:out value="${purchase.supplierName}"/></div>
             <div><strong>Người tạo:</strong> <c:out value="${purchase.createdByName}"/></div>
+            <div><strong>Ngày lập:</strong> <c:out value="${purchase.createdAtLabel}"/></div>
             <div>
                 <strong>Trạng thái:</strong>
                 <span class="badge ${purchase.status == 'RECEIVED' ? 'badge-success' : (purchase.status == 'CANCELED' ? 'badge-danger' : '')}">
-                    <c:out value="${purchase.status}"/>
+                    <c:out value="${purchase.status.label}"/>
                 </span>
             </div>
             <div>
@@ -29,6 +30,8 @@
 
         <div class="table-actions" style="margin-top: 1rem;">
             <c:if test="${purchase.status == 'DRAFT'}">
+                <c:url var="editUrl" value="/admin/purchases/edit"><c:param name="id" value="${purchase.id}"/></c:url>
+                <a class="btn btn-outline" href="${editUrl}">Sửa phiếu nháp</a>
                 <form method="post" action="<c:url value='/admin/purchases/order'/>" data-submit-once>
                     <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                     <input type="hidden" name="id" value="${purchase.id}">

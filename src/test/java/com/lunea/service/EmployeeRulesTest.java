@@ -73,6 +73,6 @@ class EmployeeRulesTest {
         assertTrue(tooManyBytes.getErrors().containsKey("initialPassword"));
 
         assertDoesNotThrow(
-            () -> PasswordUtil.validateRawPassword("initialPassword", "Lunea2026"));
+            () -> PasswordUtil.validateRawPassword("initialPassword", "Lunea2026!"));
     }
 }

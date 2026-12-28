@@ -7,12 +7,14 @@ import com.lunea.dto.AttributeValueFormDTO;
 import com.lunea.entity.ProductAttributeEntity;
 import com.lunea.entity.ProductAttributeValueEntity;
 import com.lunea.exception.BusinessException;
+import com.lunea.exception.NotFoundException;
 import com.lunea.exception.ValidationException;
 import com.lunea.util.TransactionUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.hibernate.exception.ConstraintViolationException;
 
 public class AttributeService {
@@ -100,14 +102,37 @@ public class AttributeService {
     public Long createValue(AttributeValueFormDTO form) {
         try {
             return TransactionUtil.execute(em -> {
-                ProductAttributeEntity attribute = attributeDao.requireAttributeById(em, form.attributeId());
-                if (attributeDao.existsValue(em, form.attributeId(), form.value())) {
+                ProductAttributeEntity attribute = attributeDao.lockAttributeById(em, form.getAttributeId());
+                if (attributeDao.existsValue(em, form.getAttributeId(), form.getValue())) {
                     throw duplicateValueError();
                 }
-                ProductAttributeValueEntity value = new ProductAttributeValueEntity(attribute, form.value());
+                ProductAttributeValueEntity value = new ProductAttributeValueEntity(attribute, form.getValue());
                 attributeDao.createValue(em, value);
                 em.flush();
                 return value.getId();
+            });
+        } catch (RuntimeException failure) {
+            if (isConstraintViolation(failure)) {
+                throw duplicateValueError();
+            }
+            throw failure;
+        }
+    }
+
+    public void updateValue(Long valueId, AttributeValueFormDTO form) {
+        try {
+            TransactionUtil.execute(em -> {
+                ProductAttributeEntity attribute = attributeDao.lockAttributeById(em, form.getAttributeId());
+                ProductAttributeValueEntity value = attributeDao.requireValueById(em, valueId);
+                if (!Objects.equals(value.getAttribute().getId(), attribute.getId())) {
+                    throw new NotFoundException("Không tìm thấy giá trị thuộc tính");
+                }
+                if (!value.getValue().equalsIgnoreCase(form.getValue())
+                        && attributeDao.existsValue(em, attribute.getId(), form.getValue())) {
+                    throw duplicateValueError();
+                }
+                value.update(form.getValue());
+                return null;
             });
         } catch (RuntimeException failure) {
             if (isConstraintViolation(failure)) {

@@ -1,19 +1,35 @@
+<nav class="account-breadcrumb" aria-label="Đường dẫn">
+    <a href="<c:url value='/home'/>">Trang chủ</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Tài khoản</span>
+</nav>
+<label class="account-mobile-navigation" hidden>
+    Tài khoản của tôi
+    <select data-account-navigation>
+        <option value="<c:url value='/account/profile'/>" ${activeTab eq 'profile' ? 'selected' : ''}>Hồ sơ cá nhân</option>
+        <option value="<c:url value='/account/password'/>" ${activeTab eq 'password' ? 'selected' : ''}>Đổi mật khẩu</option>
+        <option value="<c:url value='/account/addresses'/>" ${activeTab eq 'addresses' ? 'selected' : ''}>Sổ địa chỉ</option>
+        <option value="<c:url value='/account/wishlist'/>" ${activeTab eq 'wishlist' ? 'selected' : ''}>Sản phẩm yêu thích</option>
+        <option value="<c:url value='/account/orders'/>" ${activeTab eq 'orders' ? 'selected' : ''}>Đơn hàng của tôi</option>
+    </select>
+</label>
 <aside class="lu-account-sidebar">
     <div class="lu-account-user">
-        <strong><c:out value="${sessionScope.user.fullName}"/></strong>
-        <span class="text-secondary">Tài khoản khách hàng</span>
+        <span class="storefront-kicker">MY LUNEA</span>
+        <strong>Tài khoản của tôi</strong>
+        <span class="text-secondary"><c:out value="${empty requestScope.profile ? sessionScope.user.fullName : requestScope.profile.email}"/></span>
     </div>
     <nav class="lu-account-nav" aria-label="Tài khoản">
         <a class="${activeTab == 'profile' ? 'is-active' : ''}"
-           ${activeTab eq 'profile' ? 'aria-current="page"' : ''} href="<c:url value='/account/profile'/>">Hồ sơ cá nhân</a>
+           ${activeTab eq 'profile' ? 'aria-current="page"' : ''} href="<c:url value='/account/profile'/>">Hồ sơ cá nhân<span aria-hidden="true">›</span></a>
         <a class="${activeTab == 'password' ? 'is-active' : ''}"
-           ${activeTab eq 'password' ? 'aria-current="page"' : ''} href="<c:url value='/account/password'/>">Đổi mật khẩu</a>
+           ${activeTab eq 'password' ? 'aria-current="page"' : ''} href="<c:url value='/account/password'/>">Đổi mật khẩu<span aria-hidden="true">›</span></a>
         <a class="${activeTab == 'addresses' ? 'is-active' : ''}"
-           ${activeTab eq 'addresses' ? 'aria-current="page"' : ''} href="<c:url value='/account/addresses'/>">Sổ địa chỉ</a>
+           ${activeTab eq 'addresses' ? 'aria-current="page"' : ''} href="<c:url value='/account/addresses'/>">Sổ địa chỉ<span aria-hidden="true">›</span></a>
         <a class="${activeTab == 'wishlist' ? 'is-active' : ''}"
-           ${activeTab eq 'wishlist' ? 'aria-current="page"' : ''} href="<c:url value='/account/wishlist'/>">Sản phẩm yêu thích</a>
+           ${activeTab eq 'wishlist' ? 'aria-current="page"' : ''} href="<c:url value='/account/wishlist'/>">Sản phẩm yêu thích<span aria-hidden="true">›</span></a>
         <a class="${activeTab == 'orders' ? 'is-active' : ''}"
-           ${activeTab eq 'orders' ? 'aria-current="page"' : ''} href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
+           ${activeTab eq 'orders' ? 'aria-current="page"' : ''} href="<c:url value='/account/orders'/>">Đơn hàng của tôi<span aria-hidden="true">›</span></a>
     </nav>
     <form method="post" action="<c:url value='/auth/logout'/>">
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">

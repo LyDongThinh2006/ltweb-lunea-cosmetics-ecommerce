@@ -14,7 +14,11 @@ public class SupplierService {
     private final SupplierDAO supplierDAO = new SupplierDAO();
 
     public List<SupplierDTO> findAll() {
-        return TransactionUtil.readSnapshot(em -> supplierDAO.findAll(em)
+        return findPage(0, Integer.MAX_VALUE);
+    }
+
+    public List<SupplierDTO> findPage(int offset, int limit) {
+        return TransactionUtil.readSnapshot(em -> supplierDAO.findPage(em, offset, limit)
                 .stream()
                 .map(SupplierDTO::from)
                 .toList());

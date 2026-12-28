@@ -66,13 +66,13 @@ Service `postgres` phải ở trạng thái chạy, sau đó chuyển sang `heal
 |---|---|
 | Host | `localhost` |
 | Port | `5432` |
-| Database | `lunea_db` |
+| Database | `ltweb_lunea_db` |
 | User | `lunea` |
 | Password | `lunea123` |
-| JDBC URL | `jdbc:postgresql://localhost:5432/lunea_db` |
+| JDBC URL | `jdbc:postgresql://localhost:5432/ltweb_lunea_db` |
 
 Có thể dùng các giá trị trên để kết nối bằng DBeaver hoặc pgAdmin, nhưng không bắt buộc cài các công cụ này.
-Docker tạo database rỗng; hiện chưa có Entity nên Tomcat chỉ mở kết nối Hibernate, chưa tạo bảng hoặc seed dữ liệu. Khi triển khai Entity, Hibernate sẽ tạo bảng từ mapping.
+Docker tạo database khi khởi tạo volume. Hibernate dùng DataSource `jdbc/lunea` của Tomcat để tạo các bảng catalog, khách và giỏ đã đăng ký trong `persistence.xml`.
 
 **Dừng database:** nhấn **Ctrl+C** tại terminal đang chạy Compose. Dữ liệu vẫn nằm trong named volume và được dùng lại lần chạy sau.
 Dùng `docker compose up`, không dùng `docker compose run` một mình vì lệnh `run` cần tên service.
@@ -87,9 +87,12 @@ mvn clean verify
 
 Hoặc chạy **Lifecycle → clean**, sau đó **Lifecycle → verify** trong Maven Tool Window.
 Kết quả mong đợi: **`BUILD SUCCESS`**, có file **`target/lunea.war`**.
-Lệnh này chạy 3 test nền tảng. Hiện chưa có integration test database.
+Lệnh này chạy các unit test. Để kiểm tra DataSource, khởi động Tomcat với PostgreSQL theo các bước tiếp theo.
 
 ## 4. Cấu hình Smart Tomcat trong IntelliJ
+
+Sau khi Maven tải dependency, chép `~/.m2/repository/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.jar`
+vào thư mục `lib/` của Tomcat 10.1 được chọn. Tomcat cần driver này để tạo DataSource trong `src/main/webapp/META-INF/context.xml`.
 
 ### Cách A — dùng cấu hình LUNEA có sẵn
 
@@ -120,10 +123,59 @@ Nếu IDE đặt tên module khác khi import Maven, chọn module thực tế c
 **Deployment directory phải là `src/main/webapp` của bản clone hiện tại.** Không chọn thư mục gốc repository, `src/main/java` hoặc thư mục của một bản project cũ.
 Đây là nguyên nhân đã từng gây lỗi 404 trong nhóm.
 
-Nếu cấu hình cũ có `DB_URL`, `DB_USER`, `DB_PASSWORD`, xóa chúng để `JpaConfig` dùng mặc định đã khớp với Compose.
+Các giá trị mặc định trong `META-INF/context.xml` khớp với Compose. Để ghi đè bằng biến môi trường
+`DB_URL`, `DB_USER`, `DB_PASSWORD`, thêm VM option dưới đây. Cấu hình `LUNEA` có sẵn VM option này.
+
+```text
+-Dorg.apache.tomcat.util.digester.PROPERTY_SOURCE=org.apache.tomcat.util.digester.EnvironmentPropertySource
+```
+
+Khi chạy bằng `catalina.sh`, có thể đặt VM option đó trong `CATALINA_OPTS`.
 Chạy HTTP local nên không đặt `SESSION_COOKIE_SECURE=true`; để trống hoặc đặt `false`.
 
 Nhấn **Apply → OK**.
+
+### Cấu hình chuyển khoản thủ công
+
+Để hiện lựa chọn chuyển khoản ở checkout, đặt đủ ba biến sau trong **Environment variables**
+của cấu hình Smart Tomcat hoặc trong môi trường chạy `catalina.sh`, sau đó khởi động lại Tomcat.
+
+| Biến | Giá trị do nhóm cung cấp |
+|---|---|
+| `LUNEA_BANK_NAME` | Tên ngân hàng nhận tiền |
+| `LUNEA_BANK_ACCOUNT_NUMBER` | Số tài khoản nhận tiền |
+| `LUNEA_BANK_ACCOUNT_HOLDER` | Tên chủ tài khoản |
+
+Khi thiếu một biến, checkout chỉ hiện COD. Sau khi đặt đơn chuyển khoản, khách xem số tiền và
+nội dung chuyển trên chi tiết đơn. SALES/ADMIN đối chiếu giao dịch rồi xác nhận ở **Bán hàng → Thanh toán**.
+
+### Email đặt lại mật khẩu và thư mục ảnh
+
+- Đặt `SMTP_USER` và `SMTP_PASS` trong môi trường chạy Tomcat để gửi OTP đặt lại mật khẩu.
+  Mặc định ứng dụng dùng `smtp.gmail.com`, cổng `587` và STARTTLS.
+- Ảnh tải lên được lưu mặc định ở thư mục `lunea-media` dưới `CATALINA_BASE`. Có thể đặt
+  `LUNEA_MEDIA_DIR` trỏ đến thư mục lưu trữ lâu dài bên ngoài WAR. Tomcat cần quyền đọc và ghi tại đó.
+
+### Bộ dữ liệu nghiệp vụ demo
+
+Trỏ `DB_URL`, `DB_USER` và `DB_PASSWORD` tới database dành cho demo. Trong cấu hình chạy
+Tomcat hoặc phần Environment của dịch vụ Render, đặt `LUNEA_SEED_DEMO=true` và
+`LUNEA_DEMO_PASSWORD` là một mật khẩu bạn tự chọn, dài 8–64 ký tự, tối đa 72 byte UTF-8,
+có chữ hoa, chữ số và ký tự đặc biệt. Tài khoản ADMIN dùng `ADMIN_PASSWORD` như thường lệ.
+
+Khi khởi động, ứng dụng nạp 60 sản phẩm, 84 biến thể, 30 khách, 300 đơn trải trong sáu tháng,
+320 bản ghi thanh toán COD/chuyển khoản và 10 phiếu nhập. Các tài khoản đăng nhập bằng
+`LUNEA_DEMO_PASSWORD` là `khach01@demo.lunea.example`, `sales@demo.lunea.example` và
+`warehouse@demo.lunea.example`. Chỉ dùng các tài khoản này trên bản demo.
+
+Danh mục và nguồn hãng nằm trong [catalog.txt](../src/main/resources/demo/catalog.txt).
+Giá, người dùng, nhà cung cấp và giao dịch là dữ liệu mô phỏng. Ảnh minh họa theo nhóm sản phẩm
+nằm trong WAR. Seeder chạy một lần trên mỗi database demo. Sau lần chạy đầu có thể bỏ
+`LUNEA_SEED_DEMO` khỏi cấu hình để tắt việc nạp lúc khởi động.
+
+Đo kích thước database demo trong công cụ PostgreSQL bằng
+`SELECT pg_size_pretty(pg_database_size(current_database()));`.
+Nếu dùng Render Postgres Free, xuất bản sao dữ liệu trước ngày database hết hạn.
 
 ## 5. Chạy và kiểm tra trang web
 
@@ -136,8 +188,8 @@ Nhấn **Apply → OK**.
    - **http://localhost:8080/lunea/home**
 
 Trang hiện tại có logo LUNEA, tiêu đề **“Chăm sóc làn da theo cách của bạn.”**.
-Đây là trang chủ tĩnh qua Controller → JSP/JSTL; chưa có luồng truy vấn nghiệp vụ.
-Hiện chưa có đăng nhập, danh sách sản phẩm, giỏ hàng hoặc checkout.
+Dùng tài khoản khách để kiểm tra giỏ và checkout với dữ liệu mẫu. Tài khoản SALES/ADMIN có thể mở
+**Bán hàng → Thanh toán** từ trang quản trị.
 
 Nếu đã đổi context path hoặc cổng Tomcat, URL phải đổi tương ứng.
 Với cấu hình `/lunea`, không mở URL cũ `/CosmeticStoreManagement/`.
@@ -168,7 +220,8 @@ Không cần xóa container hoặc volume sau mỗi lần chạy. Khi sửa Java
 | Lỗi tải image / kết nối Docker Hub | Kiểm tra mạng, thử lại. Nếu đã có image `postgres:16`, có thể chạy `docker compose up --pull never`. |
 | Cổng `5432` bị chiếm | Kiểm tra PostgreSQL hoặc container khác đang chạy. Dừng dịch vụ trùng cổng; nếu đổi cổng Compose thì JDBC URL cũng phải đổi theo. |
 | `password authentication failed` | Kiểm tra biến DB cũ trong Run Configuration. Nếu volume được tạo bằng mật khẩu cũ, đổi cấu hình Compose không tự thay mật khẩu đã lưu trong PostgreSQL. |
-| `Connection refused` hoặc Hikari không kết nối được | PostgreSQL chưa sẵn sàng, đang dừng, hoặc địa chỉ/cổng DB không đúng. Kiểm tra `docker compose ps` và log Compose. |
+| `Connection refused` | PostgreSQL chưa sẵn sàng, đang dừng, hoặc địa chỉ/cổng DB không đúng. Kiểm tra `docker compose ps` và log Compose. |
+| `Cannot load JDBC driver class 'org.postgresql.Driver'` | Kiểm tra JAR PostgreSQL trong `lib/` của đúng Tomcat rồi khởi động lại. |
 | HTTP 404 tại `/CosmeticStoreManagement/` | Với cấu hình nhóm, dùng `/lunea/home`; kiểm tra context path. |
 | HTTP 404 dù URL đúng | Kiểm tra Deployment directory là `src/main/webapp` của project hiện tại. Đọc log xem ứng dụng có lỗi startup hay không; Tomcat chạy không có nghĩa ứng dụng đã chạy thành công. |
 | `Context [...] startup failed` | Tìm lỗi gốc trước dòng này trong console hoặc Tomcat Localhost Log: lỗi DB, dependency hoặc mapping. |

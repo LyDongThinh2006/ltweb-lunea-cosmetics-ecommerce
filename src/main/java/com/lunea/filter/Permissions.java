@@ -23,11 +23,13 @@ public final class Permissions {
                     || matches(path, "/account/wishlist");
         }
         if ("ADMIN".equals(role)) {
-            return "/admin/dashboard".equals(path) || matchesAny(path, SALES_MODULES)
+            return "/admin/dashboard".equals(path) || "/admin/statistics".equals(path)
+                    || matchesAny(path, SALES_MODULES)
                     || matchesAny(path, WAREHOUSE_MODULES) || matchesAny(path, ADMIN_MODULES);
         }
         if ("SALES".equals(role)) {
-            return "/admin/dashboard".equals(path) || matchesAny(path, SALES_MODULES);
+            return "/admin/dashboard".equals(path) || "/admin/statistics".equals(path)
+                    || matchesAny(path, SALES_MODULES);
         }
         if ("WAREHOUSE".equals(role)) {
             return "/admin/dashboard".equals(path) || matchesAny(path, WAREHOUSE_MODULES);

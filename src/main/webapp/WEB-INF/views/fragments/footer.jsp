@@ -1,5 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:choose>
+<c:when test="${not adminLayout}">
+    <%@ include file="storefront-footer.jspf" %>
+</c:when>
+<c:otherwise>
 <footer class="site-footer">
     <div class="container footer-grid">
         <div class="footer-brand">
@@ -56,3 +61,5 @@
         </div>
     </div>
 </footer>
+</c:otherwise>
+</c:choose>

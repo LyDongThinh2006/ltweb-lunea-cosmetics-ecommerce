@@ -35,7 +35,7 @@
                               aria-invalid="${not empty errors.newPassword}"
                               aria-describedby="pw-new-rule${not empty errors.newPassword ? ' pw-new-error' : ''}">
                     </div>
-                    <p class="lu-pass-rule" id="pw-new-rule">8–64 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số (tối đa 72 byte UTF-8).</p>
+                    <p class="lu-pass-rule" id="pw-new-rule">8–64 ký tự, có ít nhất 1 chữ hoa, 1 chữ số và 1 ký tự đặc biệt như !, @, # (tối đa 72 byte UTF-8).</p>
                     <c:if test="${not empty errors.newPassword}">
                         <span class="lu-error-text" id="pw-new-error"><c:out value="${errors.newPassword}"/></span>
                     </c:if>

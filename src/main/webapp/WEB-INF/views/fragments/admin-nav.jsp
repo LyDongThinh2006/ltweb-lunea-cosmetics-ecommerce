@@ -1,14 +1,15 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="role" value="${sessionScope.user.role}"/>
 <aside class="admin-sidebar">
     <details data-admin-menu open>
         <summary>Menu quản trị</summary>
         <div class="admin-sidebar-header">
-            <p class="eyebrow">QUẢN TRỊ LUNEA</p>
-            <c:if test="${not empty role}">
-                <p class="caption">Vai trò: <strong><c:out value="${role}"/></strong></p>
-            </c:if>
+            <a class="admin-workspace-logo" href="<c:url value='/admin/dashboard'/>" aria-label="LUNEA Workspace">
+                <t:storefront-icon name="moon" size="34"/>
+                <span>LUNEA<small>WORKSPACE</small></span>
+            </a>
         </div>
 
         <nav class="admin-nav" aria-label="Điều hướng quản trị">
@@ -16,12 +17,14 @@
                ${activeNav eq 'dashboard' ? 'aria-current="page"' : ''} href="<c:url value='/admin/dashboard'/>">Tổng quan</a>
 
             <c:if test="${role == 'ADMIN' or role == 'SALES'}">
+                <a class="admin-nav-link ${activeNav eq 'statistics' ? 'is-active' : ''}"
+                   ${activeNav eq 'statistics' ? 'aria-current="page"' : ''} href="<c:url value='/admin/statistics'/>"><t:statistics-icon name="chart" size="15"/> Thống kê</a>
                 <p class="admin-nav-group">Hàng hóa</p>
                 <a class="admin-nav-link ${activeNav == 'brands' ? 'is-active' : ''}"
                    ${activeNav eq 'brands' ? 'aria-current="page"' : ''} href="<c:url value='/admin/brands'/>">Thương hiệu</a>
 
                 <a class="admin-nav-link ${activeNav eq 'products' ? 'is-active' : ''}"
-                   ${activeNav eq 'products' ? 'aria-current="page"' : ''} href="<c:url value='/admin/products'/>">Sản phẩm và biến thể</a>
+                   ${activeNav eq 'products' ? 'aria-current="page"' : ''} href="<c:url value='/admin/products'/>">Sản phẩm</a>
                 <a class="admin-nav-link ${activeNav eq 'categories' ? 'is-active' : ''}"
                    ${activeNav eq 'categories' ? 'aria-current="page"' : ''} href="<c:url value='/admin/categories'/>">Danh mục</a>
                 <a class="admin-nav-link ${activeNav eq 'attributes' ? 'is-active' : ''}"
@@ -39,11 +42,11 @@
             </c:if>
 
             <c:if test="${role == 'ADMIN' or role == 'WAREHOUSE'}">
-                <p class="admin-nav-group">Kho &amp; Nhập hàng</p>
+                <p class="admin-nav-group">Kho hàng</p>
                 <a class="admin-nav-link ${activeNav eq 'inventory' ? 'is-active' : ''}"
                    ${activeNav eq 'inventory' ? 'aria-current="page"' : ''} href="<c:url value='/admin/inventory'/>">Tồn kho</a>
                 <a class="admin-nav-link ${activeNav eq 'purchases' ? 'is-active' : ''}"
-                   ${activeNav eq 'purchases' ? 'aria-current="page"' : ''} href="<c:url value='/admin/purchases'/>">Phiếu nhập hàng</a>
+                   ${activeNav eq 'purchases' ? 'aria-current="page"' : ''} href="<c:url value='/admin/purchases'/>">Phiếu nhập</a>
                 <a class="admin-nav-link ${activeNav eq 'suppliers' ? 'is-active' : ''}"
                    ${activeNav eq 'suppliers' ? 'aria-current="page"' : ''} href="<c:url value='/admin/suppliers'/>">Nhà cung cấp</a>
             </c:if>

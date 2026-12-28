@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Set;
 
 public final class CsrfFilter implements Filter {
@@ -25,7 +26,21 @@ public final class CsrfFilter implements Filter {
         if (!SAFE_METHODS.contains(method)) {
             String expected = sessionToken(req.getSession(false));
             String supplied = req.getHeader("X-CSRF-Token");
-            if (supplied == null) supplied = req.getParameter("_csrf");
+            if (supplied == null) {
+                String contentType = req.getContentType();
+                if (contentType != null && contentType.toLowerCase(Locale.ROOT).startsWith("multipart/form-data")) {
+                    try {
+                        req.getParts();
+                    } catch (IllegalStateException failure) {
+                        resp.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+                        return;
+                    } catch (ServletException failure) {
+                        resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                        return;
+                    }
+                }
+                supplied = req.getParameter("_csrf");
+            }
             if (!CsrfUtil.matches(expected, supplied)) {
                 resp.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;

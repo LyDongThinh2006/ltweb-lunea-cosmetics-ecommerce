@@ -49,7 +49,7 @@
                     <label class="form-label" for="ship-fee">
                         Phí cơ bản (VNĐ) <span class="form-required">*</span>
                     </label>
-                    <input id="ship-fee" type="number" name="baseFee" min="0" step="1000" required
+                    <input id="ship-fee" type="number" name="baseFee" min="0" step="1" required
                            class="form-control ${not empty errors.baseFee ? 'is-invalid' : ''}"
                            value="${fn:escapeXml(feeValue)}"
                            ${isEdit and shippingMethod.referenced ? 'readonly' : ''}
