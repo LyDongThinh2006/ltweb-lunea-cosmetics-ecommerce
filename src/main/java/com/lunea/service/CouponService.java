@@ -41,6 +41,7 @@ public class CouponService {
 
     public Long create(CouponFormDTO form) {
         validateBusinessFields(form);
+        validateFixedAmount(form);
         return TransactionUtil.execute(em -> {
             if (couponDAO.existsByCode(em, form.getCode(), null)) {
                 throw new ValidationException(Map.of("code", "Mã giảm giá đã tồn tại"));
@@ -83,6 +84,7 @@ public class CouponService {
                 coupon.updateReferenced(form.getUsageLimit(), form.isActive());
                 return null;
             }
+            validateFixedAmount(form);
             if (couponDAO.existsByCode(em, form.getCode(), id)) {
                 throw new ValidationException(Map.of("code", "Mã giảm giá đã tồn tại"));
             }
@@ -121,6 +123,13 @@ public class CouponService {
         }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
+        }
+    }
+
+    private static void validateFixedAmount(CouponFormDTO form) {
+        if (form.getDiscountType() == EDiscountType.FIXED_AMOUNT && form.getDiscountValue() != null
+                && form.getDiscountValue().stripTrailingZeros().scale() > 0) {
+            throw new ValidationException(Map.of("discountValue", "Giá trị giảm cố định phải là số nguyên đồng"));
         }
     }
 }

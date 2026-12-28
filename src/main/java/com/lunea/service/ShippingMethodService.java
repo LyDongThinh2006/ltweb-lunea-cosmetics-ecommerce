@@ -37,6 +37,7 @@ public class ShippingMethodService {
     }
 
     public Long create(ShippingMethodFormDTO form) {
+        validateWholeFee(form);
         return TransactionUtil.execute(em -> {
             if (shippingMethodDAO.existsByName(em, form.getName(), null)) {
                 throw new ValidationException(Map.of("name", "Tên phương thức vận chuyển đã tồn tại"));
@@ -65,6 +66,7 @@ public class ShippingMethodService {
                 method.setActive(form.isActive());
                 return null;
             }
+            validateWholeFee(form);
             if (shippingMethodDAO.existsByName(em, form.getName(), id)) {
                 throw new ValidationException(Map.of("name", "Tên phương thức vận chuyển đã tồn tại"));
             }
@@ -80,5 +82,11 @@ public class ShippingMethodService {
             method.setActive(!method.isActive());
             return null;
         });
+    }
+
+    private static void validateWholeFee(ShippingMethodFormDTO form) {
+        if (form.getBaseFee() != null && form.getBaseFee().stripTrailingZeros().scale() > 0) {
+            throw new ValidationException(Map.of("baseFee", "Phí vận chuyển phải là số nguyên đồng"));
+        }
     }
 }

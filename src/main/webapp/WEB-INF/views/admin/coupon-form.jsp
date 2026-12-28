@@ -99,7 +99,7 @@
                     <label class="form-label" for="coupon-min">
                         Đơn tối thiểu (VNĐ) <span class="form-required">*</span>
                     </label>
-                    <input id="coupon-min" type="number" name="minOrderValue" step="1000" min="0" required
+                    <input id="coupon-min" type="number" name="minOrderValue" step="1" min="0" required
                            class="form-control ${not empty errors.minOrderValue ? 'is-invalid' : ''}"
                            value="${fn:escapeXml(minValue)}"
                            ${isEdit and coupon.referenced ? 'readonly' : ''}
