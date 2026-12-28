@@ -13,7 +13,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${title}"/> | LUNEA</title>
+    <link rel="icon" type="image/svg+xml" href="<c:url value='/assets/images/lunea-mark.svg'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/app.css'/>">
+    <c:if test="${not admin}">
+        <link rel="stylesheet" href="<c:url value='/assets/css/storefront.css?v=20261228'/>">
+    </c:if>
+    <c:if test="${admin}">
+        <link rel="stylesheet" href="<c:url value='/assets/css/admin-shell.css'/>">
+    </c:if>
     <c:if test="${not empty extraCss}">
         <link rel="stylesheet" href="<c:url value='${extraCss}'/>">
     </c:if>
@@ -21,23 +28,15 @@
 <body class="${admin ? 'is-admin-page' : 'is-client-page'}">
     <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 
-    <jsp:include page="/WEB-INF/views/fragments/header.jsp"/>
-
-    <c:if test="${not empty requestScope.flash}">
-        <div class="container flash-wrap">
-            <div class="alert alert-${requestScope.flash.type}"
-                 role="${requestScope.flash.type eq 'danger' ? 'alert' : 'status'}" data-alert>
-                <span class="alert-text"><c:out value="${requestScope.flash.message}"/></span>
-                <button type="button" class="alert-close" data-dismiss-alert aria-label="Đóng thông báo">&times;</button>
-            </div>
-        </div>
-    </c:if>
-
     <c:choose>
         <c:when test="${admin}">
-            <div class="site-main">
-                <div class="container admin-shell">
-                    <jsp:include page="/WEB-INF/views/fragments/admin-nav.jsp"/>
+            <div class="site-main admin-shell">
+                <jsp:include page="/WEB-INF/views/fragments/admin-nav.jsp"/>
+                <div class="admin-workspace">
+                    <jsp:include page="/WEB-INF/views/fragments/header.jsp">
+                        <jsp:param name="workspaceTitle" value="${title}"/>
+                    </jsp:include>
+                    <%@ include file="/WEB-INF/views/fragments/flash.jspf" %>
                     <main id="main-content" class="admin-content" tabindex="-1">
                         <jsp:doBody/>
                     </main>
@@ -45,13 +44,14 @@
             </div>
         </c:when>
         <c:otherwise>
+            <jsp:include page="/WEB-INF/views/fragments/header.jsp"/>
+            <%@ include file="/WEB-INF/views/fragments/flash.jspf" %>
             <main id="main-content" class="site-main" tabindex="-1">
                 <jsp:doBody/>
             </main>
+            <jsp:include page="/WEB-INF/views/fragments/footer.jsp"/>
         </c:otherwise>
     </c:choose>
-
-    <jsp:include page="/WEB-INF/views/fragments/footer.jsp"/>
 
     <script src="<c:url value='/assets/js/app.js'/>" defer></script>
     <c:if test="${not empty extraJs}">

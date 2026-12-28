@@ -45,10 +45,13 @@
     const navToggle = document.querySelector("[data-nav-toggle]");
     const mobileNav = document.getElementById("mobile-nav");
     if (navToggle && mobileNav) {
-        const narrow = window.matchMedia("(max-width: 820px)");
+        const narrow = window.matchMedia("(max-width: 900px)");
+        const disclosures = mobileNav.querySelectorAll("details");
+        const closeDisclosures = () => disclosures.forEach((details) => { details.open = false; });
         const setMenu = (open) => {
             mobileNav.hidden = !open;
             navToggle.setAttribute("aria-expanded", String(open));
+            if (!open) closeDisclosures();
         };
         const syncMenu = () => setMenu(!narrow.matches);
         navToggle.hidden = false;
@@ -57,7 +60,12 @@
 
         navToggle.addEventListener("click", () => {
             setMenu(mobileNav.hidden);
-            if (!mobileNav.hidden) mobileNav.querySelector("a")?.focus();
+            if (!mobileNav.hidden) mobileNav.querySelector("[data-nav-close]")?.focus();
+        });
+
+        mobileNav.querySelector("[data-nav-close]")?.addEventListener("click", () => {
+            setMenu(false);
+            navToggle.focus();
         });
 
         mobileNav.addEventListener("click", (event) => {
@@ -71,7 +79,16 @@
             if (event.key === "Escape" && narrow.matches && !mobileNav.hidden) {
                 setMenu(false);
                 navToggle.focus();
+            } else if (event.key === "Escape") {
+                const open = mobileNav.querySelector("details[open]");
+                if (open?.contains(document.activeElement)) {
+                    closeDisclosures();
+                    open.querySelector("summary")?.focus();
+                }
             }
+        });
+        document.addEventListener("click", (event) => {
+            if (!mobileNav.contains(event.target)) closeDisclosures();
         });
     }
 
@@ -93,7 +110,7 @@
 
     const adminMenu = document.querySelector("[data-admin-menu]");
     if (adminMenu) {
-        const narrow = window.matchMedia("(max-width: 820px)");
+        const narrow = window.matchMedia("(max-width: 980px)");
         const syncMenu = () => { adminMenu.open = !narrow.matches; };
         syncMenu();
         narrow.addEventListener("change", syncMenu);

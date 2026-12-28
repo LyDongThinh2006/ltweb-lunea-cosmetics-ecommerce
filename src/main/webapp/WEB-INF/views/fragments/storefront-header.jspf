@@ -1,0 +1,124 @@
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="storeUser" value="${sessionScope.user}"/>
+<c:set var="canShop" value="${empty storeUser or storeUser.customer}"/>
+<c:set var="navCategories" value="${not empty requestScope.categories ? requestScope.categories : requestScope.featuredCategories}"/>
+<c:set var="navBrands" value="${requestScope.brands}"/>
+<c:set var="navSkinTypes" value="${requestScope.skinTypes}"/>
+
+<div class="storefront-announce">BEAUTY IN EVERY PHASE <span>·</span> Tỏa sáng theo cách của riêng bạn.</div>
+<header class="storefront-header" id="site-header">
+    <div class="container storefront-top">
+        <button type="button" class="storefront-action storefront-menu-toggle" data-nav-toggle
+                aria-expanded="false" aria-controls="mobile-nav" aria-label="Mở menu" hidden>
+            <t:storefront-icon name="menu" size="20"/>
+        </button>
+        <a class="storefront-logo" href="<c:url value='/home'/>" aria-label="LUNEA – Trang chủ">
+            <t:storefront-icon name="moon" size="44"/>
+            <span>LUNEA</span>
+        </a>
+
+        <form class="storefront-search" method="get" action="<c:url value='/products'/>" role="search">
+            <label class="sr-only" for="header-keyword">Tìm sản phẩm, thương hiệu</label>
+            <input type="search" id="header-keyword" name="keyword" maxlength="120"
+                   placeholder="Tìm sản phẩm, thương hiệu…" value="<c:out value='${param.keyword}'/>">
+            <button class="storefront-action" type="submit" aria-label="Tìm kiếm">
+                <t:storefront-icon name="search" size="20"/>
+            </button>
+        </form>
+
+        <div class="storefront-actions">
+            <c:choose>
+                <c:when test="${empty storeUser}">
+                    <a class="storefront-action storefront-account" href="<c:url value='/auth/login'/>">
+                        <t:storefront-icon name="user" size="20"/>
+                        <span>Tài khoản</span>
+                    </a>
+                </c:when>
+                <c:otherwise>
+                    <details class="account-menu storefront-account" data-account-menu>
+                        <summary class="storefront-action" aria-label="Tài khoản">
+                            <t:storefront-icon name="user" size="20"/>
+                            <span>Tài khoản</span>
+                        </summary>
+                        <div class="account-dropdown">
+                            <c:if test="${storeUser.customer}">
+                                <a class="dropdown-item" href="<c:url value='/account/profile'/>">Hồ sơ của tôi</a>
+                                <a class="dropdown-item" href="<c:url value='/account/addresses'/>">Sổ địa chỉ</a>
+                                <a class="dropdown-item" href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
+                                <a class="dropdown-item" href="<c:url value='/account/wishlist'/>">Danh sách yêu thích</a>
+                            </c:if>
+                            <form method="post" action="<c:url value='/auth/logout'/>">
+                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                                <button type="submit" class="dropdown-item dropdown-item-danger">Đăng xuất</button>
+                            </form>
+                        </div>
+                    </details>
+                </c:otherwise>
+            </c:choose>
+
+            <c:if test="${canShop}">
+                <a class="storefront-action" href="<c:url value='/account/wishlist'/>" aria-label="Yêu thích" title="Yêu thích">
+                    <t:storefront-icon name="heart" size="20"/>
+                </a>
+                <a class="storefront-action storefront-bag" href="<c:url value='/cart'/>"
+                   aria-label="Giỏ hàng ${empty cartQuantity ? 0 : cartQuantity}">
+                    <t:storefront-icon name="bag" size="20"/>
+                    <span>Giỏ hàng</span>
+                    <b id="cart-count"><c:out value="${empty cartQuantity ? 0 : cartQuantity}"/></b>
+                </a>
+            </c:if>
+        </div>
+    </div>
+
+    <nav class="storefront-nav" id="mobile-nav" aria-label="Điều hướng cửa hàng">
+        <div class="storefront-menu-heading">
+            <a class="storefront-logo" href="<c:url value='/home'/>" aria-label="LUNEA – Trang chủ">
+                <t:storefront-icon name="moon" size="44"/>
+                <span>LUNEA</span>
+            </a>
+            <button type="button" class="storefront-action" data-nav-close aria-label="Đóng menu">
+                <t:storefront-icon name="close" size="20"/>
+            </button>
+        </div>
+        <a href="<c:url value='/products'/>">Tất cả sản phẩm<t:storefront-icon name="arrow" size="20"/></a>
+        <details name="storefront-catalog-nav">
+            <summary>Chăm sóc da<t:storefront-icon name="chevron" size="14"/></summary>
+            <div class="storefront-nav-links">
+                <t:storefront-filter-links options="${navCategories}" parameter="categoryId"
+                    fallback="/home#categories-title" fallbackLabel="Mua sắm theo danh mục"/>
+            </div>
+        </details>
+        <a href="<c:url value='/products'><c:param name='keyword' value='Trang điểm'/></c:url>">Trang điểm<t:storefront-icon name="arrow" size="20"/></a>
+        <details name="storefront-catalog-nav">
+            <summary>Thương hiệu<t:storefront-icon name="chevron" size="14"/></summary>
+            <div class="storefront-nav-links">
+                <t:storefront-filter-links options="${navBrands}" parameter="brandId"
+                    fallback="/home#brands-title" fallbackLabel="Khám phá thương hiệu"/>
+            </div>
+        </details>
+        <details name="storefront-catalog-nav">
+            <summary>Loại da<t:storefront-icon name="chevron" size="14"/></summary>
+            <div class="storefront-nav-links">
+                <t:storefront-filter-links options="${navSkinTypes}" parameter="skinTypeId"
+                    fallback="/home#skin-types" fallbackLabel="Mua sắm theo loại da"/>
+            </div>
+        </details>
+        <c:if test="${storeUser.role eq 'ADMIN' or storeUser.role eq 'SALES'}">
+            <a href="<c:url value='/admin/orders'/>">Quản trị<t:storefront-icon name="arrow" size="20"/></a>
+        </c:if>
+        <c:choose>
+            <c:when test="${empty storeUser}">
+                <a class="storefront-mobile-account" href="<c:url value='/auth/login'/>">Đăng nhập / Đăng ký<t:storefront-icon name="arrow" size="20"/></a>
+            </c:when>
+            <c:otherwise>
+                <c:if test="${storeUser.customer}">
+                    <a class="storefront-mobile-account" href="<c:url value='/account/profile'/>">Tài khoản của tôi<t:storefront-icon name="arrow" size="20"/></a>
+                </c:if>
+                <form class="storefront-mobile-account" method="post" action="<c:url value='/auth/logout'/>">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                    <button type="submit">Đăng xuất<t:storefront-icon name="arrow" size="20"/></button>
+                </form>
+            </c:otherwise>
+        </c:choose>
+    </nav>
+</header>

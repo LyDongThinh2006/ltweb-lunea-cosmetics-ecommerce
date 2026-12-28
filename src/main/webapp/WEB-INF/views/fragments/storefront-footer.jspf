@@ -1,0 +1,64 @@
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="footerUser" value="${sessionScope.user}"/>
+<footer class="storefront-footer">
+    <div class="container storefront-footer-grid">
+        <div>
+            <a class="storefront-logo" href="<c:url value='/home'/>" aria-label="LUNEA – Trang chủ">
+                <t:storefront-icon name="moon" size="44"/>
+                <span>LUNEA</span>
+            </a>
+            <p>Tỏa sáng theo cách của riêng bạn.</p>
+        </div>
+        <nav aria-labelledby="storefront-footer-shop">
+            <h2 id="storefront-footer-shop">Mua sắm</h2>
+            <a href="<c:url value='/products'/>">Tất cả sản phẩm</a>
+            <details>
+                <summary>Danh mục</summary>
+                <div class="storefront-footer-options">
+                    <t:storefront-filter-links options="${not empty requestScope.categories ? requestScope.categories : requestScope.featuredCategories}"
+                        parameter="categoryId" fallback="/home#categories-title" fallbackLabel="Mua sắm theo danh mục"/>
+                </div>
+            </details>
+            <details>
+                <summary>Thương hiệu</summary>
+                <div class="storefront-footer-options">
+                    <t:storefront-filter-links options="${requestScope.brands}"
+                        parameter="brandId" fallback="/home#brands-title" fallbackLabel="Khám phá thương hiệu"/>
+                </div>
+            </details>
+            <details>
+                <summary>Loại da</summary>
+                <div class="storefront-footer-options">
+                    <t:storefront-filter-links options="${requestScope.skinTypes}"
+                        parameter="skinTypeId" fallback="/home#skin-types" fallbackLabel="Mua sắm theo loại da"/>
+                </div>
+            </details>
+        </nav>
+        <nav aria-labelledby="storefront-footer-account">
+            <h2 id="storefront-footer-account">Tài khoản</h2>
+            <c:choose>
+                <c:when test="${empty footerUser}">
+                    <a href="<c:url value='/auth/login'/>">Đăng nhập</a>
+                    <a href="<c:url value='/auth/register'/>">Đăng ký</a>
+                </c:when>
+                <c:otherwise>
+                    <p><c:out value="${footerUser.fullName}"/></p>
+                    <c:if test="${footerUser.customer}">
+                        <a href="<c:url value='/account/profile'/>">Hồ sơ của tôi</a>
+                        <a href="<c:url value='/account/orders'/>">Đơn hàng của tôi</a>
+                        <a href="<c:url value='/account/wishlist'/>">Sản phẩm yêu thích</a>
+                    </c:if>
+                    <form action="<c:url value='/auth/logout'/>" method="post">
+                        <input name="_csrf" type="hidden" value="${sessionScope.csrfToken}">
+                        <button type="submit">Đăng xuất</button>
+                    </form>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+        <section aria-labelledby="storefront-footer-about">
+            <h2 id="storefront-footer-about">LUNEA</h2>
+            <p>Beauty in Every Phase.</p>
+        </section>
+    </div>
+    <div class="storefront-footer-end">&copy; 2026 LUNEA. Dữ liệu và hình ảnh minh họa.</div>
+</footer>

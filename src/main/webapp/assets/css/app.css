@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
 /* ==========================================================================
    LUNEA Design System — Pure CSS3
    Foundations: Color, Typography, Spacing, Radius, Grid & Core Components
@@ -512,6 +514,7 @@ p {
 .nav-list {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-6);
     min-height: 46px;
     overflow-x: auto;
@@ -519,15 +522,22 @@ p {
 
 .catalog-search {
     display: flex;
-    gap: var(--space-2);
+    flex: 1 1 auto;
     align-items: center;
-    margin-inline-start: auto;
-    padding-block: var(--space-1);
-    min-width: 12rem;
+    min-width: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-input);
 }
 
 .catalog-search input {
     min-width: 0;
+    border: 0;
+    background: transparent;
+}
+
+.catalog-search .icon-btn {
+    flex: 0 0 var(--touch-min);
+    color: var(--brand-primary);
 }
 
 .nav-link {
@@ -1763,6 +1773,10 @@ form[data-submitting] button[type="submit"] {
         position: static;
     }
 
+    .is-client-page :is(#main-content, .catalog-home-section) {
+        scroll-margin-block-start: 10rem;
+    }
+
     .menu-toggle:not([hidden]) {
         display: inline-flex;
     }
@@ -1783,9 +1797,14 @@ form[data-submitting] button[type="submit"] {
         padding-block: var(--space-3);
     }
 
+    .is-client-page .header-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-2);
+    }
+
     .catalog-search {
-        margin-inline-start: 0;
-        min-width: 0;
+        grid-area: 2 / 1 / 3 / -1;
     }
 
     .nav-link-admin {

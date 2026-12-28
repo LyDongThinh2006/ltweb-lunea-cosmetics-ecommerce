@@ -1,0 +1,9 @@
+<c:if test="${not empty requestScope.flash}">
+    <div class="container flash-wrap">
+        <div class="alert alert-${requestScope.flash.type}"
+             role="${requestScope.flash.type eq 'danger' ? 'alert' : 'status'}" data-alert>
+            <span class="alert-text"><c:out value="${requestScope.flash.message}"/></span>
+            <button type="button" class="alert-close" data-dismiss-alert aria-label="Đóng thông báo">&times;</button>
+        </div>
+    </div>
+</c:if>
