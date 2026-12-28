@@ -52,16 +52,22 @@ public class PurchaseOrderEntity {
     @Version
     private long version;
 
-    private PurchaseOrderEntity(String orderCode, SupplierEntity supplier, EmployeeEntity createdBy) {
+    private PurchaseOrderEntity(String orderCode, SupplierEntity supplier, EmployeeEntity createdBy,
+                                LocalDateTime createdAt) {
         this.orderCode = Objects.requireNonNull(orderCode, "Mã phiếu nhập không được để trống").trim();
         this.supplier = Objects.requireNonNull(supplier, "Nhà cung cấp không được để trống");
         this.createdBy = Objects.requireNonNull(createdBy, "Nhân viên tạo phiếu không được để trống");
         this.status = EPurchaseStatus.DRAFT;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Objects.requireNonNull(createdAt, "Thiếu thời điểm tạo phiếu nhập");
     }
 
     public static PurchaseOrderEntity create(String orderCode, SupplierEntity supplier, EmployeeEntity createdBy) {
-        return new PurchaseOrderEntity(orderCode, supplier, createdBy);
+        return create(orderCode, supplier, createdBy, LocalDateTime.now());
+    }
+
+    public static PurchaseOrderEntity create(String orderCode, SupplierEntity supplier, EmployeeEntity createdBy,
+                                             LocalDateTime createdAt) {
+        return new PurchaseOrderEntity(orderCode, supplier, createdBy, createdAt);
     }
 
     public void addItem(ProductVariantEntity variant, int quantity, BigDecimal unitCost) {
@@ -71,10 +77,11 @@ public class PurchaseOrderEntity {
         items.add(PurchaseOrderItemEntity.create(this, variant, quantity, unitCost));
     }
 
-    public void clearItems() {
+    public void replaceDraft(SupplierEntity supplier) {
         if (status != EPurchaseStatus.DRAFT) {
             throw new BusinessException("Chỉ phiếu nhập ở trạng thái nháp mới được sửa dòng hàng");
         }
+        this.supplier = Objects.requireNonNull(supplier, "Nhà cung cấp không được để trống");
         items.clear();
     }
 

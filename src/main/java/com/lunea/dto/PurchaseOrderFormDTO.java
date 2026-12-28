@@ -16,6 +16,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public final class PurchaseOrderFormDTO {
+    private static final BigDecimal MAX_UNIT_COST = new BigDecimal("9999999999999");
+
     private final Long supplierId;
     private final List<ItemInput> items;
 
@@ -71,6 +73,10 @@ public final class PurchaseOrderFormDTO {
                     }
                     if (cost.compareTo(BigDecimal.ZERO) < 0) {
                         errors.put("items", "Đơn giá nhập không được âm ở dòng " + (i + 1));
+                        break;
+                    }
+                    if (cost.compareTo(MAX_UNIT_COST) > 0 || cost.stripTrailingZeros().scale() > 0) {
+                        errors.put("items", "Đơn giá nhập phải là số nguyên đồng, tối đa 13 chữ số ở dòng " + (i + 1));
                         break;
                     }
                     parsedItems.add(new ItemInput(variantId, qty, cost));
