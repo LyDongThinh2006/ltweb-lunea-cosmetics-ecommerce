@@ -1400,7 +1400,21 @@ form[data-submitting] button[type="submit"] {
     padding: clamp(1rem, 2vw, 1.5rem);
 }
 
-.cart-empty { padding-block: 3rem; text-align: center; }
+.cart-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    min-height: 250px;
+    text-align: center;
+}
+
+.cart-page .cart-empty h2 {
+    margin: 0;
+    color: var(--cart-accent);
+    font-size: clamp(var(--text-h3), 4vw, var(--text-h2));
+}
+
 .cart-summary { position: sticky; top: 8rem; }
 .cart-summary dl { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; }
 .cart-summary dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
