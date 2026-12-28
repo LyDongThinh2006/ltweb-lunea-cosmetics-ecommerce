@@ -129,9 +129,9 @@
                         <label for="emp-password">Mật khẩu ban đầu</label>
                         <div class="la-inputwrap ${not empty errors.initialPassword ? 'is-invalid' : ''}">
                             <input id="emp-password" type="password" name="initialPassword"
-                                   minlength="8" maxlength="64" required>
+                                   minlength="8" maxlength="64" required aria-describedby="emp-password-hint">
                         </div>
-                        <p class="la-hint">Từ 8–64 ký tự, gồm cả chữ cái và chữ số (tối đa 72 byte UTF-8).</p>
+                        <p class="la-hint" id="emp-password-hint">8–64 ký tự, có ít nhất 1 chữ hoa, 1 chữ số và 1 ký tự đặc biệt như !, @, # (tối đa 72 byte UTF-8).</p>
                         <c:if test="${not empty errors.initialPassword}">
                             <span class="la-error-text"><c:out value="${errors.initialPassword}"/></span>
                         </c:if>

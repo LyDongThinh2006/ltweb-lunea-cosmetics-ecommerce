@@ -206,6 +206,12 @@
     color: #8A7E99;
 }
 
+.password-toggle {
+    flex: 0 0 var(--touch-min);
+    min-height: var(--touch-min);
+    margin-inline-start: var(--space-2);
+}
+
 .lu-pass-rule {
     margin: 0;
     font-size: 12px;
@@ -554,4 +560,216 @@
     flex-wrap: wrap;
     padding-top: 12px;
     border-top: 1px solid var(--lu-pearl);
+}
+
+/* Storefront login and registration use the MagicPath form and art as separate panels. */
+.lu-storefront-auth {
+    line-height: 1.65;
+    padding: 48px var(--container-gutter) 80px;
+}
+
+.lu-storefront-auth .lu-auth-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    gap: 48px;
+    align-items: center;
+    max-width: 1120px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lu-storefront-auth .lu-auth-art {
+    min-width: 0;
+    padding: 0 0 32px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--lu-pearl);
+    text-align: center;
+}
+
+.lu-storefront-auth .lu-auth-art svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.25;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.lu-storefront-auth .lu-auth-art h2,
+.lu-storefront-auth .lu-auth-form h1 {
+    font-weight: 400;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+    text-wrap: initial;
+}
+
+.lu-storefront-auth .lu-auth-art h2 {
+    padding: 0 24px;
+    font-size: 28px;
+}
+
+.lu-storefront-auth .lu-auth-form {
+    gap: 16px;
+    padding: 32px;
+    border: 1px solid var(--lu-border);
+    border-radius: 16px;
+    background: var(--lu-white);
+}
+
+.lu-storefront-auth .lu-auth-form h1 {
+    font-size: 40px;
+}
+
+.lu-storefront-auth .lu-auth-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: -8px;
+    font-size: 12px;
+}
+
+.lu-storefront-auth .lu-field {
+    gap: 8px;
+}
+
+.lu-storefront-auth .lu-field label {
+    font-size: 14px;
+}
+
+.lu-storefront-auth .lu-inputwrap {
+    min-height: 48px;
+    padding-inline: 10px;
+    border-radius: 8px;
+}
+
+.lu-storefront-auth .password-toggle:not([hidden]) {
+    display: grid;
+    place-items: center;
+}
+
+.lu-storefront-auth .lu-btn {
+    margin: 0;
+    border-radius: 8px;
+    line-height: 1.35;
+}
+
+.lu-storefront-auth .form-submit-status:empty {
+    display: none;
+}
+
+.lu-storefront-auth .lu-auth-switch {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+}
+
+.lu-storefront-auth .lu-auth-switch .lu-link {
+    align-self: center;
+}
+
+@media (max-width: 1100px) {
+    .lu-storefront-auth .lu-auth-layout {
+        gap: 24px;
+    }
+}
+
+@media (max-width: 900px) {
+    .lu-storefront-auth {
+        padding-block: 40px 64px;
+    }
+
+    .lu-storefront-auth .lu-auth-layout {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 520px;
+    }
+
+    .lu-storefront-auth .lu-auth-art {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .lu-storefront-auth {
+        padding-block: 16px 32px;
+    }
+
+    .lu-storefront-auth .lu-auth-form {
+        padding: 24px 16px;
+    }
+
+    .lu-storefront-auth .lu-auth-form h1 {
+        font-size: 32px;
+    }
+}
+
+.lu-account-main,
+.lu-profile-heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lu-account-main {
+    gap: 24px;
+}
+
+.lu-profile-heading {
+    gap: 8px;
+}
+
+.lu-profile-heading h1,
+.lu-profile .lu-account-panel h2 {
+    margin: 0;
+    font: 400 40px/1.2 var(--font-serif);
+    letter-spacing: -.025em;
+}
+
+.lu-profile .lu-account-panel h2 {
+    font-size: 24px;
+    line-height: 1.3;
+}
+
+.lu-profile .lu-account-panel {
+    padding: 24px;
+    gap: 16px;
+    border-radius: 12px;
+}
+
+.lu-profile .lu-account-form {
+    max-width: 640px;
+    gap: 16px;
+}
+
+.lu-profile .lu-form-row {
+    display: contents;
+}
+
+.lu-profile .lu-field {
+    gap: 8px;
+}
+
+.lu-profile .lu-field label {
+    font-size: 14px;
+}
+
+.lu-profile .lu-inputwrap {
+    min-height: 48px;
+    padding-inline: 10px;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .lu-profile-heading h1 {
+        font-size: 32px;
+    }
+
+    .lu-profile .lu-account-panel {
+        padding: 16px;
+    }
+
+    .lu-profile .lu-account-panel h2 {
+        font-size: 22px;
+    }
 }

@@ -1,6 +1,22 @@
 "use strict";
 
 (() => {
+    document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+        const input = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!input) return;
+
+        const icon = toggle.querySelector("use");
+        const iconUrl = icon?.getAttribute("href")?.split("#")[0];
+        toggle.hidden = false;
+        toggle.addEventListener("click", () => {
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            if (iconUrl) icon.setAttribute("href", iconUrl + (show ? "#eyeoff" : "#eye"));
+            else toggle.textContent = show ? "Ẩn" : "Hiện";
+            toggle.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+        });
+    });
+
     document.querySelectorAll("[data-admin-image-preview]").forEach((image) => {
         function showUnavailableImage() {
             image.hidden = true;
@@ -107,6 +123,12 @@
             if (!menu.contains(event.target)) menu.open = false;
         });
     });
+
+    const accountNavigation = document.querySelector("[data-account-navigation]");
+    if (accountNavigation) {
+        accountNavigation.closest("label").hidden = false;
+        accountNavigation.addEventListener("change", () => window.location.assign(accountNavigation.value));
+    }
 
     const adminMenu = document.querySelector("[data-admin-menu]");
     if (adminMenu) {

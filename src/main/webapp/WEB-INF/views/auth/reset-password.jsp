@@ -9,7 +9,7 @@
                 <img src="<c:url value='/assets/images/auth-editorial.svg'/>" width="650" height="520" alt="">
                 <h2>Tạo mật khẩu mới cho tài khoản.</h2>
                 <p class="lu-muted">
-                    Nhập mã OTP 6 chữ số đã gửi tới email của bạn cùng mật khẩu mới (8–64 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số).
+                    Nhập mã OTP 6 chữ số đã gửi tới email của bạn cùng mật khẩu mới.
                 </p>
             </aside>
 
@@ -58,7 +58,7 @@
                                    aria-invalid="${not empty errors.newPassword}"
                                    aria-describedby="reset-new-password-hint${not empty errors.newPassword ? ' reset-new-password-error' : ''}">
                         </div>
-                        <p class="lu-pass-rule" id="reset-new-password-hint">8–64 ký tự, gồm ít nhất 1 chữ cái và 1 chữ số (tối đa 72 byte UTF-8).</p>
+                        <p class="lu-pass-rule" id="reset-new-password-hint">8–64 ký tự, có ít nhất 1 chữ hoa, 1 chữ số và 1 ký tự đặc biệt như !, @, # (tối đa 72 byte UTF-8).</p>
                         <c:if test="${not empty errors.newPassword}">
                             <span class="lu-error-text" id="reset-new-password-error"><c:out value="${errors.newPassword}"/></span>
                         </c:if>

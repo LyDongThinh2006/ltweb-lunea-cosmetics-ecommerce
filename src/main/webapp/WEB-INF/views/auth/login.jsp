@@ -3,22 +3,19 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Đăng nhập" extraCss="/assets/css/account.css">
-    <section class="lu-auth-page">
+    <section class="lu-auth-page lu-storefront-auth" aria-labelledby="storefront-login-title">
         <div class="lu-auth-layout">
             <aside class="lu-auth-art">
-                <img src="<c:url value='/assets/images/auth-editorial.svg'/>" width="650" height="520" alt="">
-                <h2>Chăm sóc làn da dịu nhẹ mỗi đêm.</h2>
-                <p class="lu-muted">
-                    Đăng nhập để quản lý giỏ hàng, theo dõi đơn hàng và lưu các sản phẩm yêu thích của bạn.
-                </p>
+                <%@ include file="/assets/images/auth-editorial.svg" %>
+                <span class="storefront-kicker">MOONLIT BEAUTY</span>
+                <h2>Tỏa sáng theo cách của riêng bạn.</h2>
             </aside>
 
             <div class="lu-auth-form">
-                <a class="lu-link" href="<c:url value='/home'/>">&larr; Về trang chủ</a>
-                <div class="lu-auth-head">
-                    <h1>Đăng nhập</h1>
-                    <p class="lu-muted">Nhập email và mật khẩu tài khoản LUNEA của bạn.</p>
-                </div>
+                <a class="lu-link lu-auth-back" href="<c:url value='/home'/>">&larr; Trang chủ</a>
+                <span class="storefront-kicker">BEAUTY IN EVERY PHASE</span>
+                <h1 id="storefront-login-title">Chào mừng trở lại</h1>
+                <p class="lu-muted">Đăng nhập để tiếp tục trải nghiệm LUNEA.</p>
 
                 <form class="lu-form" method="post" action="<c:url value='/auth/login'/>" data-submit-once>
                     <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
@@ -28,7 +25,7 @@
                         <label for="login-email">Email</label>
                         <div class="lu-inputwrap ${not empty errors.email ? 'lu-invalid' : ''}">
                             <input id="login-email" type="email" name="email" maxlength="150"
-                                   value="${fn:escapeXml(param.email)}" required autocomplete="email"
+                                   value="${fn:escapeXml(param.email)}" required autocomplete="email" placeholder="you@example.com"
                                   aria-invalid="${not empty errors.email}"
                                   ${not empty errors.email ? 'aria-describedby="login-email-error"' : ''}>
                         </div>
@@ -44,9 +41,13 @@
                         </div>
                         <div class="lu-inputwrap ${not empty errors.password ? 'lu-invalid' : ''}">
                             <input id="login-password" type="password" name="password"
-                                   required autocomplete="current-password"
+                                   required autocomplete="current-password" placeholder="Nhập mật khẩu"
                                   aria-invalid="${not empty errors.password}"
                                   ${not empty errors.password ? 'aria-describedby="login-password-error"' : ''}>
+                            <button class="lu-link-btn password-toggle" type="button" data-password-toggle
+                                    aria-controls="login-password" aria-label="Hiện mật khẩu" hidden>
+                                <t:storefront-icon name="eye" size="18"/>
+                            </button>
                         </div>
                         <c:if test="${not empty errors.password}">
                             <span class="lu-error-text" id="login-password-error"><c:out value="${errors.password}"/></span>

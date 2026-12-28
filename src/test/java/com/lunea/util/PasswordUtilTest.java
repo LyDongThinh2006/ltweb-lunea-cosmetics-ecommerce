@@ -29,10 +29,13 @@ class PasswordUtilTest {
     }
 
     @Test
-    void rejectsPasswordMissingLetterOrDigitOrTooShort() {
-        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "abc1234"));
-        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "abcdefgh"));
-        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "12345678"));
-        assertDoesNotThrow(() -> PasswordUtil.validateRawPassword("password", "Lunea2026"));
+    void requiresUppercaseLetterDigitAndSpecialCharacterWithinLengthLimit() {
+        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "Ab1234!"));
+        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "Luneabc!"));
+        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "lunea2026!"));
+        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "Lunea2026"));
+        assertThrows(ValidationException.class, () -> PasswordUtil.validateRawPassword("password", "Lunea 2026"));
+        assertDoesNotThrow(() -> PasswordUtil.validateRawPassword("password", "Lunea2026!"));
+        assertDoesNotThrow(() -> PasswordUtil.validateRawPassword("password", "Ánhtrang1€"));
     }
 }
