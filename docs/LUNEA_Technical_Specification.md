@@ -6,10 +6,10 @@
 > Nhóm thực hiện: 4 sinh viên · Bản đã giản lược, chuẩn bị lập trình
 > Class Diagram là mô hình nghiệp vụ; Entity triển khai có thể bổ sung khóa, mapping, `version`, `archived` mà không cần đưa các chi tiết kỹ thuật vào sơ đồ.
 > Quy ước: **BẮT BUỘC** là yêu cầu phải đạt; **NÊN CÓ** / **CÓ THỂ BỎ QUA** chỉ làm khi luồng chính ổn định. Mức độ 1–2 xem mục 1.3.
-> Tham chiếu sách: *Murach's Java Servlets and JSP, 3rd ed.* được dẫn theo **chương trong mục lục công khai**; nội dung bên trong sách chưa được đối chiếu trực tiếp. Sách dùng `javax.*`, dự án dùng `jakarta.*`.
+> Tham chiếu *Murach's Java Servlets and JSP, 3rd ed.* và slide trong `docs/bai-giang/`. Ví dụ trong sách dùng Java EE, EclipseLink và MySQL. LUNEA áp dụng các mẫu tương ứng với Jakarta, Hibernate và PostgreSQL.
 
 
-> **Mốc nền tảng hiện tại:** Maven WAR/Tomcat, Docker PostgreSQL, Hibernate và trang chủ tĩnh. Chưa có Entity, DAO/DTO/Service nghiệp vụ hoặc dữ liệu mẫu. Lombok đã cấu hình; mỗi Entity tự khai báo khóa chính. DataSeederConfig chỉ bổ sung khi triển khai dữ liệu nghiệp vụ. Các mục sau mô tả đích thiết kế đầy đủ.
+> **Mốc nền tảng hiện tại:** Maven WAR/Tomcat, Docker PostgreSQL, DataSource JNDI, Hibernate và trang chủ tĩnh. `BrandDAO` là mẫu CRUD bằng JPA cho `BrandEntity`. Các mục sau mô tả đích thiết kế đầy đủ.
 
 ## Mục lục
 
@@ -95,18 +95,18 @@ Ba vai trò cố định `ADMIN`, `SALES`, `WAREHOUSE` do DataSeederConfig tạo
 | Server | Apache Tomcat 10.1 (`jakarta.*`) |
 | Web | Servlet 6.0, JSP 3.1, JSTL 3.0, EL 5.0 |
 | ORM | JPA 3.1, Hibernate 6.6.x |
-| CSDL | PostgreSQL 16 chạy bằng Docker Compose, HikariCP; bảng do Hibernate tạo |
+| CSDL | PostgreSQL 16 chạy bằng Docker Compose, pool JDBC qua Tomcat JNDI; bảng do Hibernate tạo |
 | Validation | Jakarta Bean Validation 3.0, Hibernate Validator 8 |
 | Bảo mật | jBCrypt |
 | Log | SLF4J + Logback |
 | Giao diện | HTML5, CSS3, JavaScript thuần; Bootstrap 5 cục bộ khi tích hợp giao diện chung |
 | Test | JUnit 5, PostgreSQL test riêng |
 
-Không dùng Spring/Spring Boot. Không trộn `javax.*` với `jakarta.*`.
+Không dùng Spring/Spring Boot. Servlet, Persistence và Bean Validation dùng `jakarta.*`. JNDI và JDBC dùng `javax.naming` và `javax.sql` của JDK.
 
 ### 2.1. Áp dụng Murach
 
-| Chương | Chủ đề (theo mục lục) | Áp dụng trong LUNEA |
+| Chương | Chủ đề | Áp dụng trong LUNEA |
 |---|---|---|
 | 1–2 | Web application, Model 1 / Model 2 (MVC) | Mục 3 |
 | 3 | NetBeans, Tomcat | Chỉ tham khảo build, deploy (mục 16.4) |
@@ -115,13 +115,13 @@ Không dùng Spring/Spring Boot. Không trộn `javax.*` với `jakarta.*`.
 | 6, 8, 9 | JSP, JavaBean, EL, JSTL | Mục 11. LUNEA **không** dùng scriptlet, `jsp:useBean` dù chương 6 có trình bày |
 | 10 | Custom tag | Tag file cho layout |
 | 7 | Session, cookie | Mục 13 |
-| 11–12 | MySQL, JDBC | Chỉ tham khảo khái niệm; LUNEA dùng PostgreSQL + JPA |
-| 13 | JPA | Mục 4, 5, 7 |
+| 11–12 | SQL, JDBC và connection pool | Tomcat cấp DataSource qua JNDI. DAO dùng JDBC cho truy vấn SQL đặc thù của PostgreSQL. Xem slide 12.32–38. |
+| 13 | JPA | Mặc định cho CRUD và truy vấn thông thường. JPA quản lý mapping, schema và transaction, theo slide 13.19–39 và bản `UserDB` viết lại ở trang PDF 468–471. |
 | 16–17 | Hạn chế truy cập, bảo mật, băm mật khẩu | Mục 14. LUNEA dùng filter + session thay cho security realm của container |
 | 18 | HTTP request, response | Status code (mục 9.5) |
 | 19 | Listener | Mục 16.1 |
 | 20 | Filter | Mục 12.3, 13.3, 14 |
-| 22 | Website mẫu chia lớp UI, controller, business, data | Mục 3 |
+| 22–23 | Music Store bản JDBC và bản JPA | Mẫu phân lớp và chuyển DAO nghiệp vụ sang JPA, xem trang PDF 690–691 và 710. |
 
 ---
 
@@ -135,7 +135,7 @@ Browser
   ▼
 Filter (encoding/header → đăng nhập, quyền → CSRF)
   ▼
-CONTROLLER  Servlet ──gọi──► MODEL  Service ──► DAO ──► JPA ──► PostgreSQL
+CONTROLLER  Servlet ──gọi──► MODEL  Service ──► DAO ──► JDBC/JPA ──► PostgreSQL
   │ request.setAttribute()           (Entity, DTO)
   │ forward
   ▼
@@ -146,8 +146,8 @@ VIEW  JSP + EL + JSTL ──► HTML response
 |---|---|---|
 | JSP (DTO) | Hiển thị dữ liệu đã chuẩn bị, bằng JSTL/EL | Scriptlet, JPQL, nghiệp vụ, gọi DAO/Service |
 | Controller (Servlet) | Đọc tham số, validate đầu vào, tạo DTO, gọi Service, set attribute, forward/redirect | JPQL, mở transaction, tính tiền, trừ kho |
-| Service (Model) | Nghiệp vụ, kiểm tra chủ sở hữu, transaction | Dùng `HttpServletRequest`, `HttpSession` |
-| DAO (Model) | Truy vấn bằng `EntityManager` được truyền vào | `commit`, `rollback`, nghiệp vụ |
+| Service (Model) | Nghiệp vụ, kiểm tra chủ sở hữu, transaction chung cho luồng nhiều bước | Dùng `HttpServletRequest`, `HttpSession` |
+| DAO (Model) | Dùng JPA cho CRUD và truy vấn thông thường. Tự quản lý transaction cho CRUD độc lập. Dùng tài nguyên do Service cấp trong luồng nhiều bước. | Commit riêng một phần của luồng nhiều bước, nghiệp vụ cấp luồng |
 | Entity (Model) | Dữ liệu, mapping, quy tắc nội tại | Gọi DAO, biết về HTTP |
 | Filter | Việc chung cho nhiều URL | Nghiệp vụ đơn hàng, sản phẩm, thanh toán |
 
@@ -237,7 +237,7 @@ lunea/
 
 IDE, Maven và Tomcat của cả nhóm phải cùng chạy trên JDK 21 (kiểm tra bằng `mvn -version`).
 
-Phiên bản dưới đây là mốc tương thích; Thịnh chốt số phiên bản đầy đủ trong pom.xml khi dựng project. Hibernate Core và Hibernate HikariCP dùng cùng phiên bản 6.6.x.
+Phiên bản chính xác nằm trong `pom.xml`.
 
 | Artifact | Version | Scope |
 |---|---|---|
@@ -247,9 +247,8 @@ Phiên bản dưới đây là mốc tương thích; Thịnh chốt số phiên 
 | `org.glassfish.web:jakarta.servlet.jsp.jstl` | 3.0.1 | compile |
 | `org.projectlombok:lombok` | 1.18.42 | provided; annotation processor trong compiler plugin |
 | `org.hibernate.orm:hibernate-core` | 6.6.x | compile |
-| `org.hibernate.orm:hibernate-hikaricp` | 6.6.x | compile |
 | `org.hibernate.validator:hibernate-validator` | 8.0.x | compile |
-| `org.postgresql:postgresql` | 42.7.x | runtime |
+| `org.postgresql:postgresql` | 42.7.x | provided, driver đặt trong `lib/` của Tomcat |
 | `org.mindrot:jbcrypt` | 0.4 | compile |
 | `ch.qos.logback:logback-classic` | 1.5.x | runtime |
 | `org.junit.jupiter:junit-jupiter` | 5.10.x | test |
@@ -500,13 +499,13 @@ public void releaseUsage() {
 
 - **Không viết DDL**, không dùng migration. Hibernate tạo và cập nhật bảng từ Entity khi ứng dụng khởi động.
 - Cấu hình chạy: `hibernate.hbm2ddl.auto=update`. Không dùng `create`, `create-drop` khi chạy thường.
-- Hibernate **không** tạo database. `docker-compose.yml` chạy PostgreSQL 16; image tạo database rỗng `lunea_db` bằng `POSTGRES_DB` khi volume khởi tạo lần đầu.
+- `docker-compose.yml` chạy PostgreSQL 16. Image tạo database `ltweb_lunea_db` theo `POSTGRES_DB` khi volume khởi tạo lần đầu.
 - Không dùng `schema.sql`, `data.sql`, `import.sql` hoặc mount script SQL. Dữ liệu ban đầu tạo bằng Java `DataSeederConfig`.
 
 ```
-Docker Compose: PostgreSQL 16 tạo database rỗng lunea_db
+Docker Compose: PostgreSQL 16 tạo database rỗng ltweb_lunea_db
         ↓
-Cấu hình local có sẵn trong JpaConfig: lunea / lunea123
+Tomcat tạo DataSource jdbc/lunea từ META-INF/context.xml
         ↓
 Khởi động Tomcat → AppContextListener → tạo EntityManagerFactory
         ↓
@@ -665,8 +664,8 @@ Không xóa cứng dữ liệu đã được tham chiếu: dùng `status`, `isAc
 ### 6.1. Nguyên tắc
 
 - **BẮT BUỘC:** không đưa Entity sang JSP, không bind request thẳng vào Entity (chống mass assignment).
-- DTO hiển thị là **class có getter**. EL 5.0 của Tomcat 10.1 không đọc được accessor kiểu `name()` của `record`.
-- `record` chỉ dùng cho dữ liệu dùng trong Java.
+- DTO và FormDTO dùng **class Java thường có getter**. JSP EL truy cập thuộc tính qua getter.
+- Không khai báo `record` trong mã nguồn hoặc test của LUNEA.
 - Không tin dữ liệu tiền, `customerId`, vai trò, trạng thái do khách gửi. FormDTO quản trị được nhận giá/trạng thái/role theo quyền và phải validate; server tự tính tiền checkout.
 
 ### 6.2. FormDTO hiển thị
@@ -724,16 +723,7 @@ public final class SessionUserDTO implements Serializable {
 }
 ```
 
-Chuyển Entity sang DTO bằng static method trong DTO hiển thị, gọi **bên trong transaction**:
-
-```java
-public List<OrderSummaryDTO> myOrders(Long customerId) {
-    return TransactionUtil.execute(em ->
-        orderDao.findByCustomer(em, customerId).stream()
-                .map(OrderSummaryDTO::from)     // truy cập quan hệ LAZY khi EntityManager còn mở
-                .toList());
-}
-```
+`BrandDAO` đọc Entity bằng `find` hoặc `TypedQuery` theo chương 13. `BrandService` tạo DTO từ các trường cơ bản đã nạp. Với DTO cần quan hệ lazy, nạp quan hệ và tạo DTO trước khi đóng EntityManager. DAO đọc bằng JDBC chuyển `ResultSet` thành DTO.
 
 ---
 
@@ -742,8 +732,8 @@ public List<OrderSummaryDTO> myOrders(Long customerId) {
 ### 7.1. EntityManager
 
 - `EntityManagerFactory`: **một** đối tượng cho cả ứng dụng (`JpaConfig`), đóng khi ứng dụng dừng.
-- `EntityManager`: tạo cho mỗi thao tác, đóng trong `finally`, không chia sẻ giữa thread, không lưu vào field hay session.
-- Service mở transaction; DAO nhận `EntityManager` qua tham số.
+- `EntityManager`: tạo theo thao tác độc lập của DAO hoặc transaction chung của Service, đóng bằng try-with-resources hoặc `finally`. Giới hạn ở thread thực hiện thao tác.
+- CRUD độc lập theo `BrandDAO` tự quản lý transaction. Service mở transaction chung cho các luồng nhiều bước như giỏ hàng, checkout và hủy đơn. Các DAO trong luồng nhận cùng `EntityManager` hoặc kết nối JDBC của transaction.
 
 ```java
 public final class TransactionUtil {
@@ -776,24 +766,25 @@ public final class TransactionUtil {
 
 Nếu xảy ra deadlock/xung đột, rollback và báo người dùng thử lại. Không viết cơ chế tự retry.
 
-### 7.2. DAO và JPQL
+### 7.2. DAO dùng JPA và SQL đặc thù của PostgreSQL
+
+- `BrandDAO` theo mẫu `UserDB` ở slide 13.36–38. DAO mở và đóng transaction cho `insert`, `update` và `delete`. DAO dùng `persist` cho Entity mới, `merge` cho Entity đã tách khỏi phiên và `remove` cho Entity được `merge` trả về.
+- Khai báo `TypedQuery` riêng và dùng `setParameter` trước khi chạy truy vấn. Lấy danh sách bằng `getResultList` theo slide 13.23, lấy một kết quả bằng `getSingleResult` theo slide 13.26–28. DAO xử lý `NoResultException` theo hợp đồng của từng phương thức.
+- Cập nhật hàng loạt dùng `Query` và `executeUpdate` theo slide 13.33–35. `InventoryDAO` kiểm tra số dòng được cập nhật để phát hiện trường hợp không đủ tồn kho hoặc thiếu bản ghi tồn kho.
+- `CheckoutDAO` dùng JPQL để kiểm tra và khóa địa chỉ trong transaction đặt hàng. Khi xem trước coupon, DAO tìm mã còn khả dụng và dùng `CouponEntity.discountFor` để tính tiền giảm.
+- `CartDAO` đọc biến thể, tồn kho và ảnh theo nhóm bằng `TypedQuery`, rồi ghép các dòng giỏ thành DTO trong Java. Các lần đọc dùng chung snapshot qua `TransactionUtil.readSnapshot`.
+- DAO chạy SQL PostgreSQL đặc thù qua `Session.doWork` hoặc `Session.doReturningWork`. Truy vấn đọc độc lập dùng EntityManager cục bộ. Luồng ghi dùng EntityManager của transaction do Service mở và gọi `em.flush()` trước khi đọc nếu kết quả phụ thuộc vào thay đổi JPA đang chờ ghi. DAO bind tham số và đóng statement, result set bằng try-with-resources. Hibernate quản lý connection.
+- `OrderDAO` dùng `TypedQuery` cho danh sách và chi tiết đơn. Tổng tiền lấy từ `OrderEntity` dựa trên dòng hàng đã lưu và ngày đặt đơn. Khi đọc chi tiết, `TransactionUtil.readSnapshot` đặt `REPEATABLE READ READ ONLY` trước truy vấn đầu tiên để thông tin đơn và các lần thanh toán thuộc cùng snapshot.
+- Các ví dụ JPA dưới đây sử dụng Entity được quản lý để kiểm tra, khóa hoặc sửa trong transaction do Service mở.
 
 ```java
-public class OrderDAO {
-    public List<OrderEntity> findByCustomer(EntityManager em, Long customerId) {
-        TypedQuery<OrderEntity> q = em.createQuery(
-            "SELECT o FROM SalesOrder o WHERE o.customer.id = :id ORDER BY o.createdAt DESC",
-            OrderEntity.class);
-        return q.setParameter("id", customerId).getResultList();
-    }
-
-    public Optional<OrderEntity> findByCode(EntityManager em, String code, Long customerId) {
-        return em.createQuery(
-                "SELECT o FROM SalesOrder o WHERE o.orderCode = :code AND o.customer.id = :id",
-                OrderEntity.class)
-            .setParameter("code", code).setParameter("id", customerId)
-            .getResultList().stream().findFirst();
-    }
+public OptionalLong findOrderIdByCode(EntityManager em, long customerId, String orderCode) {
+    return em.createQuery("""
+            SELECT o.id FROM SalesOrder o WHERE o.orderCode = :orderCode AND o.customer.id = :customerId
+            """, Long.class)
+            .setParameter("orderCode", orderCode)
+            .setParameter("customerId", customerId)
+            .getResultList().stream().mapToLong(Long::longValue).findFirst();
 }
 ```
 
@@ -894,22 +885,21 @@ public Long placeOrder(Long customerId, CheckoutFormDTO form) {
         CustomerEntity customer = em.find(CustomerEntity.class, customerId, LockModeType.PESSIMISTIC_WRITE);
         if (customer == null || customer.getStatus() != EUserStatus.ACTIVE)
             throw new ForbiddenException();
-        if (form.paymentMethod() == null)
+        if (form.getPaymentMethod() == null)
             throw new BusinessException("Vui lòng chọn phương thức thanh toán");
         CartEntity cart = cartDao.lockByCustomer(em, customerId);
         if (cart == null) throw new NotFoundException("Không tìm thấy giỏ hàng");
 
-        Optional<OrderEntity> existing = orderDao.findByCode(em, form.checkoutToken(), customerId);
-        if (existing.isPresent()) return existing.get().getId();
+        OptionalLong existing = orderDao.findOrderIdByCode(em, customerId, form.getCheckoutToken());
+        if (existing.isPresent()) return existing.getAsLong();
         if (cart.getItems().isEmpty()) throw new BusinessException("Giỏ hàng trống");
 
-        AddressEntity address = addressDao.findOwned(em, form.addressId(), customerId)
-                .orElseThrow(() -> new NotFoundException("Địa chỉ không hợp lệ"));
+        AddressEntity address = checkoutDao.lockOwnedAddress(em, customerId, form.getAddressId());
         // lockActive kiểm tra tồn tại, isActive và khóa dòng ShippingMethodEntity.
-        ShippingMethodEntity shipping = shippingDao.lockActive(em, form.shippingMethodId());
-        EOrderStatus initial = form.paymentMethod() == EPaymentMethod.COD
+        ShippingMethodEntity shipping = shippingDao.lockActive(em, form.getShippingMethodId());
+        EOrderStatus initial = form.getPaymentMethod() == EPaymentMethod.COD
                 ? EOrderStatus.WAITING_CONFIRMATION : EOrderStatus.WAITING_PAYMENT;
-        OrderEntity order = OrderEntity.create(form.checkoutToken(), customer, address, shipping, initial, form.note());
+        OrderEntity order = OrderEntity.create(form.getCheckoutToken(), customer, address, shipping, initial, form.getNote());
 
         List<CartItemEntity> lines = cart.getItems().stream()
                 .sorted(Comparator.comparing((CartItemEntity i) -> i.getVariant().getId()))
@@ -922,15 +912,15 @@ public Long placeOrder(Long customerId, CheckoutFormDTO form) {
             order.addItem(v, line.getQuantity());
         }
 
-        if (form.hasCoupon()) {
-            CouponEntity c = couponDao.lockByCode(em, form.couponCode())
+        if (form.getCouponCode() != null) {
+            CouponEntity c = couponDao.lockByCode(em, form.getCouponCode())
                     .orElseThrow(() -> new BusinessException("Mã giảm giá không tồn tại"));
             c.consumeUsage(order.getSubtotal(), order.getCreatedAt());
             order.applyCoupon(c);
         }
 
         em.persist(order);
-        em.persist(PaymentEntity.pending(order, form.paymentMethod(), order.getFinalTotal()));
+        em.persist(PaymentEntity.pending(order, form.getPaymentMethod(), order.getFinalTotal()));
         cart.clear();
         return order.getId();
     });
@@ -1058,18 +1048,24 @@ public class CheckoutController extends BaseController {
 
     @Override protected void showForm(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setAttribute("checkout", service.prepare(currentUser(req).getId()));
-        req.setAttribute("checkoutToken", CheckoutTokens.issue(req.getSession()));
+        long customerId = currentUser(req).getId();
+        req.setAttribute("checkout", service.prepare(customerId));
+        if (req.getAttribute("checkoutToken") == null) {
+            req.setAttribute("checkoutToken", CheckoutTokens.issue(req.getSession(), customerId));
+        }
         // Khi forward lỗi POST: dùng param/form để giữ lại địa chỉ, vận chuyển, coupon, note.
         render(req, resp, "client/checkout");
     }
 
     @Override protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
+        long customerId = currentUser(req).getId();
+        String token = ParamsUtil.trimmed(req, "checkoutToken");
+        CheckoutTokens.verify(req.getSession(false), customerId, token);
+        req.setAttribute("checkoutToken", token); // Giữ token đã xác minh khi forward 422.
         CheckoutFormDTO form = CheckoutFormDTO.from(req);
         ValidationUtil.check(form);
-        CheckoutTokens.verify(req.getSession(), form.checkoutToken());
-        Long id = service.placeOrder(currentUser(req).getId(), form);
+        Long id = service.placeOrder(customerId, form);
         FlashUtil.success(req, "Đặt hàng thành công");
         resp.sendRedirect(req.getContextPath() + "/account/orders/detail?id=" + id);
     }
@@ -1176,7 +1172,7 @@ Service chỉ nhận `customerId` và `Map`, không nhận `HttpSession`.
 | fullName, receiverName | Bắt buộc, 2–100 ký tự sau khi trim |
 | email | Bắt buộc, đúng định dạng, ≤150, lưu chữ thường, duy nhất |
 | phone | `^0\d{9}$` |
-| password | 8–64 ký tự, có chữ và số, **≤72 byte UTF-8** (giới hạn BCrypt) |
+| password | Khi tạo mật khẩu: 8–64 ký tự, ít nhất 1 chữ hoa, 1 chữ số và 1 ký tự đặc biệt (dấu câu hoặc ký hiệu), **≤72 byte UTF-8** (giới hạn BCrypt) |
 | confirmPassword | Trùng password |
 | dateOfBirth | Trong quá khứ |
 | street | 5–255 |
@@ -1202,9 +1198,15 @@ Service chỉ nhận `customerId` và `Map`, không nhận `HttpSession`.
 ### 10.3. Triển khai
 
 ```java
-public record CartItemFormDTO(
-        @NotNull(message = "{variant.required}") Long variantId,
-        @NotNull @Min(1) @Max(99) Integer quantity) {
+@Getter
+@AllArgsConstructor
+public final class CartItemFormDTO {
+    @NotNull(message = "{variant.required}")
+    @Positive
+    private final Long variantId;
+
+    @NotNull @Min(1) @Max(99)
+    private final Integer quantity;
 
     public static CartItemFormDTO from(HttpServletRequest req) {
         return new CartItemFormDTO(ParamsUtil.longOrNull(req, "variantId"),
@@ -1697,63 +1699,11 @@ p.update(form);
 
 ## 16. Cấu hình, logging, hiệu năng
 
-### 16.1. `persistence.xml` và Listener
+### 16.1. DataSource, `persistence.xml` và Listener
 
-```xml
-<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
-  <persistence-unit name="lunea" transaction-type="RESOURCE_LOCAL">
-    <!-- liệt kê đủ <class> cho 29 Entity nghiệp vụ khi hoàn thành GĐ 0 -->
-    <class>com.lunea.entity.UserEntity</class>
-    <properties>
-      <property name="hibernate.hbm2ddl.auto" value="update"/>
-      <property name="hibernate.physical_naming_strategy"
-                value="org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy"/>
-      <property name="hibernate.connection.provider_class"
-                value="org.hibernate.hikaricp.internal.HikariCPConnectionProvider"/>
-      <property name="hibernate.hikari.maximumPoolSize" value="10"/>
-      <property name="hibernate.default_batch_fetch_size" value="30"/>
-    </properties>
-  </persistence-unit>
-</persistence>
-```
-
-```java
-public final class JpaConfig {
-    private static EntityManagerFactory factory;
-
-    public static void init() {
-        Map<String, Object> props = Map.of(
-            "jakarta.persistence.jdbc.driver",   "org.postgresql.Driver",
-            "jakarta.persistence.jdbc.url",      valueOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/lunea_db"),
-            "jakarta.persistence.jdbc.user",     valueOrDefault("DB_USER", "lunea"),
-            "jakarta.persistence.jdbc.password", valueOrDefault("DB_PASSWORD", "lunea123"));
-        factory = Persistence.createEntityManagerFactory("lunea", props);   // Hibernate tạo/cập nhật bảng
-    }
-    public static EntityManager createEntityManager() { return factory.createEntityManager(); }
-    public static void close() { if (factory != null) factory.close(); }
-
-    private static String valueOrDefault(String name, String defaultValue) {
-        String v = System.getenv(name);
-        return v == null || v.isBlank() ? defaultValue : v;
-    }
-}
-```
-
-```java
-@WebListener
-public class AppContextListener implements ServletContextListener {
-    @Override public void contextInitialized(ServletContextEvent e) {
-        JpaConfig.init();
-        new DataSeederConfig().run();
-    }
-    @Override public void contextDestroyed(ServletContextEvent e) {
-        ValidationUtil.close();
-        JpaConfig.close();
-    }
-}
-```
-
-Đóng ValidatorFactory cùng lúc dừng ứng dụng như code trên.
+- Tomcat quản lý một pool DBCP cho `java:comp/env/jdbc/lunea`. Resource khai báo trong `src/main/webapp/META-INF/context.xml` và tham chiếu trong `WEB-INF/web.xml`. JAR PostgreSQL nằm trong `lib/` của Tomcat.
+- `JpaConfig` tra cứu DataSource qua JNDI và truyền vào Hibernate bằng `jakarta.persistence.nonJtaDataSource`. Mọi DAO dùng kết nối Hibernate cấp từ pool này. `persistence.xml` khai báo persistence unit `RESOURCE_LOCAL`, danh sách Entity và cấu hình schema `update`.
+- `AppContextListener` mở ValidatorFactory và EntityManagerFactory khi khởi động, rồi đóng cả hai lúc dừng. Tomcat đóng pool của ứng dụng.
 
 ### 16.2. Logging
 
@@ -1774,9 +1724,9 @@ public class AppContextListener implements ServletContextListener {
 
 1. Cài JDK 21, Maven, Tomcat 10.1, Docker Desktop; PostgreSQL chỉ chạy trong Docker.
 2. Chạy `docker compose up`, chờ PostgreSQL sẵn sàng; Ctrl+C để dừng. Dữ liệu giữ trong named volume.
-3. Tomcat dùng cấu hình mặc định trong `JpaConfig`: URL `jdbc:postgresql://localhost:5432/lunea_db`, user `lunea`, password `lunea123`; không cần `.env`. Xóa các biến DB cũ trong Run Configuration nếu muốn dùng mặc định. Dùng VM option `-Duser.timezone=Asia/Ho_Chi_Minh`. Biến DB vẫn dùng để ghi đè cho test/CI.
+3. Chép JAR PostgreSQL vào `lib/` của Tomcat. Cấu hình mặc định trong `META-INF/context.xml` khớp với Compose. Dùng VM option `-Duser.timezone=Asia/Ho_Chi_Minh`. Cách ghi đè cấu hình DB bằng biến môi trường được mô tả trong [hướng dẫn chạy dự án](HUONG_DAN_CHAY_DU_AN.md#4-cấu-hình-smart-tomcat-trong-intellij).
 4. `mvn clean verify`, deploy `target/lunea.war` lên Tomcat 10.1 với context `/lunea` (hoặc WAR exploded từ IDE).
-5. Mở `/lunea/home`; đọc log khởi động và kiểm tra bảng được Hibernate tạo. Khung hiện tại chưa có Entity hoặc seed, trang chủ là JSP tĩnh, chưa có đăng nhập ADMIN.
+5. Mở `/lunea/home`, đọc log khởi động và kiểm tra bảng `brands` được tạo khi chưa có. Trang chủ hiện là JSP tĩnh.
 6. Sau khi tích hợp đủ Entity tài khoản: bổ sung seed ADMIN, mật khẩu lấy từ biến môi trường `ADMIN_PASSWORD`; khi đó mới kiểm tra đăng nhập và phân quyền.
 
 Chi tiết cài đặt, biến môi trường và kiểm thử nằm trong `README.md`. Không tự xóa volume để sửa lỗi schema; sao lưu trước khi tạo lại database dev.
@@ -1868,7 +1818,7 @@ Theo bảng chủ file tại mục 5 của file phân công. Chủ file review t
 
 ### 18.3. Hợp đồng giữa các module
 
-Theo mục 4 của file phân công. DAO nhận cùng EntityManager do bên gọi cung cấp. Không tự mở transaction lồng nhau.
+Theo mục 4 của file phân công. DAO trong luồng nhiều bước dùng transaction chung do Service mở. CRUD độc lập áp dụng mục 7.2.
 
 ### 18.4. Thứ tự tích hợp
 
@@ -1920,7 +1870,7 @@ Không có một chuẩn chính thức duy nhất cho "MVC Servlet". Quy chuẩn
 | Đối tượng | Kiểu | Ví dụ |
 |---|---|---|
 | Package | chữ thường, không gạch | `com.lunea.controller.admin` |
-| Class, interface, record, enum | PascalCase, danh từ | `ProductVariantEntity` |
+| Class, interface, enum | PascalCase, danh từ | `ProductVariantEntity` |
 | Hàm, biến, field, tham số | camelCase | `findBySlug`, `unitPrice` |
 | Hằng số, giá trị enum | UPPER_SNAKE_CASE | `MAX_QUANTITY`, `WAITING_PAYMENT` |
 | File JSP, tag, CSS, JS, ảnh | kebab-case | `order-detail.jsp`, `app.js` |
@@ -2026,8 +1976,8 @@ Hàm làm một việc. Nên tách khi dài quá khoảng 40 dòng hoặc lồng
 - Collection khởi tạo ngay, không bao giờ `null`.
 
 **DAO, Service**
-- JPQL: từ khóa viết HOA, dùng tham số đặt tên (`:name`), không nối chuỗi dữ liệu người dùng.
-- Hàm DAO nhận `EntityManager em` là tham số đầu.
+- SQL và JPQL viết từ khóa HOA, bind tham số bằng `PreparedStatement` hoặc tham số JPQL đặt tên (`:name`).
+- DAO tham gia transaction chung nhận `EntityManager em` hoặc `Connection connection` là tham số đầu theo tài nguyên Service cung cấp.
 
 **JSP**
 - Đầu file: `page` directive → taglib → nội dung trong `<t:layout>`.
@@ -2037,7 +1987,7 @@ Hàm làm một việc. Nên tách khi dài quá khoảng 40 dòng hoặc lồng
 
 | Tính năng | Dùng khi | Lưu ý |
 |---|---|---|
-| `record` | FormDTO, dữ liệu chỉ dùng trong Java | Không đưa vào JSP (EL 5.0); không dùng làm Entity |
+| Class thường | DTO, FormDTO và dữ liệu nội bộ | Dùng getter theo quy ước JavaBean cho DTO |
 | Switch expression | Rẽ nhánh theo enum | Liệt kê đủ giá trị, hạn chế `default` |
 | Pattern matching `instanceof`, `switch` | Xử lý theo kiểu | Chỉ khi dễ đọc hơn |
 | Text block | JPQL dài | |
@@ -2047,6 +1997,9 @@ Hàm làm một việc. Nên tách khi dài quá khoảng 40 dòng hoặc lồng
 | Tính năng preview | **Cấm** | Không bật `--enable-preview` |
 
 ### 20.10. Lombok và Entity
+
+DTO và FormDTO dùng Lombok `@Getter` và constructor sinh tự động khi chỉ gán field.
+Đặt Jakarta Bean Validation trên FormDTO khi có ràng buộc đầu vào.
 
 Maven đã cấu hình Lombok scope provided và annotation processor. Dùng `@Getter`, setter có chọn lọc,
 `@NoArgsConstructor(access = AccessLevel.PROTECTED)`. Mỗi Entity tự khai báo `Long id`, `@Id`,
