@@ -64,6 +64,9 @@ public final class ProductController extends BaseController {
         request.setAttribute("skinTypes", skinTypes);
         request.setAttribute("chips", filterChips(filter, categories, brands, skinTypes));
 
+        if (filter.isPriceRangeInvalid()) {
+            response.setStatus(422);
+        }
         render(request, response, "client/product-list");
     }
 

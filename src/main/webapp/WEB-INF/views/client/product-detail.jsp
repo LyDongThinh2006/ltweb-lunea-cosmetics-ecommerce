@@ -3,8 +3,8 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<t:layout title="${product.name}" activeNav="products" extraCss="/assets/css/catalog.css"
-          extraJs="/assets/js/catalog.js">
+<t:layout title="${product.name}" activeNav="products" extraCss="/assets/css/catalog.css?v=20261228"
+          extraJs="/assets/js/catalog.js?v=20261228">
     <c:url var="detailUrl" value="/product"><c:param name="slug" value="${product.slug}"/></c:url>
     <c:set var="wishlistReturn" value="${fn:substring(detailUrl, fn:length(pageContext.request.contextPath),
             fn:length(detailUrl))}"/>
@@ -83,8 +83,19 @@
                             </select>
                             <c:if test="${canBuy and selected.inStock}">
                                 <label for="product-quantity">Số lượng</label>
-                                <input class="form-control catalog-quantity" type="number" id="product-quantity"
-                                       name="quantity" min="1" max="${selected.maxOrderQuantity}" step="1" value="1" required>
+                                <div class="catalog-quantity-stepper">
+                                    <button type="button" data-quantity-step="-1" aria-label="Giảm số lượng"
+                                            aria-controls="product-quantity" hidden>
+                                        <t:storefront-icon name="minus" size="20"/>
+                                    </button>
+                                    <input class="form-control catalog-quantity" type="number" id="product-quantity"
+                                           name="quantity" min="1" max="${selected.maxOrderQuantity}" step="1"
+                                           value="1" inputmode="numeric" required>
+                                    <button type="button" data-quantity-step="1" aria-label="Tăng số lượng"
+                                            aria-controls="product-quantity" hidden>
+                                        <t:storefront-icon name="plus" size="20"/>
+                                    </button>
+                                </div>
                                 <button class="btn btn-primary" type="submit">Thêm vào giỏ</button>
                                 <p class="form-submit-status" role="status" data-submit-status></p>
                             </c:if>

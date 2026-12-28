@@ -1,8 +1,9 @@
 <c:url var="productUrl" value="/product">
     <c:param name="slug" value="${product.slug}"/>
 </c:url>
-<article class="product-card">
+<article class="product-card catalog-card">
     <div class="product-media tone-pearl">
+        <a class="catalog-card-photo" href="<c:out value='${productUrl}'/>" aria-label="Xem <c:out value='${product.name}'/>">
         <c:choose>
             <c:when test="${not empty product.primaryImageUrl}">
                 <img src="<c:url value='${product.primaryImageUrl}'/>" alt="<c:out value='${product.name}'/>"
@@ -12,6 +13,10 @@
                 <span class="product-media-placeholder">Ảnh đang được cập nhật</span>
             </c:otherwise>
         </c:choose>
+        </a>
+        <div class="catalog-card-wishlist">
+            <t:wishlist-action productId="${product.id}" productName="${product.name}" returnTo="${wishlistReturn}" iconOnly="true"/>
+        </div>
     </div>
     <div class="product-body">
         <p class="product-brand"><c:out value="${product.brandName}"/></p>
@@ -31,6 +36,8 @@
                 <span class="text-secondary"><c:out value="${empty product.minPrice ? 'Chưa mở bán' : 'Tạm hết hàng'}"/></span>
             </c:if>
         </div>
-        <t:wishlist-action productId="${product.id}" productName="${product.name}" returnTo="${wishlistReturn}"/>
+        <c:if test="${product.inStock and not empty product.minPrice}">
+            <a class="btn btn-primary storefront-button" href="<c:out value='${productUrl}'/>">Chọn sản phẩm</a>
+        </c:if>
     </div>
 </article>
