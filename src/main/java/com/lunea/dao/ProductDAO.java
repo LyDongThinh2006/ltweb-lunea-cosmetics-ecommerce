@@ -16,15 +16,24 @@ import java.util.Map;
 import java.util.Optional;
 
 public class ProductDAO {
-    public List<ProductEntity> findAllForAdmin(EntityManager em) {
+    public List<ProductEntity> searchForAdmin(EntityManager em, ProductFilterDTO filter, EProductStatus status) {
         return em.createQuery(
-                "SELECT p FROM ProductEntity p "
-                    + "JOIN FETCH p.brand "
-                    + "JOIN FETCH p.category "
-                    + "ORDER BY p.id DESC",
-                ProductEntity.class
-            )
-            .getResultList();
+                """
+                SELECT p FROM ProductEntity p JOIN FETCH p.brand JOIN FETCH p.category
+                WHERE (:status IS NULL OR p.status = :status)
+                  AND (:brandId IS NULL OR p.brand.id = :brandId)
+                  AND (:categoryId IS NULL OR p.category.id = :categoryId)
+                  AND (:keyword IS NULL OR LOWER(p.name) LIKE :keyword ESCAPE '!'
+                       OR LOWER(p.slug) LIKE :keyword ESCAPE '!'
+                       OR EXISTS (SELECT v.id FROM ProductVariantEntity v WHERE v.product = p
+                                  AND LOWER(v.sku) LIKE :keyword ESCAPE '!'))
+                ORDER BY p.id DESC
+                """, ProductEntity.class)
+                .setParameter("status", status)
+                .setParameter("brandId", filter.getBrandId())
+                .setParameter("categoryId", filter.getCategoryId())
+                .setParameter("keyword", filter.getKeyword() == null ? null : toLikePattern(filter.getKeyword()))
+                .getResultList();
     }
 
     public Optional<ProductEntity> findById(EntityManager em, Long id) {

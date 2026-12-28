@@ -1,6 +1,7 @@
 package com.lunea.controller.admin;
 
 import com.lunea.controller.BaseController;
+import com.lunea.dto.ProductFilterDTO;
 import com.lunea.dto.ProductFormDTO;
 import com.lunea.dto.ProductImageFormDTO;
 import com.lunea.dto.VariantFormDTO;
@@ -59,6 +60,10 @@ public final class AdminProductController extends BaseController {
     protected void showForm(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         String currentAction = action(request);
+        if (currentAction.isEmpty() || "/".equals(currentAction)) {
+            renderProductList(request, response);
+            return;
+        }
         if (currentAction.startsWith("/images/")) {
             Long productId = tryParseLong(request, "productId");
             if (productId != null) {
@@ -124,7 +129,17 @@ public final class AdminProductController extends BaseController {
 
     private void showProductList(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("products", productAdminService.findAllProducts());
+        ProductFilterDTO filter = ProductFilterDTO.from(request);
+        EProductStatus status = ParamsUtil.enumOrNull(request, "status", EProductStatus.class);
+        request.setAttribute("filter", filter);
+        request.setAttribute("products", productAdminService.searchProducts(filter, status));
+        renderProductList(request, response);
+    }
+
+    private void renderProductList(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setAttribute("brands", productAdminService.findAllBrands());
+        request.setAttribute("categories", productAdminService.findAllCategories());
         render(request, response, "admin/product-list");
     }
 

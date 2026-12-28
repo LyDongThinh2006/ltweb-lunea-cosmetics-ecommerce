@@ -12,6 +12,7 @@ import com.lunea.dto.BrandDTO;
 import com.lunea.dto.CategoryDTO;
 import com.lunea.dto.ImageDTO;
 import com.lunea.dto.ProductAdminDTO;
+import com.lunea.dto.ProductFilterDTO;
 import com.lunea.dto.ProductFormDTO;
 import com.lunea.dto.ProductImageFormDTO;
 import com.lunea.dto.SkinTypeDTO;
@@ -48,9 +49,9 @@ public class ProductAdminService {
     private final AttributeDAO attributeDao = new AttributeDAO();
     private final InventoryDAO inventoryDao = new InventoryDAO();
 
-    public List<ProductAdminDTO> findAllProducts() {
+    public List<ProductAdminDTO> searchProducts(ProductFilterDTO filter, EProductStatus status) {
         return TransactionUtil.execute(em -> {
-            List<ProductEntity> products = productDao.findAllForAdmin(em);
+            List<ProductEntity> products = productDao.searchForAdmin(em, filter, status);
             List<Long> ids = products.stream().map(ProductEntity::getId).toList();
             Map<Long, Long> variantCounts = variantDao.countByProductIds(em, ids);
             return products.stream()

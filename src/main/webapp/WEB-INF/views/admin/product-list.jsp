@@ -11,7 +11,56 @@
         <a class="btn btn-primary" href="<c:url value='/admin/products/new'/>">+ Thêm sản phẩm</a>
     </div>
 
+    <form class="form-card" method="get" action="<c:url value='/admin/products'/>">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label" for="admin-product-search">Tên, slug hoặc SKU</label>
+                <input class="form-control" id="admin-product-search" type="search" name="keyword"
+                       maxlength="120" value="${fn:escapeXml(param.keyword)}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin-product-brand">Thương hiệu</label>
+                <select class="form-select" id="admin-product-brand" name="brandId">
+                    <option value="">Tất cả</option>
+                    <c:forEach var="brand" items="${brands}">
+                        <option value="${brand.id}" ${param.brandId eq brand.id.toString() ? 'selected' : ''}>
+                            <c:out value="${brand.name}"/>
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin-product-category">Danh mục</label>
+                <select class="form-select" id="admin-product-category" name="categoryId">
+                    <option value="">Tất cả</option>
+                    <c:forEach var="category" items="${categories}">
+                        <option value="${category.id}" ${param.categoryId eq category.id.toString() ? 'selected' : ''}>
+                            <c:out value="${category.name}"/>
+                        </option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="admin-product-status">Trạng thái</label>
+                <select class="form-select" id="admin-product-status" name="status">
+                    <option value="">Tất cả</option>
+                    <option value="ACTIVE" ${param.status eq 'ACTIVE' ? 'selected' : ''}>Đang bán</option>
+                    <option value="HIDDEN" ${param.status eq 'HIDDEN' ? 'selected' : ''}>Đang ẩn</option>
+                </select>
+                <c:if test="${not empty errors.status}"><p class="form-error" role="alert"><c:out value="${errors.status}"/></p></c:if>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Lọc sản phẩm</button>
+            <a class="btn btn-outline" href="<c:url value='/admin/products'/>">Xóa lọc</a>
+        </div>
+    </form>
+
     <c:choose>
+        <c:when test="${not empty errors}"/>
+        <c:when test="${empty products and (filter.hasActiveFilters or not empty param.status)}">
+            <p class="empty-state">Không tìm thấy sản phẩm phù hợp.</p>
+        </c:when>
         <c:when test="${empty products}">
             <section class="empty-state">
                 <h3>Chưa có sản phẩm nào</h3>
