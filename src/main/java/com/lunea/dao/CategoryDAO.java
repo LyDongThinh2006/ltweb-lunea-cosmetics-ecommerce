@@ -3,11 +3,23 @@ package com.lunea.dao;
 import com.lunea.entity.CategoryEntity;
 import com.lunea.exception.NotFoundException;
 import jakarta.persistence.EntityManager;
+import java.sql.PreparedStatement;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import org.hibernate.Session;
 
 public class CategoryDAO {
+    public void lockHierarchyForUpdate(EntityManager em) {
+        // Khóa đến khi transaction kết thúc để các lần đổi cha đọc cây theo thứ tự.
+        em.unwrap(Session.class).doWork(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "LOCK TABLE categories IN SHARE ROW EXCLUSIVE MODE")) {
+                statement.execute();
+            }
+        });
+    }
+
     public List<CategoryEntity> findAll(EntityManager em) {
         return em.createQuery(
                 "SELECT c FROM CategoryEntity c LEFT JOIN FETCH c.parent ORDER BY c.name ASC", CategoryEntity.class)

@@ -62,6 +62,7 @@ public class CategoryService {
     public void update(Long id, CategoryFormDTO form) {
         try {
             TransactionUtil.execute(em -> {
+                categoryDao.lockHierarchyForUpdate(em);
                 CategoryEntity category = categoryDao.requireById(em, id);
                 if (categoryDao.existsBySlugExcludingId(em, form.slug(), id)) {
                     throw duplicateSlugError();
