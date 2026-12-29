@@ -27,7 +27,7 @@
                         <label for="reset-email">Email</label>
                         <div class="lu-inputwrap ${not empty errors.email ? 'lu-invalid' : ''}">
                             <input id="reset-email" type="email" name="email" maxlength="150"
-                                   value="${fn:escapeXml(resetEmail)}" required autocomplete="email"
+                                   value="${fn:escapeXml(resetEmail)}" required autocomplete="email" placeholder="you@example.com"
                                    aria-invalid="${not empty errors.email}"
                                    ${not empty errors.email ? 'aria-describedby="reset-email-error"' : ''}>
                         </div>
@@ -54,9 +54,13 @@
                         <label for="reset-new-password">Mật khẩu mới</label>
                         <div class="lu-inputwrap ${not empty errors.newPassword ? 'lu-invalid' : ''}">
                             <input id="reset-new-password" type="password" name="newPassword"
-                                   minlength="8" maxlength="64" required autocomplete="new-password"
+                                   minlength="8" maxlength="64" required autocomplete="new-password" placeholder="Nhập mật khẩu mới"
                                    aria-invalid="${not empty errors.newPassword}"
                                    aria-describedby="reset-new-password-hint${not empty errors.newPassword ? ' reset-new-password-error' : ''}">
+                            <button class="lu-link-btn password-toggle" type="button" data-password-toggle
+                                    aria-controls="reset-new-password" aria-label="Hiện mật khẩu" hidden>
+                                <t:storefront-icon name="eye" size="18"/>
+                            </button>
                         </div>
                         <p class="lu-pass-rule" id="reset-new-password-hint">8–64 ký tự, có ít nhất 1 chữ hoa, 1 chữ số và 1 ký tự đặc biệt như !, @, # (tối đa 72 byte UTF-8).</p>
                         <c:if test="${not empty errors.newPassword}">
@@ -68,9 +72,13 @@
                         <label for="reset-confirm-password">Xác nhận mật khẩu mới</label>
                         <div class="lu-inputwrap ${not empty errors.confirmPassword ? 'lu-invalid' : ''}">
                             <input id="reset-confirm-password" type="password" name="confirmPassword"
-                                   minlength="8" maxlength="64" required autocomplete="new-password"
+                                   minlength="8" maxlength="64" required autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"
                                    aria-invalid="${not empty errors.confirmPassword}"
                                    ${not empty errors.confirmPassword ? 'aria-describedby="reset-confirm-password-error"' : ''}>
+                            <button class="lu-link-btn password-toggle" type="button" data-password-toggle
+                                    aria-controls="reset-confirm-password" aria-label="Hiện mật khẩu xác nhận" hidden>
+                                <t:storefront-icon name="eye" size="18"/>
+                            </button>
                         </div>
                         <c:if test="${not empty errors.confirmPassword}">
                             <span class="lu-error-text" id="reset-confirm-password-error"><c:out value="${errors.confirmPassword}"/></span>

@@ -36,6 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             for (const region of regions) {
                 const id = String(region.id);
+                //4 tham số lần lượt là: (chữ hiển thị, value, defaultSelected, selected).
                 wardSelect.add(new Option(region.name, id, false, id === selectedWardId));
             }
             status.textContent = regions.length ? "" : "Tỉnh/thành phố này chưa có xã/phường.";

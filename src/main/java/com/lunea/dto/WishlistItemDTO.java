@@ -17,6 +17,7 @@ public final class WishlistItemDTO {
     private final Long productId;
     private final String productName;
     private final String productSlug;
+    private final String primaryImageUrl;
     private final String brandName;
     private final String categoryName;
     private final EProductStatus status;
@@ -31,6 +32,10 @@ public final class WishlistItemDTO {
     }
 
     public static WishlistItemDTO from(WishlistItemEntity item) {
+        return from(item, null);
+    }
+
+    public static WishlistItemDTO from(WishlistItemEntity item, String primaryImageUrl) {
         ProductEntity product = item.getProduct();
         String brandName = product.getBrand() == null ? "" : product.getBrand().getName();
         String categoryName = product.getCategory() == null ? "" : product.getCategory().getName();
@@ -38,6 +43,7 @@ public final class WishlistItemDTO {
             product.getId(),
             product.getName(),
             product.getSlug(),
+            primaryImageUrl,
             brandName,
             categoryName,
             product.getStatus(),

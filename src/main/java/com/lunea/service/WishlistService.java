@@ -1,5 +1,6 @@
 package com.lunea.service;
 
+import com.lunea.dao.ProductDAO;
 import com.lunea.dao.UserDAO;
 import com.lunea.dao.WishlistDAO;
 import com.lunea.dto.WishlistItemDTO;
@@ -13,6 +14,7 @@ import com.lunea.exception.NotFoundException;
 import com.lunea.util.PersistenceUtil;
 import com.lunea.util.TransactionUtil;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,14 +23,25 @@ public class WishlistService {
     private static final Logger LOG = LoggerFactory.getLogger(WishlistService.class);
 
     private final WishlistDAO wishlistDao = new WishlistDAO();
+    private final ProductDAO productDao = new ProductDAO();
     private final UserDAO userDao = new UserDAO();
 
     // Lấy danh sách sản phẩm yêu thích của khách hàng và chuyển sang DTO để hiển thị ra JSP
     public List<WishlistItemDTO> list(Long customerId) {
-        return TransactionUtil.execute(em -> wishlistDao.findItemsByCustomer(em, customerId)
-            .stream()
-            .map(WishlistItemDTO::from)
-            .toList());
+        return TransactionUtil.execute(em -> {
+            List<WishlistItemEntity> items = wishlistDao.findItemsByCustomer(em, customerId);
+            if (items.isEmpty()) {
+                return List.of();
+            }
+            List<Long> productIds = items.stream()
+                .map(item -> item.getProduct().getId())
+                .distinct()
+                .toList();
+            Map<Long, String> primaryImages = productDao.findPrimaryImageUrlsByProductIds(em, productIds);
+            return items.stream()
+                .map(item -> WishlistItemDTO.from(item, primaryImages.get(item.getProduct().getId())))
+                .toList();
+        });
     }
 
 

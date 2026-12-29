@@ -50,7 +50,7 @@ public class ResetPasswordController extends BaseController {
         ValidationUtil.check(form);
 
         passwordResetService.resetPassword(form);
-
+        // Xóa email đặt lại mật khẩu lưu tạm trong session sau khi đổi thành công
         HttpSession session = request.getSession(false);
         if (session != null) {
             session.removeAttribute(ForgotPasswordController.RESET_EMAIL_ATTR);

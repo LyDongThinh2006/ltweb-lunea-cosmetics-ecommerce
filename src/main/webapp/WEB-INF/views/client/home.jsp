@@ -107,30 +107,40 @@
         <section class="catalog-home-section" aria-labelledby="discover-title">
             <t:storefront-section-heading id="discover-title" kicker="04 / DISCOVER MORE" heading="Khám phá sản phẩm"
                 description="Thêm cảm hứng cho chu trình làm đẹp của riêng bạn." moreUrl="${catalogUrl}"/>
-            <c:if test="${not empty featuredProducts}">
-                <div class="catalog-grid catalog-home-grid">
-                    <c:forEach var="product" items="${featuredProducts}" end="3">
-                        <%@ include file="/WEB-INF/views/fragments/product-card.jspf" %>
-                    </c:forEach>
-                </div>
-            </c:if>
+            <c:choose>
+                <c:when test="${empty featuredProducts}">
+                    <p class="text-secondary">Sản phẩm đang được cập nhật.</p>
+                </c:when>
+                <c:otherwise>
+                    <div class="catalog-grid catalog-home-grid">
+                        <c:forEach var="product" items="${featuredProducts}" end="3">
+                            <%@ include file="/WEB-INF/views/fragments/product-card.jspf" %>
+                        </c:forEach>
+                    </div>
+                </c:otherwise>
+            </c:choose>
         </section>
 
         <section class="catalog-home-section" aria-labelledby="brands-title">
             <t:storefront-section-heading id="brands-title" kicker="05 / BEAUTY BRANDS" heading="Thương hiệu"
                 description="Khám phá những cái tên trong danh mục LUNEA."/>
-            <c:if test="${not empty brands}">
-                <ul class="catalog-group-grid catalog-brand-grid">
-                    <c:forEach var="option" items="${brands}" end="7">
-                        <li>
-                            <a href="<c:url value='/products'><c:param name='brandId' value='${option.id}'/></c:url>">
-                                <strong><c:out value="${option.name}"/></strong>
-                                <span>Khám phá thương hiệu</span>
-                            </a>
-                        </li>
-                    </c:forEach>
-                </ul>
-            </c:if>
+            <c:choose>
+                <c:when test="${empty brands}">
+                    <p class="text-secondary">Thương hiệu đang được cập nhật.</p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="catalog-group-grid catalog-brand-grid">
+                        <c:forEach var="option" items="${brands}" end="7">
+                            <li>
+                                <a href="<c:url value='/products'><c:param name='brandId' value='${option.id}'/></c:url>">
+                                    <strong><c:out value="${option.name}"/></strong>
+                                    <span>Khám phá thương hiệu</span>
+                                </a>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
         </section>
 
         <section class="catalog-about catalog-home-section" id="about-lunea" aria-labelledby="about-title">

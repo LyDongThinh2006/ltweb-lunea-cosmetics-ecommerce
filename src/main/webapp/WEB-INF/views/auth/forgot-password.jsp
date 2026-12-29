@@ -27,7 +27,7 @@
                         <label for="forgot-email">Email</label>
                         <div class="lu-inputwrap ${not empty errors.email ? 'lu-invalid' : ''}">
                             <input id="forgot-email" type="email" name="email" maxlength="150"
-                                   value="${fn:escapeXml(param.email)}" required autocomplete="email"
+                                   value="${fn:escapeXml(param.email)}" required autocomplete="email" placeholder="you@example.com"
                                    aria-invalid="${not empty errors.email}"
                                    ${not empty errors.email ? 'aria-describedby="forgot-email-error"' : ''}>
                         </div>

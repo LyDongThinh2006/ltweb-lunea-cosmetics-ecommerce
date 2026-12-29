@@ -61,6 +61,7 @@
 .catalog-hero h1 {
     max-width: 520px;
     font-size: 56px;
+    line-height: 1.25;
 }
 
 .catalog-hero p {
@@ -313,6 +314,7 @@
     margin: 0;
     font-size: clamp(var(--text-h3), 4vw, var(--text-h2));
     color: var(--brand-primary);
+    text-wrap: balance;
 }
 
 .catalog-empty p {

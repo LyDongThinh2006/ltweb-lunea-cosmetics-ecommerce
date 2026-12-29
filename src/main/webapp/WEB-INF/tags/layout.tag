@@ -14,9 +14,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${title}"/> | LUNEA</title>
     <link rel="icon" type="image/svg+xml" href="<c:url value='/assets/images/lunea-mark.svg'/>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="<c:url value='/assets/css/app.css'/>">
     <c:if test="${not admin}">
-        <link rel="stylesheet" href="<c:url value='/assets/css/storefront.css?v=20261228'/>">
+        <link rel="stylesheet" href="<c:url value='/assets/css/storefront.css?v=20261228-2'/>">
     </c:if>
     <c:if test="${admin}">
         <link rel="stylesheet" href="<c:url value='/assets/css/admin-shell.css'/>">

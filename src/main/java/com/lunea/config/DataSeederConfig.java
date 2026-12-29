@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 
 public class DataSeederConfig {
     private static final Logger LOG = LoggerFactory.getLogger(DataSeederConfig.class);
-    private static final String DEFAULT_ADMIN_EMAIL = "admin@lunea.vn";
+        private static final String DEFAULT_ADMIN_EMAIL = "admin@lunea.vn";
 
     public void run() {
         TransactionUtil.execute(em -> {
@@ -45,6 +45,7 @@ public class DataSeederConfig {
             .setParameter("name", name)
             .getSingleResult();
 
+        // chỉ chèn nếu vai trò đó chưa tồn tại
         if (count == 0) {
             em.persist(new RoleEntity(name, description));
         }
@@ -74,20 +75,24 @@ public class DataSeederConfig {
     }
 
     private void seedAdmin(EntityManager em) {
+        // 1. Idempotent: kiểm tra trên UserEntity (bảng cha có UNIQUE email), có rồi thì bỏ qua khi restart
         Long existing = em.createQuery("SELECT COUNT(u) FROM UserEntity u WHERE u.email = :email", Long.class)
             .setParameter("email", DEFAULT_ADMIN_EMAIL)
             .getSingleResult();
         if (existing > 0) return;
 
+        // 2. Lấy mật khẩu từ biến môi trường (không hardcode); thiếu thì cảnh báo và bỏ qua an toàn
         String adminPassword = System.getenv("ADMIN_PASSWORD");
         if (adminPassword == null || adminPassword.isBlank()) {
             LOG.warn("Chưa đặt biến môi trường ADMIN_PASSWORD; bỏ qua seed tài khoản ADMIN mặc định");
             return;
         }
 
+        // 3. Lấy role ADMIN đã được seedRoles() tạo trước đó trong cùng transaction
         RoleEntity adminRole = em.createQuery("SELECT r FROM RoleEntity r WHERE r.name = :name", RoleEntity.class)
             .setParameter("name", RoleEntity.ADMIN)
             .getSingleResult();
+        // 4. Băm mật khẩu bằng BCrypt (cost 12), lưu EmployeeEntity và chỉ log email (không log mật khẩu)
         EmployeeEntity admin = EmployeeEntity.create(
             "Quản trị viên LUNEA",
             DEFAULT_ADMIN_EMAIL,

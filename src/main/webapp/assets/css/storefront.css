@@ -150,6 +150,14 @@
     position: relative;
 }
 
+.storefront-nav summary svg {
+    transition: transform 0.18s ease;
+}
+
+.storefront-nav details[open] > summary svg {
+    transform: rotate(180deg);
+}
+
 .storefront-header summary {
     list-style: none;
     cursor: pointer;
@@ -304,12 +312,14 @@
 
 @media (max-width: 600px) {
     .storefront-announce {
-        padding: 6px 8px;
+        padding: 6px 12px;
         font-size: 10px;
+        letter-spacing: .02em;
+        line-height: 1.45;
     }
 
     .storefront-announce span {
-        padding-inline: 2px;
+        padding-inline: 3px;
     }
 
     .storefront-top {
@@ -386,7 +396,7 @@
     font-size: 13px;
 }
 
-.storefront-footer nav :is(a, button):hover {
+.storefront-footer nav :is(a, button, summary):hover {
     text-decoration: underline;
 }
 

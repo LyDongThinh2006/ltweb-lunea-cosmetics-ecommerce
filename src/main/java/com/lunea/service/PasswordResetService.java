@@ -29,7 +29,7 @@ public class PasswordResetService {
     public static final long RESEND_COOLDOWN_SECONDS = 60L;
     private static final int MAX_COOLDOWN_ENTRIES = 10_000;
 
-    // Theo dõi cooldown thống nhất theo email đã chuẩn hóa để tránh lộ email tồn tại và chặn gửi trùng đồng thời
+    // dùng để lưu cặp email → thời điểm gửi OTP gần nhất trong RAM
     private static final ConcurrentHashMap<String, LocalDateTime> REQUEST_COOLDOWNS = new ConcurrentHashMap<>();
 
     private final UserDAO userDao = new UserDAO();
@@ -123,7 +123,7 @@ public class PasswordResetService {
             throw new ValidationException(Map.of("confirmPassword", "Mật khẩu xác nhận không khớp"));
         }
 
-        String normalizedEmail = UserEntity.normalizeEmail(form.email());
+        String normalizedEmail = UserEntity.normalizeEmail(form.email()); // chuẩn hóa
         String newPasswordHash = PasswordUtil.hash(form.newPassword());
         LocalDateTime now = LocalDateTime.now();
 

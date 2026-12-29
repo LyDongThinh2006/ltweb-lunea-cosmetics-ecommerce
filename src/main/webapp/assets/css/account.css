@@ -212,6 +212,11 @@
     margin-inline-start: var(--space-2);
 }
 
+.password-toggle:not([hidden]) {
+    display: grid;
+    place-items: center;
+}
+
 .lu-pass-rule {
     margin: 0;
     font-size: 12px;
@@ -523,10 +528,37 @@
     gap: 16px;
 }
 
+.lu-wishlist-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--lu-pearl);
+    text-decoration: none;
+}
+
+.lu-wishlist-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lu-wishlist-placeholder {
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--lu-muted);
+}
+
 .lu-wishlist-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex: 1;
 }
 
 .lu-wishlist-meta {
@@ -543,6 +575,7 @@
 
 .lu-wishlist-title {
     margin: 0;
+    font-family: var(--font-sans);
     font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
@@ -571,7 +604,7 @@
 .lu-storefront-auth .lu-auth-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
     gap: 48px;
-    align-items: center;
+    align-items: start;
     max-width: 1120px;
     border: 0;
     border-radius: 0;

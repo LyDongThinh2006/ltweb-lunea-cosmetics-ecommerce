@@ -29,7 +29,7 @@
         <div class="storefront-actions">
             <c:choose>
                 <c:when test="${empty storeUser}">
-                    <a class="storefront-action storefront-account" href="<c:url value='/auth/login'/>">
+                    <a class="storefront-action storefront-account" href="<c:url value='/auth/login'/>" aria-label="Tài khoản">
                         <t:storefront-icon name="user" size="20"/>
                         <span>Tài khoản</span>
                     </a>

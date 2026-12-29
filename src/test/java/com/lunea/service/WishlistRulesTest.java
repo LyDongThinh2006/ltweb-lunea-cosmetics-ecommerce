@@ -50,15 +50,17 @@ class WishlistRulesTest {
         ProductEntity product = sampleProduct(EProductStatus.ACTIVE);
         WishlistItemEntity item = WishlistItemEntity.create(wishlist, product);
 
-        WishlistItemDTO dto = WishlistItemDTO.from(item);
+        WishlistItemDTO dto = WishlistItemDTO.from(item, "/assets/img/demo/serum.jpg");
 
         assertEquals("Serum Phục Hồi", dto.getProductName());
         assertEquals("serum-phuc-hoi", dto.getProductSlug());
+        assertEquals("/assets/img/demo/serum.jpg", dto.getPrimaryImageUrl());
         assertEquals("LUNEA Lab", dto.getBrandName());
         assertEquals("Serum", dto.getCategoryName());
         assertTrue(dto.isAvailable());
         assertNotNull(item.getAddedAt());
         assertFalse(dto.getAddedAtFormatted().isEmpty());
+        assertEquals(null, WishlistItemDTO.from(item).getPrimaryImageUrl());
     }
 
     @Test

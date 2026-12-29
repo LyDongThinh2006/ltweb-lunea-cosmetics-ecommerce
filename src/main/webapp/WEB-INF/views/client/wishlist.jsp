@@ -28,6 +28,41 @@
                     <ul class="lu-wishlist-grid">
                         <c:forEach var="item" items="${items}">
                             <li class="lu-wishlist-card">
+                                <c:choose>
+                                    <c:when test="${item.available}">
+                                        <c:url var="productUrl" value="/product">
+                                            <c:param name="slug" value="${item.productSlug}"/>
+                                        </c:url>
+                                        <a class="lu-wishlist-media" href="<c:out value='${productUrl}'/>"
+                                           aria-label="Xem <c:out value='${item.productName}'/>">
+                                            <c:choose>
+                                                <c:when test="${not empty item.primaryImageUrl}">
+                                                    <img src="<c:url value='${item.primaryImageUrl}'/>"
+                                                         alt="<c:out value='${item.productName}'/>"
+                                                         width="320" height="240" loading="lazy">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="lu-wishlist-placeholder">Ảnh đang được cập nhật</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="lu-wishlist-media">
+                                            <c:choose>
+                                                <c:when test="${not empty item.primaryImageUrl}">
+                                                    <img src="<c:url value='${item.primaryImageUrl}'/>"
+                                                         alt="<c:out value='${item.productName}'/>"
+                                                         width="320" height="240" loading="lazy">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="lu-wishlist-placeholder">Ảnh đang được cập nhật</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </c:otherwise>
+                                </c:choose>
+
                                 <div class="lu-wishlist-body">
                                     <div class="lu-wishlist-meta">
                                         <span class="lu-badge"><c:out value="${item.brandName}"/></span>
@@ -50,9 +85,6 @@
 
                                 <div class="lu-wishlist-actions">
                                     <c:if test="${item.available}">
-                                        <c:url var="productUrl" value="/product">
-                                            <c:param name="slug" value="${item.productSlug}"/>
-                                        </c:url>
                                         <a class="lu-btn lu-btn-outline lu-btn-sm" href="<c:out value='${productUrl}'/>">
                                             Xem sản phẩm
                                         </a>

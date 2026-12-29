@@ -21,6 +21,8 @@
                 <p class="lu-muted">Chọn đầy đủ Tỉnh/Thành phố, Xã/Phường và số nhà, tên đường.</p>
             </div>
 
+            <%-- Giữ lại dữ liệu user vừa nhập (param.*) khi submit lỗi validate hoặc bấm Tải xã/phường;
+            ngược lại lấy dữ liệu sẵn có từ address.* (chế độ sửa) hoặc để trống (chế độ thêm mới) --%>
             <c:set var="submitted" value="${not empty errors or param.action eq 'loadWards'}"/>
             <c:set var="valReceiverName" value="${submitted ? param.receiverName : address.receiverName}"/>
             <c:set var="valReceiverPhone" value="${submitted ? param.receiverPhone : address.receiverPhone}"/>
