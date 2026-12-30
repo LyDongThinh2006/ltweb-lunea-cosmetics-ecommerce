@@ -35,10 +35,25 @@
                             <c:forEach items="${detail.items}" var="item">
                                 <li>
                                     <div>
-                                        <strong><c:out value="${item.productName}"/></strong>
+                                        <c:choose>
+                                            <c:when test="${item.productAvailable}">
+                                                <c:url var="productUrl" value="/product">
+                                                    <c:param name="slug" value="${item.productSlug}"/>
+                                                </c:url>
+                                                <strong><a class="order-item-link" href="${fn:escapeXml(productUrl)}"><c:out value="${item.productName}"/></a></strong>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <strong><c:out value="${item.productName}"/></strong>
+                                            </c:otherwise>
+                                        </c:choose>
                                         <div class="orders-muted"><c:out value="${item.variantName}"/>
                                             · SKU <c:out value="${item.sku}"/></div>
                                         <div><fmt:formatNumber value="${item.unitPrice}"/> ₫ × ${item.quantity}</div>
+                                        <c:if test="${detail.completed and item.productAvailable}">
+                                            <div>
+                                                <a class="order-review-link" href="${fn:escapeXml(productUrl)}#product-reviews">Đánh giá sản phẩm</a>
+                                            </div>
+                                        </c:if>
                                     </div>
                                     <strong class="order-total"><fmt:formatNumber value="${item.lineTotal}"/> ₫</strong>
                                 </li>

@@ -60,6 +60,17 @@
 }
 .order-rows li { padding-block: .7rem; }
 .order-rows li + li { border-top: 1px solid var(--orders-border); }
+.order-item-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.order-item-link:hover { color: var(--orders-accent); }
+.order-review-link {
+    display: inline-block;
+    margin-top: .35rem;
+    color: var(--orders-accent);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
 .order-address { display: grid; gap: .18rem; font-style: normal; }
 .order-note { white-space: pre-line; }
 .order-total, .order-summary-total { color: var(--orders-accent); }
