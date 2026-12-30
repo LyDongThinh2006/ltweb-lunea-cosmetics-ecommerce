@@ -315,7 +315,7 @@ Class Diagram chỉ biểu diễn nghiệp vụ. Không thêm các field tính t
 | `EProductStatus` | ACTIVE, HIDDEN |
 | `EPurchaseStatus` | DRAFT, ORDERED, RECEIVED, CANCELED |
 | `EOrderStatus` | WAITING_PAYMENT, WAITING_CONFIRMATION, PACKING, SHIPPING, COMPLETED, CANCELED |
-| `EPaymentMethod` | COD, BANK_TRANSFER |
+| `EPaymentMethod` | COD, BANK_TRANSFER, VNPAY |
 | `EPaymentStatus` | PENDING, COMPLETED, FAILED, CANCELED, REFUNDED |
 | `EDiscountType` | PERCENTAGE, FIXED_AMOUNT |
 
@@ -854,7 +854,7 @@ public CartEntity lockByCustomer(EntityManager em, Long customerId) {
 | `CartService`, `WishlistService` | Giỏ, yêu thích, gộp giỏ vãng lai |
 | `CheckoutService` | Tính tạm, đặt hàng |
 | `OrderService` | Trạng thái, hủy |
-| `PaymentService` | Tạo, xác nhận thủ công, thử lại chuyển khoản, hoàn tiền đơn hủy |
+| `PaymentService`, `VnpayService` | Tạo, xác nhận chuyển khoản thủ công, tạo/xác thực giao dịch VNPAY Sandbox (ReturnURL & IPN), thử lại thanh toán, hoàn tiền đơn hủy |
 | `InventoryService`, `PurchaseService`, `SupplierService` | Tồn kho, nhập hàng |
 | `CouponService`, `ShippingMethodService` | Quản trị mã giảm và phương thức vận chuyển |
 | `ReviewService`, `EmployeeService`, `DashboardService` | Đánh giá, nhân sự, thống kê đơn giản |
@@ -873,7 +873,7 @@ PaymentEntity:  PENDING → COMPLETED | FAILED | CANCELED
 - Chuyển khoản bắt đầu ở WAITING_PAYMENT. SALES/ADMIN kiểm tra khoản chuyển rồi xác nhận PaymentEntity COMPLETED và chuyển OrderEntity sang WAITING_CONFIRMATION trong cùng transaction. Không chuyển sang PACKING nếu chưa xác nhận tiền (trừ COD).
 - Chỉ khách tự hủy trước PACKING; nhân viên hủy được tới PACKING. SHIPPING và COMPLETED không hủy. Chỉ lưu trạng thái hiện tại và staff xử lý gần nhất, không ghi lịch sử chuyển trạng thái. Không ghi đè note của khách.
 - Thanh toán chuyển khoản thất bại: FAILED; thử lại chỉ khi đơn WAITING_PAYMENT và không có PaymentEntity PENDING/COMPLETED/REFUNDED. Giữ giao dịch FAILED cũ, tạo PENDING mới. Mỗi đơn tối đa một lần thu tiền thành công, kể cả khi đã REFUNDED.
-- Không có cổng thanh toán; nhân viên xử lý đơn chờ chuyển khoản quá hạn bằng tay. Đơn đã hoàn tất không có quy trình đổi/trả trong bản này.
+- Thanh toán VNPAY Sandbox: bắt đầu ở WAITING_PAYMENT với PaymentEntity PENDING (hạn mức `5.000 ₫ ≤ finalTotal < 1.000.000.000 ₫`, `vnp_TxnRef = <orderCode>-<paymentId>`). Cả IPN (`/payments/vnpay/ipn`) và ReturnURL (`/payments/vnpay/return`) đều xác thực HMAC-SHA512, khớp số tiền và cập nhật idempotent dưới khóa OrderEntity: thành công (`00`/`00`) chuyển PaymentEntity sang COMPLETED (lưu `VNPAY-<vnp_TransactionNo>`) và OrderEntity sang WAITING_CONFIRMATION; thất bại/hủy chuyển PaymentEntity sang FAILED và giữ đơn ở WAITING_PAYMENT để khách thanh toán lại (kể cả khi bỏ dở tab ở trạng thái PENDING) hoặc hủy đơn. Hoàn tiền đơn VNPAY đã thu tiền bị hủy dùng chung luồng xác nhận hoàn tiền thủ công của SALES/ADMIN. Đơn đã hoàn tất không có quy trình đổi/trả trong bản này.
 
 ### 8.2. Đặt hàng
 
@@ -981,6 +981,8 @@ Khóa OrderEntity (`PESSIMISTIC_WRITE`) → kiểm tra quyền/chủ sở hữu,
 | `/account/checkout` | GET, POST | Đặt hàng | CustomerEntity |
 | `/account/orders`, `/account/orders/detail`; `/account/orders/cancel` | GET; POST | Đơn của tôi | CustomerEntity |
 | `/account/payments/retry` | POST | Thử lại chuyển khoản đã FAILED | CustomerEntity |
+| `/account/payments/vnpay/retry` | POST | Tạo lại giao dịch VNPAY cho đơn WAITING_PAYMENT | CustomerEntity |
+| `/payments/vnpay/return`, `/payments/vnpay/ipn` | GET | Nhận kết quả thanh toán VNPAY (ReturnURL & IPN) | Public (xác thực chữ ký HMAC-SHA512) |
 | `/account/reviews` | POST | Đánh giá | CustomerEntity |
 | `/api/regions?parentId=` | GET | RegionEntity con (JSON) | Public |
 | `/media/*` | GET | Trả file ảnh upload (nếu có upload) | Public |
@@ -1180,7 +1182,7 @@ Service chỉ nhận `customerId` và `Map`, không nhận `HttpSession`.
 | slug | `^[a-z0-9]+(-[a-z0-9]+)*$`, duy nhất |
 | sku | `^[A-Z0-9-]{3,50}$`, duy nhất |
 | price, unitCost, baseFee | ≥ 0, nguyên đồng VNĐ; tối đa 13 chữ số nguyên |
-| paymentMethod | Chỉ COD hoặc BANK_TRANSFER; bắt buộc |
+| paymentMethod | Chỉ COD, BANK_TRANSFER hoặc VNPAY (khi đã cấu hình); bắt buộc |
 | quantity (giỏ) | Nguyên 1–99 |
 | quantity (nhập) | > 0 |
 | minThreshold | ≥ 0 |
@@ -1842,8 +1844,8 @@ Khung + CRUD mẫu → đăng nhập, sản phẩm, tồn kho → giỏ và chec
 | Thuộc tính kỹ thuật | id, version, archived, field mapping chỉ ở code |
 | WishlistEntity | Mỗi CustomerEntity tối đa một |
 | Tồn kho | Suy ra hết hàng từ InventoryEntity; ProductEntity chỉ ACTIVE/HIDDEN |
-| Thanh toán | COD và chuyển khoản xác nhận thủ công; hoàn tiền toàn bộ nếu đơn đã thu tiền bị hủy |
-| Phạm vi | Không xử lý trả hàng sau nhận, không lịch sử chuyển trạng thái, không gateway, không giao lại khi giao thất bại |
+| Thanh toán | COD, chuyển khoản xác nhận thủ công và VNPAY Sandbox (IPN + ReturnURL); hoàn tiền toàn bộ xác nhận thủ công nếu đơn đã thu tiền bị hủy |
+| Phạm vi | Không xử lý trả hàng sau nhận, không lịch sử chuyển trạng thái, không giao lại khi giao thất bại |
 | CouponEntity/ShippingMethodEntity | Bảo toàn bản ghi được OrderEntity tham chiếu |
 | Ảnh | Đường dẫn cục bộ trước; upload chỉ nếu còn thời gian |
 | Vai trò | ADMIN, SALES, WAREHOUSE cố định |

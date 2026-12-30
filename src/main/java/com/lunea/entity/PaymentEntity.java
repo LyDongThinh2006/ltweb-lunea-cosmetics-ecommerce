@@ -90,7 +90,7 @@ public class PaymentEntity {
             throw new BusinessException("Số tiền thực nhận không khớp");
         }
         String code = reference == null || reference.isBlank() ? null : reference.strip();
-        if ((code == null && method == EPaymentMethod.BANK_TRANSFER)
+        if ((code == null && method.isOnlinePrepaid())
                 || (code != null && code.length() > MAX_REFERENCE_LENGTH)) {
             throw new BusinessException("Mã giao dịch không hợp lệ");
         }
@@ -101,8 +101,8 @@ public class PaymentEntity {
 
     public void markFailed() {
         requirePending();
-        if (method != EPaymentMethod.BANK_TRANSFER || order.getStatus() != EOrderStatus.WAITING_PAYMENT) {
-            throw new BusinessException("Chỉ đánh dấu thất bại cho đơn đang chờ chuyển khoản");
+        if (!method.isOnlinePrepaid() || order.getStatus() != EOrderStatus.WAITING_PAYMENT) {
+            throw new BusinessException("Chỉ đánh dấu thất bại cho đơn đang chờ thanh toán trực tuyến");
         }
         status = EPaymentStatus.FAILED;
     }

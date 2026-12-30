@@ -124,9 +124,9 @@ public class OrderService {
             var order = orderDao.lockById(em, orderId).orElseThrow(NotFoundException::new);
             if (!order.getStatus().canMoveTo(EOrderStatus.COMPLETED)
                     || paymentDao.findByOrder(em, orderId).stream().noneMatch(payment ->
-                            payment.getMethod() == EPaymentMethod.BANK_TRANSFER
+                            payment.getMethod().isOnlinePrepaid()
                                     && payment.getStatus() == EPaymentStatus.COMPLETED)) {
-                throw new BusinessException("Chỉ hoàn tất đơn đang giao có chuyển khoản đã xác nhận");
+                throw new BusinessException("Chỉ hoàn tất đơn đang giao đã xác nhận thanh toán");
             }
             order.changeStatus(EOrderStatus.COMPLETED, employee);
             return null;

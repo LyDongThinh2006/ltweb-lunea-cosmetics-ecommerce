@@ -99,7 +99,7 @@
                             <legend>Phương thức thanh toán</legend>
                             <label class="checkout-choice">
                                 <input type="radio" name="paymentMethod" value="COD" required
-                                    <c:if test="${not bankTransferEnabled or selectedPaymentMethod ne 'BANK_TRANSFER'}">checked</c:if>>
+                                    <c:if test="${selectedPaymentMethod eq 'COD'}">checked</c:if>>
                                 <span><strong>Thanh toán khi nhận hàng</strong></span>
                             </label>
                             <c:if test="${bankTransferEnabled}">
@@ -109,6 +109,16 @@
                                     <span>
                                         <strong>Chuyển khoản ngân hàng</strong>
                                         <span class="cart-muted">Xem thông tin chuyển khoản sau khi đặt đơn.</span>
+                                    </span>
+                                </label>
+                            </c:if>
+                            <c:if test="${vnpayEnabled}">
+                                <label class="checkout-choice">
+                                    <input type="radio" name="paymentMethod" value="VNPAY" required
+                                        <c:if test="${selectedPaymentMethod eq 'VNPAY'}">checked</c:if>>
+                                    <span>
+                                        <strong>Thanh toán qua VNPAY</strong>
+                                        <span class="cart-muted">Chuyển sang cổng VNPAY để thanh toán trực tuyến.</span>
                                     </span>
                                 </label>
                             </c:if>

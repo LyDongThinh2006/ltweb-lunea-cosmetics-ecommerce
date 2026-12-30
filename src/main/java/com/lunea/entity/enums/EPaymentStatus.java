@@ -19,7 +19,7 @@ public enum EPaymentStatus {
 
     public boolean permitsPacking(EPaymentMethod method) {
         return (method == EPaymentMethod.COD && this == PENDING)
-                || (method == EPaymentMethod.BANK_TRANSFER && this == COMPLETED);
+                || (method != null && method.isOnlinePrepaid() && this == COMPLETED);
     }
 
     public boolean hasCollectedPayment() {

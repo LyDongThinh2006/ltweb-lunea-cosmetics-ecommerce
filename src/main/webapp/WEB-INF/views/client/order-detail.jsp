@@ -8,6 +8,7 @@
 </c:url>
 <c:url var="cancelOrderUrl" value="/account/orders/cancel"/>
 <c:url var="retryPaymentUrl" value="/account/payments/retry"/>
+<c:url var="retryVnpayUrl" value="/account/payments/vnpay/retry"/>
 <c:set var="order" value="${detail.summary}"/>
 <c:set var="address" value="${detail.shippingAddress}"/>
 <t:layout title="Chi tiết đơn hàng" extraCss="/assets/css/orders.css">
@@ -117,6 +118,22 @@
                                 <input type="hidden" name="orderId" value="${order.id}">
                                 <button type="submit" class="btn btn-outline">Thử lại chuyển khoản</button>
                             </form>
+                        </c:if>
+                        <c:if test="${detail.vnpayPayable}">
+                            <c:choose>
+                                <c:when test="${vnpayEnabled}">
+                                    <form class="order-admin-update" method="post" action="${retryVnpayUrl}" data-submit-once>
+                                        <input type="hidden" name="_csrf" value="${fn:escapeXml(sessionScope.csrfToken)}">
+                                        <input type="hidden" name="orderId" value="${order.id}">
+                                        <button type="submit" class="btn btn-primary">
+                                            ${detail.vnpayPending ? 'Tiếp tục thanh toán qua VNPAY' : 'Thanh toán lại qua VNPAY'}
+                                        </button>
+                                    </form>
+                                </c:when>
+                                <c:otherwise>
+                                    <p class="alert alert-warning">Cổng thanh toán VNPAY hiện chưa khả dụng. Bạn có thể hủy đơn hàng hoặc liên hệ cửa hàng.</p>
+                                </c:otherwise>
+                            </c:choose>
                         </c:if>
                     </section>
                 </div>

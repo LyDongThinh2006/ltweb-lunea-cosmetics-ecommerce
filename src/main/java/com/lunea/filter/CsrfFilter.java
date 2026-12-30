@@ -47,7 +47,8 @@ public final class CsrfFilter implements Filter {
             }
         } else if ("GET".equals(method)) {
             String path = req.getServletPath();
-            if (!path.startsWith("/assets/") && !path.startsWith("/media/") && !"/media".equals(path)) {
+            if (!path.startsWith("/assets/") && !path.startsWith("/media/") && !"/media".equals(path)
+                    && !"/payments/vnpay/ipn".equals(path)) {
                 CsrfUtil.ensureToken(req.getSession());
             }
         }

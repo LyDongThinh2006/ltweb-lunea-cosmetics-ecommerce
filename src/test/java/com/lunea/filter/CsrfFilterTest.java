@@ -31,6 +31,23 @@ class CsrfFilterTest {
         }
     }
 
+    @Test
+    void doesNotCreateSessionForVnpayIpnGetRequests() throws Exception {
+        AtomicBoolean reachedServlet = new AtomicBoolean();
+        HttpServletRequest request = (HttpServletRequest) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {HttpServletRequest.class}, (proxy, method, args) -> switch (method.getName()) {
+                    case "getMethod" -> "GET";
+                    case "getServletPath" -> "/payments/vnpay/ipn";
+                    case "getSession" -> throw new AssertionError("VNPAY IPN must not create a session");
+                    default -> null;
+                });
+        HttpServletResponse response = (HttpServletResponse) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[] {HttpServletResponse.class}, (proxy, method, args) -> null);
+
+        new CsrfFilter().doFilter(request, response, (req, resp) -> reachedServlet.set(true));
+        assertEquals(true, reachedServlet.get());
+    }
+
     private void assertFilter(String httpMethod, String token, String header, String form, int expectedStatus)
             throws Exception {
         AtomicInteger status = new AtomicInteger(200);

@@ -149,6 +149,26 @@ của cấu hình Smart Tomcat hoặc trong môi trường chạy `catalina.sh`,
 Khi thiếu một biến, checkout chỉ hiện COD. Sau khi đặt đơn chuyển khoản, khách xem số tiền và
 nội dung chuyển trên chi tiết đơn. SALES/ADMIN đối chiếu giao dịch rồi xác nhận ở **Bán hàng → Thanh toán**.
 
+### Cấu hình thanh toán trực tuyến VNPAY Sandbox
+
+Để bật lựa chọn **Thanh toán qua VNPAY** ở trang checkout, đăng ký tài khoản sandbox tại
+`https://sandbox.vnpayment.vn/devreg/` và đặt các biến môi trường sau trong cấu hình Smart Tomcat
+hoặc môi trường Render, sau đó khởi động lại ứng dụng:
+
+| Biến | Bắt buộc | Mô tả |
+|---|---|---|
+| `LUNEA_VNPAY_TMN_CODE` | Có | Mã website / Terminal ID (`vnp_TmnCode`) do VNPAY Sandbox cấp |
+| `LUNEA_VNPAY_HASH_SECRET` | Có | Chuỗi bí mật ký HMAC-SHA512 (`vnp_HashSecret`) do VNPAY Sandbox cấp |
+| `LUNEA_VNPAY_PAY_URL` | Không | URL cổng thanh toán (mặc định `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`) |
+| `LUNEA_VNPAY_RETURN_URL` | Không | URL quay về sau thanh toán (mặc định tự ghép `<origin><contextPath>/payments/vnpay/return`) |
+
+- Nếu thiếu `LUNEA_VNPAY_TMN_CODE` hoặc `LUNEA_VNPAY_HASH_SECRET`, tùy chọn VNPAY sẽ tự ẩn.
+- Ứng dụng hỗ trợ cả IPN (`GET /payments/vnpay/ipn`, trả JSON chuẩn VNPAY) lẫn cập nhật idempotent tại
+  ReturnURL (`GET /payments/vnpay/return`), nên hoạt động được cả khi chạy local (`localhost:8080/lunea`)
+  lẫn khi deploy công khai trên Render.
+- Hạn mức giao dịch VNPAY: từ `5.000 ₫` đến dưới `1.000.000.000 ₫`. Khi giao dịch thất bại hoặc đóng
+  tab giữa chừng, khách có thể bấm **Thanh toán lại qua VNPAY** hoặc **Hủy đơn hàng** trên chi tiết đơn.
+
 ### Email đặt lại mật khẩu và thư mục ảnh
 
 - Đặt `SMTP_USER` và `SMTP_PASS` trong môi trường chạy Tomcat để gửi OTP đặt lại mật khẩu.

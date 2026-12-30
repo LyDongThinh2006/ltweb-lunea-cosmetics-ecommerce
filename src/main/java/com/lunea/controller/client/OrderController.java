@@ -1,6 +1,7 @@
 package com.lunea.controller.client;
 
 import com.lunea.config.BankTransferConfig;
+import com.lunea.config.VnpayConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.OrderSummaryDTO;
 import com.lunea.dto.SessionUserDTO;
@@ -34,6 +35,7 @@ public final class OrderController extends BaseController {
             long orderId = ParamsUtil.requiredLong(request, "id");
             var detail = service.customerOrder(user.getId(), orderId);
             request.setAttribute("detail", detail);
+            request.setAttribute("vnpayEnabled", VnpayConfig.configured().isPresent());
             if (detail.getPendingBankTransferAmount() != null) {
                 request.setAttribute("bankTransferAccount", BankTransferConfig.configuredAccount().orElse(null));
             }

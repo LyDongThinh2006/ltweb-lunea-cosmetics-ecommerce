@@ -5,7 +5,8 @@ import java.util.Set;
 public final class Permissions {
     private static final Set<String> CUSTOMER_PATHS = Set.of(
             "/account/profile", "/account/password", "/account/checkout", "/account/orders",
-            "/account/orders/detail", "/account/orders/cancel", "/account/payments/retry", "/account/reviews");
+            "/account/orders/detail", "/account/orders/cancel", "/account/payments/retry",
+            "/account/payments/vnpay/retry", "/account/reviews");
     private static final Set<String> SALES_MODULES = Set.of(
             "/admin/products", "/admin/categories", "/admin/brands", "/admin/attributes", "/admin/skin-types",
             "/admin/reviews", "/admin/orders", "/admin/payments");

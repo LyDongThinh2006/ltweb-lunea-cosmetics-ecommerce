@@ -112,7 +112,7 @@
                         <form class="order-admin-update" method="post" action="${completeBankOrderUrl}" data-submit-once>
                             <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
                             <input type="hidden" name="orderId" value="${order.id}">
-                            <button class="btn btn-primary" type="submit">Hoàn tất đơn đã chuyển khoản</button>
+                            <button class="btn btn-primary" type="submit">Hoàn tất đơn đã thanh toán</button>
                         </form>
                     </c:if>
                     <c:if test="${orderView.cancelableByStaff}">

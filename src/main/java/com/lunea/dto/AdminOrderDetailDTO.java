@@ -30,7 +30,7 @@ public final class AdminOrderDetailDTO {
 
     public boolean isPaidBankOrderCompletable() {
         return detail.getSummary().getStatus().canMoveTo(EOrderStatus.COMPLETED)
-                && detail.getPayments().stream().anyMatch(payment -> payment.getMethod() == EPaymentMethod.BANK_TRANSFER
+                && detail.getPayments().stream().anyMatch(payment -> payment.getMethod().isOnlinePrepaid()
                         && payment.getStatus() == EPaymentStatus.COMPLETED);
     }
 

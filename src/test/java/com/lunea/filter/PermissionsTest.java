@@ -12,7 +12,8 @@ class PermissionsTest {
     void enforcesTheDocumentedRouteMatrix() {
         check(Set.of("CUSTOMER"), "/account/profile", "/account/password", "/account/addresses/edit",
                 "/account/wishlist", "/account/checkout", "/account/orders", "/account/orders/detail",
-                "/account/orders/cancel", "/account/payments/retry", "/account/reviews");
+                "/account/orders/cancel", "/account/payments/retry", "/account/payments/vnpay/retry",
+                "/account/reviews");
         check(Set.of("ADMIN", "SALES"), "/admin/products", "/admin/categories", "/admin/brands/edit",
                 "/admin/attributes", "/admin/skin-types", "/admin/reviews", "/admin/orders/detail", "/admin/payments");
         check(Set.of("ADMIN", "WAREHOUSE"), "/admin/inventory", "/admin/purchases", "/admin/suppliers");

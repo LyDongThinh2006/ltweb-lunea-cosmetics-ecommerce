@@ -2,6 +2,7 @@ package com.lunea.listener;
 
 import com.lunea.config.DataSeederConfig;
 import com.lunea.config.JpaConfig;
+import com.lunea.dao.PaymentDAO;
 import com.lunea.util.ValidationUtil;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -21,6 +22,7 @@ public final class AppContextListener implements ServletContextListener {
             event.getServletContext().getSessionCookieConfig().setSecure(Boolean.parseBoolean(secure));
             ValidationUtil.init();
             JpaConfig.init();
+            new PaymentDAO().ensurePaymentMethodConstraint();
             new DataSeederConfig().run();
             LOG.info("LUNEA khởi động thành công");
         } catch (RuntimeException failure) {

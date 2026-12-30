@@ -1,13 +1,16 @@
 package com.lunea.controller.client;
 
 import com.lunea.config.BankTransferConfig;
+import com.lunea.config.VnpayConfig;
 import com.lunea.controller.BaseController;
 import com.lunea.dto.CheckoutFormDTO;
+import com.lunea.dto.PlacedOrderDTO;
 import com.lunea.entity.enums.EPaymentMethod;
 import com.lunea.exception.BusinessException;
 import com.lunea.exception.ForbiddenException;
 import com.lunea.exception.ValidationException;
 import com.lunea.service.CheckoutService;
+import com.lunea.service.VnpayService;
 import com.lunea.util.CheckoutDrafts;
 import com.lunea.util.CheckoutTokens;
 import com.lunea.util.FlashUtil;
@@ -24,6 +27,7 @@ import java.util.UUID;
 @WebServlet("/account/checkout")
 public final class CheckoutController extends BaseController {
     private final CheckoutService service = new CheckoutService();
+    private final VnpayService vnpayService = new VnpayService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -71,17 +75,24 @@ public final class CheckoutController extends BaseController {
         CheckoutFormDTO form = CheckoutFormDTO.from(request);
         ValidationUtil.check(form);
 
-        long orderId;
+        PlacedOrderDTO placed;
         try {
-            orderId = service.placeOrder(customerId, form);
+            placed = service.placeOrder(customerId, form);
         } catch (BusinessException failure) {
             response.setStatus(422);
             request.setAttribute("checkoutError", failure.getMessage());
             showForm(request, response);
             return;
         }
+        if (placed.isAwaitingVnpayPayment()) {
+            var config = VnpayConfig.configured();
+            if (config.isPresent()) {
+                response.sendRedirect(vnpayService.buildPaymentUrl(config.get(), placed.getVnpayTarget(), request));
+                return;
+            }
+        }
         FlashUtil.success(request, "Đã tiếp nhận đơn hàng.");
-        response.sendRedirect(request.getContextPath() + "/account/orders/detail?id=" + orderId);
+        response.sendRedirect(request.getContextPath() + "/account/orders/detail?id=" + placed.getOrderId());
     }
 
     @Override
@@ -110,10 +121,18 @@ public final class CheckoutController extends BaseController {
                 if (draft == null) response.setStatus(422);
             }
         }
+        boolean bankTransferEnabled = BankTransferConfig.configuredAccount().isPresent();
+        boolean vnpayEnabled = VnpayConfig.configured().isPresent();
+        EPaymentMethod selectedPayment = draft == null ? paymentMethod(request) : draft.getPaymentMethod();
+        if ((selectedPayment == EPaymentMethod.BANK_TRANSFER && !bankTransferEnabled)
+                || (selectedPayment == EPaymentMethod.VNPAY && !vnpayEnabled)) {
+            selectedPayment = EPaymentMethod.COD;
+        }
         request.setAttribute("couponCode", couponCode);
-        request.setAttribute("selectedPaymentMethod", draft == null ? paymentMethod(request) : draft.getPaymentMethod());
+        request.setAttribute("selectedPaymentMethod", selectedPayment);
         request.setAttribute("checkoutNote", draft == null ? request.getParameter("note") : draft.getNote());
-        request.setAttribute("bankTransferEnabled", BankTransferConfig.configuredAccount().isPresent());
+        request.setAttribute("bankTransferEnabled", bankTransferEnabled);
+        request.setAttribute("vnpayEnabled", vnpayEnabled);
         request.setAttribute("checkout", checkout);
         response.setHeader("Cache-Control", "no-store");
         render(request, response, "client/checkout");
@@ -133,8 +152,8 @@ public final class CheckoutController extends BaseController {
     }
 
     private EPaymentMethod paymentMethod(HttpServletRequest request) {
-        return EPaymentMethod.BANK_TRANSFER.name().equals(request.getParameter("paymentMethod"))
-                ? EPaymentMethod.BANK_TRANSFER : EPaymentMethod.COD;
+        EPaymentMethod method = ParamsUtil.enumOrNull(request, "paymentMethod", EPaymentMethod.class);
+        return method == null ? EPaymentMethod.COD : method;
     }
 
     private long customerId(HttpServletRequest request) {

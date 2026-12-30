@@ -47,6 +47,19 @@ public final class OrderDetailDTO {
                         && payment.getStatus() == EPaymentStatus.FAILED);
     }
 
+    public boolean isVnpayPayable() {
+        return summary.getStatus() == EOrderStatus.WAITING_PAYMENT
+                && payments.stream().noneMatch(payment -> payment.getStatus().hasCollectedPayment())
+                && payments.stream().anyMatch(payment -> payment.getMethod() == EPaymentMethod.VNPAY
+                        && (payment.getStatus() == EPaymentStatus.PENDING
+                                || payment.getStatus() == EPaymentStatus.FAILED));
+    }
+
+    public boolean isVnpayPending() {
+        return isVnpayPayable() && payments.stream().anyMatch(payment ->
+                payment.getMethod() == EPaymentMethod.VNPAY && payment.getStatus() == EPaymentStatus.PENDING);
+    }
+
     @Getter
     @AllArgsConstructor
     public static final class ShippingAddress {
