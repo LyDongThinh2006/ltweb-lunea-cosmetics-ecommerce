@@ -23,6 +23,10 @@ public final class OrderDetailDTO {
         return summary.getStatus().canCancelByCustomer();
     }
 
+    public boolean isCompleted() {
+        return summary.getStatus() == EOrderStatus.COMPLETED;
+    }
+
     public boolean isAwaitingRefund() {
         return payments.stream().anyMatch(payment -> payment.getStatus().awaitsRefund(summary.getStatus()));
     }
@@ -61,6 +65,8 @@ public final class OrderDetailDTO {
         private final String sku;
         private final BigDecimal unitPrice;
         private final int quantity;
+        private final String productSlug;
+        private final boolean productAvailable;
 
         public BigDecimal getLineTotal() {
             return unitPrice.multiply(BigDecimal.valueOf(quantity));

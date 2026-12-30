@@ -12,9 +12,11 @@ import com.lunea.entity.CouponEntity;
 import com.lunea.entity.OrderEntity;
 import com.lunea.entity.OrderItemEntity;
 import com.lunea.entity.PaymentEntity;
+import com.lunea.entity.ProductEntity;
 import com.lunea.entity.RegionEntity;
 import com.lunea.entity.enums.EOrderStatus;
 import com.lunea.entity.enums.EPaymentStatus;
+import com.lunea.entity.enums.EProductStatus;
 import com.lunea.util.TransactionUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -144,7 +146,9 @@ public class OrderDAO {
                 LEFT JOIN FETCH ward.parent
                 JOIN FETCH o.shippingMethod
                 LEFT JOIN FETCH o.coupon
-                LEFT JOIN FETCH o.items
+                LEFT JOIN FETCH o.items item
+                LEFT JOIN FETCH item.variant variant
+                LEFT JOIN FETCH variant.product
                 """ + scope, OrderEntity.class).setParameter("orderId", orderId);
         if (customerId != null) query.setParameter("customerId", customerId);
         try {
@@ -186,8 +190,11 @@ public class OrderDAO {
         sortedItems.sort(Comparator.comparing(OrderItemEntity::getId));
         List<Item> items = new ArrayList<>();
         for (OrderItemEntity item : sortedItems) {
+            ProductEntity product = item.getVariant() == null ? null : item.getVariant().getProduct();
+            String productSlug = product == null ? null : product.getSlug();
+            boolean productAvailable = product != null && product.getStatus() == EProductStatus.ACTIVE;
             items.add(new Item(item.getProductName(), item.getVariantName(), item.getSku(),
-                    item.getUnitPrice(), item.getQuantity()));
+                    item.getUnitPrice(), item.getQuantity(), productSlug, productAvailable));
         }
         return List.copyOf(items);
     }
